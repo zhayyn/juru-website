@@ -163,8 +163,8 @@ export const AUDIT_STANDARDS: Record<AuditCategory, AuditStandardDefinition> = {
   },
   umum: {
     id: 'umum',
-    title: 'Website Umum',
-    shortTitle: 'Website Umum',
+    title: 'Web Modern',
+    shortTitle: 'Web Modern',
     regulationRef: 'Standar Kenyamanan, Kecepatan & Keamanan Web Modern',
     description:
       'Penilaian menyeluruh untuk website instansi pemerintah, portal berita, kampus, perusahaan, maupun UMKM agar cepat diakses, aman, dan nyaman bagi pengunjung.',

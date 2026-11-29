@@ -10,6 +10,7 @@ import {
   Clock,
   Copy,
   ExternalLink,
+  Flame,
   Gauge,
   Minus,
   Monitor,
@@ -807,24 +808,37 @@ export function AuditReportView({
         </div>
       )}
 
-      {/* Clean Toggle Button for Technical / Advanced Breakdown */}
+      {/* 3D Obsidian–Crimson Ember Toggle for Technical / Advanced Breakdown */}
       <div className="print:hidden">
         <button
           type="button"
           aria-expanded={showAdvanced}
           onClick={() => setShowAdvanced((v) => !v)}
-          className="juru-card juru-card-3d flex w-full items-center justify-between gap-4 px-5 py-4 text-left cursor-pointer"
+          className="juru-ember-cta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/70 focus-visible:ring-offset-2"
         >
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
-              <SlidersHorizontal className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-              <span>{showAdvanced ? t('report.advancedHide') : t('report.advancedShow')}</span>
-            </div>
-            <div className="mt-0.5 text-xs text-[var(--text-2)]">
-              {t('report.advancedSummary')}
+          <span className="juru-ember-glow" aria-hidden="true" />
+          <span className="juru-ember-sparks" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+          <div className="relative z-10 flex min-w-0 items-center gap-3.5">
+            <span className="juru-ember-emblem" aria-hidden="true">
+              <Flame className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-sm font-semibold tracking-tight text-white">
+                {showAdvanced ? t('report.advancedHide') : t('report.advancedShow')}
+              </div>
+              <div className="mt-0.5 text-xs text-rose-100/75">
+                {t('report.advancedSummary')}
+              </div>
             </div>
           </div>
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-2)]">
+          <span className="juru-ember-chevron" aria-hidden="true">
             <ChevronDown
               className={`h-4 w-4 transition-transform duration-200 ${showAdvanced ? 'rotate-180' : ''}`}
               aria-hidden="true"

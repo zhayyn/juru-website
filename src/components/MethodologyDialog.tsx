@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useI18n, type TranslationKey } from '../i18n';
 import { COURT_SERVICE_PATTERNS, PILLAR_WEIGHTS, isCourtCategory } from '../scoring/juruScore';
-import type { AuditCategory, PillarId } from '../types/audit';
+import type { PillarId } from '../types/audit';
 import { QuestBoard } from './QuestBoard';
 
 interface MethodologyDialogProps {
@@ -23,7 +23,7 @@ export function MethodologyDialog({ open, onClose }: MethodologyDialogProps) {
   const { locale, t } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
-  const [tab, setTab] = useState<AuditCategory>('umum');
+  const [tab, setTab] = useState<'umum' | 'peradilan_agama'>('umum');
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -87,7 +87,6 @@ export function MethodologyDialog({ open, onClose }: MethodologyDialogProps) {
             [
               { id: 'umum', label: t('method.tab.umum') },
               { id: 'peradilan_agama', label: t('method.tab.pa') },
-              { id: 'peradilan_umum', label: t('method.tab.pu') },
             ] as const
           ).map((item) => {
             const active = tab === item.id;
@@ -109,12 +108,6 @@ export function MethodologyDialog({ open, onClose }: MethodologyDialogProps) {
             );
           })}
         </div>
-
-        {tab === 'peradilan_umum' && (
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 px-4 py-3 text-xs text-[var(--text-2)]">
-            {t('standard.pu.info')}
-          </div>
-        )}
 
         {/* Weights table */}
         <div>

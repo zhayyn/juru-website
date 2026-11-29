@@ -117,12 +117,13 @@ try {
 
   await page.getByRole('button', { name: 'Metodologi' }).first().click();
   await page.getByRole('dialog').waitFor();
+  assert.equal(await page.getByRole('dialog').getByRole('tab').count(), 2);
   await page.getByRole('tab', { name: 'Peradilan Agama' }).click();
   await page.keyboard.press('Escape');
   assert.equal(await page.getByRole('dialog').count(), 0);
   check('methodology dialog tabs and Escape close');
 
-  assert.equal(await page.getByRole('radio', { name: /^Website Umum/ }).getAttribute('aria-checked'), 'true');
+  assert.equal(await page.getByRole('radio', { name: /^Web Modern/ }).getAttribute('aria-checked'), 'true');
   // Device toggle should be removed (unified Ponsel & Komputer automatic)
   assert.equal(await page.locator('#analyze').getByRole('button', { name: 'Ponsel' }).count(), 0);
   // Unified Monthly Ranking has no category split tabs
@@ -132,7 +133,7 @@ try {
   await page.locator('#audit-url-input').fill('pa se');
   await page.locator('#court-directory-listbox').getByText('pa-semarang.go.id').waitFor({ timeout: 3000 });
   await page.locator('#audit-url-input').fill('');
-  await page.getByRole('radio', { name: /^Website Umum/ }).click();
+  await page.getByRole('radio', { name: /^Web Modern/ }).click();
 
   await page.locator('#audit-url-input').fill('https://example.com/');
   const liveResponse = page.waitForResponse((r) => r.url() === base + '/api/audit/analyze' && r.request().method() === 'POST');

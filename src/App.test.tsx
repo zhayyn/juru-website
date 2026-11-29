@@ -4,12 +4,12 @@ import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import App from './App.tsx';
 
-test('homepage renders clean headline, analyze form, default Website Umum radio, quick samples, and rankings section', () => {
+test('homepage renders clean headline, analyze form, default Web Modern radio, quick samples, and rankings section', () => {
   const html = renderToStaticMarkup(<App />);
   assert.match(html, /Nilai kualitas website Anda\./);
   assert.match(html, /id="analyze"/);
   assert.match(html, /id="rankings"/);
-  assert.match(html, /role="radio"[^>]*aria-checked="true"[^>]*><span>Website Umum<\/span>/);
+  assert.match(html, /role="radio"[^>]*aria-checked="true"[^>]*><span>Web Modern<\/span>/);
   assert.match(html, /role="radio"[^>]*aria-checked="false"[^>]*><span>Peradilan<\/span>/);
   assert.match(html, /wikipedia\.org/);
 });

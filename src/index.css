@@ -281,6 +281,275 @@
     0 18px 40px -18px rgb(59 130 246 / 0.34);
 }
 
+/* 3D Obsidian–Crimson Ember CTA */
+@property --ember-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes ember-border-spin {
+  to {
+    --ember-angle: 360deg;
+  }
+}
+
+@keyframes ember-plume-a {
+  0%,
+  100% {
+    transform: translate3d(-4%, 8%, 0) scale(1);
+    opacity: 0.56;
+  }
+  50% {
+    transform: translate3d(12%, -10%, 0) scale(1.14);
+    opacity: 0.86;
+  }
+}
+
+@keyframes ember-plume-b {
+  0%,
+  100% {
+    transform: translate3d(6%, 10%, 0) scale(1.06);
+    opacity: 0.48;
+  }
+  50% {
+    transform: translate3d(-10%, -8%, 0) scale(0.95);
+    opacity: 0.78;
+  }
+}
+
+@keyframes ember-rise {
+  0% {
+    transform: translate3d(0, 6px, 0) scale(0.7);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.92;
+  }
+  75% {
+    transform: translate3d(var(--ember-drift, 6px), -26px, 0) scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(var(--ember-drift, -4px), -44px, 0) scale(0.35);
+    opacity: 0;
+  }
+}
+
+.juru-ember-cta {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  border: 1.5px solid transparent;
+  padding: 16px 20px;
+  text-align: left;
+  color: #f8fafc;
+  cursor: pointer;
+  background-image:
+    linear-gradient(145deg, #090b12 0%, #1b080f 54%, #0a0b12 100%),
+    conic-gradient(
+      from var(--ember-angle),
+      rgb(15 18 28 / 0.92) 0deg,
+      #be123c 55deg,
+      #e11d48 92deg,
+      #ff4d3d 118deg,
+      #fb7185 134deg,
+      rgb(15 18 28 / 0.92) 182deg,
+      #be123c 248deg,
+      #e11d48 288deg,
+      #ff4d3d 314deg,
+      rgb(15 18 28 / 0.92) 360deg
+    );
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  box-shadow:
+    0 1px 0 inset rgb(255 255 255 / 0.14),
+    0 -1px 0 inset rgb(225 29 72 / 0.28),
+    0 14px 32px -12px rgb(9 11 18 / 0.52),
+    0 18px 40px -18px rgb(225 29 72 / 0.34);
+  animation: ember-border-spin 7.5s linear infinite;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease;
+}
+
+.juru-ember-cta:hover {
+  transform: translateY(-2px) perspective(900px) rotateX(1.5deg);
+  box-shadow:
+    0 1px 0 inset rgb(255 255 255 / 0.2),
+    0 -1px 0 inset rgb(251 113 133 / 0.42),
+    0 20px 42px -12px rgb(9 11 18 / 0.65),
+    0 24px 48px -16px rgb(225 29 72 / 0.5);
+}
+
+.juru-ember-cta:active {
+  transform: translateY(0) scale(0.996);
+}
+
+.juru-ember-cta[aria-expanded="true"] {
+  box-shadow:
+    0 1px 0 inset rgb(255 255 255 / 0.2),
+    0 -1px 0 inset rgb(251 113 133 / 0.45),
+    0 18px 38px -12px rgb(9 11 18 / 0.62),
+    0 22px 46px -16px rgb(225 29 72 / 0.46);
+}
+
+.juru-ember-glow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.juru-ember-glow::before,
+.juru-ember-glow::after {
+  content: "";
+  position: absolute;
+  bottom: -48%;
+  border-radius: 999px;
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.juru-ember-glow::before {
+  left: 6%;
+  width: 54%;
+  height: 120%;
+  background: radial-gradient(
+    ellipse at 50% 75%,
+    rgb(255 77 61 / 0.42) 0%,
+    rgb(225 29 72 / 0.26) 44%,
+    transparent 74%
+  );
+  animation: ember-plume-a 5.4s ease-in-out infinite;
+}
+
+.juru-ember-glow::after {
+  right: 8%;
+  width: 48%;
+  height: 112%;
+  background: radial-gradient(
+    ellipse at 50% 78%,
+    rgb(251 113 133 / 0.34) 0%,
+    rgb(190 18 60 / 0.24) 46%,
+    transparent 74%
+  );
+  animation: ember-plume-b 6.6s ease-in-out infinite;
+}
+
+.juru-ember-sparks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.juru-ember-sparks i {
+  position: absolute;
+  bottom: 4px;
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #ffe4e6 0%, #fb7185 50%, #e11d48 100%);
+  box-shadow: 0 0 8px rgb(255 77 61 / 0.8);
+  opacity: 0;
+  animation: ember-rise 3.8s ease-out infinite;
+}
+
+.juru-ember-sparks i:nth-child(1) {
+  left: 14%;
+  --ember-drift: 6px;
+  animation-duration: 3.4s;
+  animation-delay: 0s;
+}
+
+.juru-ember-sparks i:nth-child(2) {
+  left: 31%;
+  width: 2px;
+  height: 2px;
+  --ember-drift: -5px;
+  animation-duration: 4.2s;
+  animation-delay: 0.7s;
+}
+
+.juru-ember-sparks i:nth-child(3) {
+  left: 48%;
+  --ember-drift: 8px;
+  animation-duration: 3.7s;
+  animation-delay: 1.4s;
+}
+
+.juru-ember-sparks i:nth-child(4) {
+  left: 66%;
+  width: 2.5px;
+  height: 2.5px;
+  --ember-drift: -7px;
+  animation-duration: 4.5s;
+  animation-delay: 2.1s;
+}
+
+.juru-ember-sparks i:nth-child(5) {
+  left: 81%;
+  --ember-drift: 5px;
+  animation-duration: 3.6s;
+  animation-delay: 1.0s;
+}
+
+.juru-ember-sparks i:nth-child(6) {
+  left: 90%;
+  width: 2px;
+  height: 2px;
+  --ember-drift: -4px;
+  animation-duration: 4.8s;
+  animation-delay: 2.8s;
+}
+
+.juru-ember-emblem {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 1px solid rgb(251 113 133 / 0.36);
+  background: linear-gradient(150deg, rgb(225 29 72 / 0.28) 0%, rgb(15 18 28 / 0.92) 74%);
+  box-shadow:
+    0 1px 0 inset rgb(255 255 255 / 0.2),
+    0 8px 18px -6px rgb(225 29 72 / 0.55);
+  color: #fb7185;
+}
+
+.juru-ember-chevron {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgb(251 113 133 / 0.28);
+  background: rgb(255 255 255 / 0.06);
+  color: #fecdd3;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.juru-ember-cta:hover .juru-ember-chevron {
+  border-color: rgb(251 113 133 / 0.48);
+  background: rgb(225 29 72 / 0.22);
+}
+
 .juru-score-hero {
   font-size: 64px;
   line-height: 1;
@@ -1004,8 +1273,19 @@
   }
 
   .juru-card-3d,
-  .juru-btn-primary {
+  .juru-btn-primary,
+  .juru-ember-cta {
     transform: none !important;
+    animation: none !important;
+  }
+
+  .juru-ember-glow::before,
+  .juru-ember-glow::after {
+    animation: none !important;
+  }
+
+  .juru-ember-sparks {
+    display: none !important;
   }
 }
 

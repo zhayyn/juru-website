@@ -291,7 +291,7 @@ export function decodeHtmlEntities(value: string): string {
 export function formatCategoryLabel(category: AuditCategory): string {
   if (category === 'peradilan_agama') return 'Peradilan Agama';
   if (category === 'peradilan_umum') return 'Peradilan Umum';
-  return 'Website Umum';
+  return 'Web Modern';
 }
 
 export function formatDateTimeId(isoDate: string): string {

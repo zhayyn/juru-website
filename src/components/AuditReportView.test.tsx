@@ -201,6 +201,7 @@ test('AuditReportView renders monogram, quota pill, benchmark delta, verified ch
   assert.match(html, /Tantang #1 \(pt-jakarta\.go\.id\)/);
   assert.match(html, /200 OK · HTML/);
   assert.match(html, /Simulasi potensi skor/);
+  assert.match(html, /juru-ember-cta/);
   assert.match(html, /Lihat rincian pilar &amp; detail teknis \(Advanced\)/);
   assert.match(html, /Profil keseimbangan pilar/);
   assert.match(html, /Waktu render/);

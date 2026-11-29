@@ -304,7 +304,7 @@ test('GET /api/badge.svg, /api/public-config, and /api/reports/:id work safely w
         assert.equal(badge.status, 200);
         assert.match(badge.headers.get('content-type') || '', /image\/svg\+xml/);
         const svg = await badge.text();
-        assert.match(svg, /72\.5 C/);
+        assert.match(svg, /73\.5 C/);
 
         const badBadge = await fetch(base + '/api/badge.svg?domain=localhost');
         assert.equal(badBadge.status, 400);

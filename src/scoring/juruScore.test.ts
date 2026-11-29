@@ -5,10 +5,11 @@ import {
   computePublicServicePillar,
   computeScorecard,
   computeSecurityPillar,
+  estimateCarbonGrams,
   gradeLetter,
   scoreTone,
 } from './juruScore.ts';
-import type { PageSpeedMetrics, TechnicalSignals } from '../types/audit.ts';
+import type { DeepDiagnostics, PageSpeedMetrics, TechnicalSignals } from '../types/audit.ts';
 
 const baseMetrics: PageSpeedMetrics = {
   performanceScore: 80,
@@ -248,4 +249,77 @@ test('WAF-protected site receives security bonus points (capped 100) and fair no
   assert.equal(card.complete, true);
   assert.equal(card.normalizedByWaf, true);
   assert.ok(card.total !== null && card.total > 85);
+});
+
+test('Web Modern integrates all 5 deep indicators (transport, security hygiene, discoverability/llms, CrUX INP, carbon)', () => {
+  const deep: DeepDiagnostics = {
+    tls: { protocol: 'TLSv1.3', authorized: true, issuer: 'Test CA', validTo: '2027-06-01T00:00:00Z', daysRemaining: 90 },
+    httpRedirectsToHttps: true,
+    robots: { status: 200, present: true, allowsAll: true, sitemapCount: 1 },
+    sitemap: { status: 200, present: true, urlCount: 50 },
+    transport: { httpVersion: 'HTTP/3', alpnProtocol: 'h2', altSvcHttp3: true, compression: 'br' },
+    cookieHygiene: { count: 1, secureCount: 1, httpOnlyCount: 1, sameSiteCount: 1, allHardened: true },
+    llmsTxt: { status: 200, present: true, bytes: 512 },
+    dom: {
+      htmlBytes: 42000,
+      canonicalUrl: 'https://example.com/',
+      h1Count: 1,
+      imagesTotal: 4,
+      imagesMissingAlt: 0,
+      modernImageCount: 4,
+      legacyImageCount: 0,
+      externalScripts: 0,
+      stylesheets: 1,
+      openGraph: { title: true, description: true, image: true, url: true },
+      twitterCard: true,
+      structuredDataTypes: ['WebSite'],
+      faviconPresent: true,
+    },
+  };
+
+  const strongCard = computeScorecard({
+    category: 'umum',
+    pageSpeed: {
+      ...baseMetrics,
+      bestPracticesScore: 80,
+      seoScore: 80,
+      totalByteWeight: 1024 * 1024,
+      fieldMetrics: { inpMs: 110, inpCategory: 'FAST', lcpMs: 1600, clsNum: 0.02, scope: 'page' },
+    },
+    signals: {
+      ...fullSecuritySignals,
+      headerValues: { ...fullSecuritySignals.headerValues, permissionsPolicy: 'camera=()' },
+    },
+    pageUrl: 'https://example.com/',
+    links: null,
+    deepDiagnostics: deep,
+  });
+
+  // Security capped at 100 even with +5 permissionsPolicy +5 httpRedirect bonuses
+  assert.equal(strongCard.pillars.find((p) => p.id === 'security')?.score, 100);
+  // Best Practices: 80 * 0.85 + 100 * 0.15 = 83
+  assert.equal(strongCard.pillars.find((p) => p.id === 'bestPractices')?.score, 83);
+  // SEO: 80 * 0.85 + 100 * 0.15 = 83
+  assert.equal(strongCard.pillars.find((p) => p.id === 'seo')?.score, 83);
+  assert.equal(strongCard.pillars.find((p) => p.id === 'performance')?.checks.find((c) => c.id === 'inp')?.status, 'pass');
+  assert.equal(strongCard.pillars.find((p) => p.id === 'performance')?.checks.find((c) => c.id === 'transport')?.status, 'pass');
+  assert.equal(strongCard.pillars.find((p) => p.id === 'seo')?.checks.find((c) => c.id === 'llmsTxt')?.status, 'pass');
+  assert.equal(estimateCarbonGrams(1024 * 1024), 0.36);
+
+  // Expired/unauthorized TLS applies -10 security penalty & weak discoverability blends down SEO
+  const weakCard = computeScorecard({
+    category: 'umum',
+    pageSpeed: { ...baseMetrics, bestPracticesScore: 80, seoScore: 80, totalByteWeight: 4 * 1024 * 1024 },
+    signals: fullSecuritySignals,
+    pageUrl: 'https://example.com/',
+    links: null,
+    deepDiagnostics: {
+      ...deep,
+      tls: { protocol: 'TLSv1.2', authorized: false, issuer: 'Test', validTo: '2025-01-01T00:00:00Z', daysRemaining: -5 },
+      httpRedirectsToHttps: false,
+      llmsTxt: { status: 404, present: false, bytes: null },
+    },
+  });
+  // Core security 100 + 0 permissionsPolicy + 0 httpRedirect - 10 invalid TLS = 90
+  assert.equal(weakCard.pillars.find((p) => p.id === 'security')?.score, 90);
 });

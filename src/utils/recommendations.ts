@@ -393,7 +393,121 @@ export function buildImprovementPlan(
           'Rendah',
         );
       }
+      if ((deep.dom.legacyImageCount ?? 0) >= 3 && (deep.dom.modernImageCount ?? 0) === 0) {
+        add(
+          'deep-modern-images',
+          enMode ? 'Modern image formats (WebP/AVIF)' : 'Format gambar modern (WebP/AVIF)',
+          enMode
+            ? `Detected ${deep.dom.legacyImageCount} legacy PNG/JPEG/GIF image references without WebP or AVIF alternatives.`
+            : `Terdeteksi ${deep.dom.legacyImageCount} referensi gambar format lama tanpa varian WebP atau AVIF.`,
+          enMode
+            ? 'Convert large hero and content images to WebP or AVIF and serve them cleanly with srcset/picture.'
+            : 'Konversi gambar besar ke format WebP atau AVIF untuk mempercepat pemuatan halaman dan menghemat kuota pengguna.',
+          enMode
+            ? 'Inspect network image responses in DevTools and verify WebP/AVIF assets are served.'
+            : 'Periksa tab Network browser dan pastikan aset gambar utama disajikan dalam format WebP atau AVIF.',
+          'Rendah',
+        );
+      }
     }
+    if (deep.transport && (deep.transport.httpVersion === 'HTTP/1.1' || deep.transport.compression === 'none')) {
+      add(
+        'deep-transport',
+        enMode ? 'Modern HTTP/2–HTTP/3 & Compression' : 'Protokol HTTP/2–HTTP/3 & Kompresi',
+        enMode
+          ? `Server responded using ${deep.transport.httpVersion || 'HTTP'} with compression=${deep.transport.compression || 'none'}.`
+          : `Server merespons dengan ${deep.transport.httpVersion || 'HTTP'} dan kompresi ${deep.transport.compression || 'tidak aktif'}.`,
+        enMode
+          ? 'Enable HTTP/2 (or HTTP/3 QUIC) and Brotli/Gzip response compression on Nginx, Apache, or CDN edge.'
+          : 'Aktifkan dukungan HTTP/2 (atau HTTP/3) serta kompresi Brotli/Gzip pada web server atau CDN Anda.',
+        enMode
+          ? 'Run curl -I --http2 with Accept-Encoding: br, gzip and verify HTTP/2 and content-encoding: br/gzip.'
+          : 'Periksa header respons server dengan Accept-Encoding: br, gzip dan pastikan alokasi HTTP/2 atau kompresi aktif.',
+        'Sedang',
+      );
+    }
+    if (!input.technicalSignals.headerValues?.permissionsPolicy) {
+      add(
+        'deep-permissions-policy',
+        enMode ? 'Permissions-Policy header' : 'Header Permissions-Policy',
+        enMode
+          ? 'HTTP response does not restrict sensitive browser APIs via Permissions-Policy.'
+          : 'Respons HTTP belum menyertakan header Permissions-Policy untuk membatasi akses kamera, mikrofon, dan lokasi.',
+        enMode
+          ? 'Add Permissions-Policy: camera=(), microphone=(), geolocation=() at the web server or proxy layer.'
+          : 'Tambahkan header Permissions-Policy: camera=(), microphone=(), geolocation=() pada konfigurasi Nginx/Apache/CDN.',
+        enMode
+          ? 'Inspect response headers in DevTools Network panel and confirm Permissions-Policy is returned.'
+          : 'Periksa header respons di DevTools Network dan pastikan header Permissions-Policy tampil pada dokumen utama.',
+        'Rendah',
+      );
+    }
+    if (deep.cookieHygiene && deep.cookieHygiene.count > 0 && !deep.cookieHygiene.allHardened) {
+      add(
+        'deep-cookie-hygiene',
+        enMode ? 'Cookie security attributes' : 'Atribut keamanan cookie respons',
+        enMode
+          ? `Server issued ${deep.cookieHygiene.count} cookie(s), with ${deep.cookieHygiene.secureCount} Secure and ${deep.cookieHygiene.sameSiteCount} SameSite attributes.`
+          : `Server mengirim ${deep.cookieHygiene.count} cookie, hanya ${deep.cookieHygiene.secureCount} bertanda Secure dan ${deep.cookieHygiene.sameSiteCount} SameSite.`,
+        enMode
+          ? 'Ensure all Set-Cookie headers include Secure, HttpOnly (for session cookies), and SameSite=Lax or Strict.'
+          : 'Pastikan seluruh cookie memiliki atribut Secure dan SameSite=Lax/Strict (serta HttpOnly untuk cookie sesi).',
+        enMode
+          ? 'Inspect Set-Cookie attributes in DevTools Application or Network headers.'
+          : 'Periksa atribut Set-Cookie pada panel Network atau Application DevTools.',
+        'Sedang',
+      );
+    }
+    if (deep.llmsTxt && !deep.llmsTxt.present) {
+      add(
+        'deep-llms-txt',
+        enMode ? 'AI readiness (/llms.txt)' : 'Kesiapan AI (/llms.txt)',
+        enMode
+          ? 'Optional /llms.txt guide for AI agents and modern answer engines was not detected.'
+          : 'Berkas /llms.txt untuk membantu ringkasan informasi akurat oleh mesin pencari AI belum tersedia.',
+        enMode
+          ? 'Publish a concise plain-text /llms.txt at site root listing key public services and canonical documentation URLs.'
+          : 'Pertimbangkan menambahkan berkas teks singkat /llms.txt di root domain berisi daftar layanan dan halaman resmi utama.',
+        enMode
+          ? 'Open /llms.txt and verify it returns HTTP 200 plain text/markdown.'
+          : 'Buka /llms.txt di browser dan pastikan merespons HTTP 200 dalam format teks/markdown.',
+        'Rendah',
+      );
+    }
+  }
+  if (input.pageSpeed.totalByteWeight != null && input.pageSpeed.totalByteWeight > 3_000_000) {
+    const mb = (input.pageSpeed.totalByteWeight / (1024 * 1024)).toFixed(2);
+    add(
+      'deep-payload-weight',
+      enMode ? 'Total page transfer weight' : 'Bobot transfer halaman & emisi karbon',
+      enMode
+        ? `Total measured page transfer payload reached ${mb} MB (recommended under 1.5–3.0 MB).`
+        : `Total transfer aset halaman mencapai ${mb} MB (ideal di bawah 1,5–3,0 MB agar hemat energi dan cepat).`,
+      enMode
+        ? 'Compress oversized images/videos, defer non-critical JavaScript, and eliminate unused bundles.'
+        : 'Kompres gambar/media berukuran besar, pecah bundel JavaScript, dan tunda skrip yang tidak diperlukan saat muat awal.',
+      enMode
+        ? 'Re-run Lighthouse total-byte-weight check and confirm transfer size drops below 1.5 MB.'
+        : 'Uji ulang halaman dan pastikan total transfer aset turun di bawah 1,5 MB.',
+      'Sedang',
+    );
+  }
+  if (input.pageSpeed.fieldMetrics?.inpMs != null && input.pageSpeed.fieldMetrics.inpMs > 200) {
+    const inp = input.pageSpeed.fieldMetrics.inpMs;
+    add(
+      'crux-inp',
+      enMode ? 'Real-user responsiveness (CrUX INP)' : 'Responsivitas pengguna nyata (CrUX INP)',
+      enMode
+        ? `Chrome UX Report 75th-percentile INP is ${inp} ms (target: 200 ms or less).`
+        : `Laporan pengguna nyata Chrome (INP p75) tercatat ${inp} ms (target ideal 200 ms atau lebih cepat).`,
+      enMode
+        ? 'Break up long JavaScript event handlers, yield main-thread tasks, and minimize heavy hydration work.'
+        : 'Pecah eksekusi JavaScript yang panjang saat klik/ketik, tunda hydration berat, dan optimalkan event handler.',
+      enMode
+        ? 'Monitor Chrome UX Report / Search Console Core Web Vitals INP after deployment.'
+        : 'Pantau metrik INP pada PageSpeed / Search Console Core Web Vitals secara berkala.',
+      inp > 500 ? 'Tinggi' : 'Sedang',
+    );
   }
 
   if (!input.scorecard) {

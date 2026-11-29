@@ -165,3 +165,55 @@ test('deepDiagnostics generates actionable recommendations for TLS, redirect, ro
     assert.ok(result.some((item) => item.id === id), `Missing ${id}`);
   }
 });
+
+test('deepDiagnostics emits plain-text recommendations for all 5 Web Modern indicators when lacking', () => {
+  const result = recommendations.buildImprovementPlan({
+    pageSpeed: {
+      ...metrics,
+      totalByteWeight: 3_600_000,
+      fieldMetrics: { inpMs: 540, inpCategory: 'SLOW', lcpMs: 3100, clsNum: 0.15, scope: 'page' },
+    },
+    technicalSignals: { ...signals, hasViewportMeta: true },
+    pillarScores: [],
+    findings: [],
+    deepDiagnostics: {
+      tls: { protocol: 'TLSv1.3', authorized: true, issuer: 'Test', validTo: '2027-06-01T00:00:00Z', daysRemaining: 90 },
+      httpRedirectsToHttps: true,
+      robots: { status: 200, present: true, allowsAll: true, sitemapCount: 1 },
+      sitemap: { status: 200, present: true, urlCount: 10 },
+      transport: { httpVersion: 'HTTP/1.1', alpnProtocol: 'http/1.1', altSvcHttp3: false, compression: 'none' },
+      cookieHygiene: { count: 2, secureCount: 0, httpOnlyCount: 1, sameSiteCount: 0, allHardened: false },
+      llmsTxt: { status: 404, present: false, bytes: null },
+      dom: {
+        htmlBytes: 50000,
+        canonicalUrl: 'https://example.com/',
+        h1Count: 1,
+        imagesTotal: 3,
+        imagesMissingAlt: 0,
+        modernImageCount: 0,
+        legacyImageCount: 3,
+        externalScripts: 0,
+        stylesheets: 1,
+        openGraph: { title: true, description: true, image: true, url: true },
+        twitterCard: true,
+        structuredDataTypes: ['WebSite'],
+        faviconPresent: true,
+      },
+    },
+  });
+
+  for (const id of [
+    'deep-transport',
+    'deep-permissions-policy',
+    'deep-cookie-hygiene',
+    'deep-modern-images',
+    'deep-llms-txt',
+    'deep-payload-weight',
+    'crux-inp',
+  ]) {
+    const found = result.find((item) => item.id === id);
+    assert.ok(found, `Missing recommendation ${id}`);
+    assert.doesNotMatch(found!.issue, /<\/?[a-z][^>]*>/i, `Unexpected HTML tag in .issue for ${id}`);
+  }
+  assert.equal(result.find((item) => item.id === 'crux-inp')?.severity, 'Tinggi');
+});

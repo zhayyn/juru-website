@@ -3,11 +3,14 @@ import https from 'node:https';
 import type { LookupFunction } from 'node:net';
 import tls from 'node:tls';
 import type {
+  CookieHygieneDiagnostic,
   DeepDiagnostics,
   DomDiagnostics,
+  LlmsTxtDiagnostic,
   RobotsDiagnostic,
   SitemapDiagnostic,
   TlsDiagnostic,
+  TransportDiagnostic,
 } from '../src/types/audit.ts';
 import { assertPublicTarget, type TargetAddress } from './publicTarget.ts';
 
@@ -62,6 +65,15 @@ export function inspectDomDiagnostics(html: string | null | undefined, pageUrl: 
 
   let imagesTotal = 0;
   let imagesMissingAlt = 0;
+  let modernImageCount = 0;
+  let legacyImageCount = 0;
+  const modernExtRe = /\.(?:avif|webp)(?:[?#\s"']|$)|image\/(?:avif|webp)/i;
+  const legacyExtRe = /\.(?:png|jpe?g|gif|bmp)(?:[?#\s"']|$)/i;
+  const extractAttr = (tag: string, name: string): string => {
+    const m = tag.match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'));
+    return m?.[1] ?? m?.[2] ?? m?.[3] ?? '';
+  };
+
   for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
     const tag = match[0];
     imagesTotal += 1;
@@ -69,6 +81,26 @@ export function inspectDomDiagnostics(html: string | null | undefined, pageUrl: 
     const altText = (altMatch?.[1] ?? altMatch?.[2] ?? altMatch?.[3] ?? '').trim();
     if (!altMatch || !altText) {
       imagesMissingAlt += 1;
+    }
+  }
+
+  const pictureRe = /<picture\b[\s\S]*?<\/picture>/gi;
+  for (const picMatch of html.matchAll(pictureRe)) {
+    const block = picMatch[0];
+    if (modernExtRe.test(block)) {
+      modernImageCount += 1;
+    } else if (legacyExtRe.test(block)) {
+      legacyImageCount += 1;
+    }
+  }
+  const htmlWithoutPictures = html.replace(pictureRe, ' ');
+  for (const match of htmlWithoutPictures.matchAll(/<img\b[^>]*>/gi)) {
+    const tag = match[0];
+    const sources = `${extractAttr(tag, 'src')} ${extractAttr(tag, 'srcset')} ${extractAttr(tag, 'data-src')}`;
+    if (modernExtRe.test(sources)) {
+      modernImageCount += 1;
+    } else if (legacyExtRe.test(sources)) {
+      legacyImageCount += 1;
     }
   }
 
@@ -149,12 +181,39 @@ export function inspectDomDiagnostics(html: string | null | undefined, pageUrl: 
     h1Count,
     imagesTotal,
     imagesMissingAlt,
+    modernImageCount,
+    legacyImageCount,
     externalScripts,
     stylesheets,
     openGraph,
     twitterCard,
     structuredDataTypes: Array.from(typeSet).slice(0, 10),
     faviconPresent,
+  };
+}
+
+export function inspectCookieHygiene(setCookie: string[] | string | undefined): CookieHygieneDiagnostic {
+  const list = Array.isArray(setCookie)
+    ? setCookie
+    : typeof setCookie === 'string' && setCookie.trim()
+      ? setCookie.split(/,(?=\s*[a-zA-Z0-9_-]+=)/)
+      : [];
+  const entries = list.map((item) => item.trim()).filter(Boolean);
+  const count = entries.length;
+  let secureCount = 0;
+  let httpOnlyCount = 0;
+  let sameSiteCount = 0;
+  for (const raw of entries) {
+    if (/(?:^|;)\s*secure\b/i.test(raw)) secureCount += 1;
+    if (/(?:^|;)\s*httponly\b/i.test(raw)) httpOnlyCount += 1;
+    if (/(?:^|;)\s*samesite\s*=\s*(?:strict|lax|none)\b/i.test(raw)) sameSiteCount += 1;
+  }
+  return {
+    count,
+    secureCount,
+    httpOnlyCount,
+    sameSiteCount,
+    allHardened: count === 0 ? null : secureCount === count && sameSiteCount === count,
   };
 }
 
@@ -172,14 +231,14 @@ function pinnedLookup(hostname: string, address: TargetAddress): LookupFunction 
   };
 }
 
-export async function inspectTlsCertificate(
+async function inspectTlsWithAlpn(
   hostname: string,
   address: TargetAddress,
   timeoutMs = 3500,
-): Promise<TlsDiagnostic | null> {
+): Promise<{ tls: TlsDiagnostic; alpnProtocol: string | null } | null> {
   return new Promise((resolve) => {
     let settled = false;
-    const done = (val: TlsDiagnostic | null) => {
+    const done = (val: { tls: TlsDiagnostic; alpnProtocol: string | null } | null) => {
       if (settled) return;
       settled = true;
       socket.destroy();
@@ -191,12 +250,15 @@ export async function inspectTlsCertificate(
         host: address.address,
         port: 443,
         servername: hostname,
+        ALPNProtocols: ['h2', 'http/1.1'],
         rejectUnauthorized: false,
         timeout: timeoutMs,
       },
       () => {
         try {
           const protocol = socket.getProtocol() ?? null;
+          const alpnRaw = socket.alpnProtocol;
+          const alpnProtocol = typeof alpnRaw === 'string' && alpnRaw && alpnRaw !== 'false' ? alpnRaw : null;
           const authorized = socket.authorized;
           const cert = socket.getPeerCertificate(false);
           const issuerRaw =
@@ -214,7 +276,7 @@ export async function inspectTlsCertificate(
               daysRemaining = Math.floor((parsed.getTime() - Date.now()) / 86_400_000);
             }
           }
-          done({ protocol, authorized, issuer, validTo, daysRemaining });
+          done({ tls: { protocol, authorized, issuer, validTo, daysRemaining }, alpnProtocol });
         } catch {
           done(null);
         }
@@ -223,6 +285,90 @@ export async function inspectTlsCertificate(
 
     socket.setTimeout(timeoutMs, () => done(null));
     socket.once('error', () => done(null));
+  });
+}
+
+export async function inspectTlsCertificate(
+  hostname: string,
+  address: TargetAddress,
+  timeoutMs = 3500,
+): Promise<TlsDiagnostic | null> {
+  const result = await inspectTlsWithAlpn(hostname, address, timeoutMs);
+  return result?.tls ?? null;
+}
+
+type TransportHeadersSnapshot = {
+  httpVersion: TransportDiagnostic['httpVersion'];
+  altSvcHttp3: boolean;
+  compression: TransportDiagnostic['compression'];
+  cookieHygiene: CookieHygieneDiagnostic;
+};
+
+function parseCompressionHeader(raw: string | string[] | undefined): TransportDiagnostic['compression'] {
+  const value = Array.isArray(raw) ? raw.join(',') : (raw ?? '');
+  const token = value.split(',')[0]?.trim().toLowerCase() ?? '';
+  if (token === 'br' || token === 'zstd' || token === 'gzip' || token === 'deflate') {
+    return token;
+  }
+  return 'none';
+}
+
+async function inspectTransportAndCookies(
+  targetUrl: URL,
+  address: TargetAddress,
+  timeoutMs = 3000,
+): Promise<TransportHeadersSnapshot | null> {
+  return new Promise((resolve) => {
+    let settled = false;
+    let req: http.ClientRequest | undefined;
+    const finish = (val: TransportHeadersSnapshot | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      req?.destroy();
+      resolve(val);
+    };
+    const timer = setTimeout(() => finish(null), timeoutMs);
+
+    try {
+      const reqOptions: https.RequestOptions & { autoSelectFamily: boolean } = {
+        method: 'GET',
+        headers: {
+          Accept: 'text/html, application/xhtml+xml, */*',
+          'Accept-Encoding': 'br, zstd, gzip, deflate',
+        },
+        lookup: pinnedLookup(targetUrl.hostname, address),
+        family: address.family,
+        autoSelectFamily: false,
+        agent: false,
+        servername: targetUrl.hostname,
+        rejectUnauthorized: true,
+      };
+      req = (targetUrl.protocol === 'https:' ? https : http).request(
+        targetUrl,
+        reqOptions,
+        (res) => {
+          const altSvcRaw = res.headers['alt-svc'];
+          const altSvcText = Array.isArray(altSvcRaw) ? altSvcRaw.join(', ') : (altSvcRaw ?? '');
+          const altSvcHttp3 = /\bh3(?:-\d+)?=/i.test(altSvcText);
+          const compression = parseCompressionHeader(res.headers['content-encoding']);
+          const cookieHygiene = inspectCookieHygiene(res.headers['set-cookie']);
+          const httpVersion: TransportDiagnostic['httpVersion'] = altSvcHttp3
+            ? 'HTTP/3'
+            : res.httpVersionMajor >= 2
+              ? 'HTTP/2'
+              : res.httpVersionMajor === 1
+                ? 'HTTP/1.1'
+                : null;
+          res.destroy();
+          finish({ httpVersion, altSvcHttp3, compression, cookieHygiene });
+        },
+      );
+      req.once('error', () => finish(null));
+      req.end();
+    } catch {
+      finish(null);
+    }
   });
 }
 
@@ -367,6 +513,7 @@ export async function collectDeepDiagnostics(
 
   const httpUrl = new URL(`http://${parsed.hostname}/`);
   const robotsUrl = new URL('/robots.txt', parsed.origin);
+  const llmsUrl = new URL('/llms.txt', parsed.origin);
 
   const canCheckHttpRedirect = (() => {
     try {
@@ -377,13 +524,44 @@ export async function collectDeepDiagnostics(
     }
   })();
 
-  const [tlsResult, httpRedirectResult, robotsResult] = await Promise.allSettled([
-    parsed.protocol === 'https:' ? inspectTlsCertificate(parsed.hostname, primaryAddress) : Promise.resolve(null),
+  const [tlsResult, httpRedirectResult, robotsResult, llmsResult, transportResult] = await Promise.allSettled([
+    parsed.protocol === 'https:' ? inspectTlsWithAlpn(parsed.hostname, primaryAddress) : Promise.resolve(null),
     canCheckHttpRedirect ? fetchPinnedText(httpUrl, primaryAddress, { timeoutMs: 3000, maxBytes: 4096 }) : Promise.resolve(null),
     fetchPinnedText(robotsUrl, primaryAddress, { timeoutMs: 3000, maxBytes: 64 * 1024 }),
+    fetchPinnedText(llmsUrl, primaryAddress, { timeoutMs: 2500, maxBytes: 16 * 1024 }),
+    inspectTransportAndCookies(parsed, primaryAddress, 3000),
   ]);
 
-  const tlsInfo = tlsResult.status === 'fulfilled' ? tlsResult.value : null;
+  const tlsWrapped = tlsResult.status === 'fulfilled' ? tlsResult.value : null;
+  const tlsInfo = tlsWrapped?.tls ?? null;
+  const alpnProtocol = tlsWrapped?.alpnProtocol ?? null;
+  const transportSnap = transportResult.status === 'fulfilled' ? transportResult.value : null;
+  const httpVersion: TransportDiagnostic['httpVersion'] =
+    transportSnap?.altSvcHttp3
+      ? 'HTTP/3'
+      : alpnProtocol === 'h2'
+        ? 'HTTP/2'
+        : alpnProtocol === 'http/1.1'
+          ? 'HTTP/1.1'
+          : transportSnap?.httpVersion ?? null;
+  const transport: TransportDiagnostic = {
+    httpVersion,
+    alpnProtocol,
+    altSvcHttp3: Boolean(transportSnap?.altSvcHttp3),
+    compression: transportSnap?.compression ?? null,
+  };
+  const cookieHygiene = transportSnap?.cookieHygiene ?? null;
+  let llmsTxt: LlmsTxtDiagnostic = { status: null, present: false, bytes: null };
+  if (llmsResult.status === 'fulfilled' && llmsResult.value) {
+    const res = llmsResult.value;
+    const isHtml = /<!doctype\s+html|<html\b/i.test(res.body);
+    const present = res.status >= 200 && res.status < 300 && !isHtml && res.body.trim().length >= 20;
+    llmsTxt = {
+      status: res.status || null,
+      present,
+      bytes: present ? Buffer.byteLength(res.body, 'utf8') : null,
+    };
+  }
 
   let httpRedirectsToHttps: boolean | null = null;
   if (httpRedirectResult.status === 'fulfilled' && httpRedirectResult.value) {
@@ -445,5 +623,8 @@ export async function collectDeepDiagnostics(
     robots,
     sitemap,
     dom,
+    transport,
+    cookieHygiene,
+    llmsTxt,
   };
 }

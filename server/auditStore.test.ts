@@ -235,3 +235,71 @@ test('COMBINED report with deviceScores, renderTimeMs, wafProtection, and full i
     store.close();
   }
 });
+
+test('Web Modern report with transport, cookieHygiene, llmsTxt, fieldMetrics, and totalByteWeight passes canonical/auditStore cleanly', () => {
+  const path = databasePath();
+  const base = fixture(12);
+  const full = {
+    ...buildMeasuredReport({
+      url: base.url,
+      category: 'umum',
+      strategy: 'COMBINED',
+      pageSpeed: {
+        ...base.pageSpeed,
+        source: 'pagespeed',
+        performanceScore: 90,
+        accessibilityScore: 92,
+        bestPracticesScore: 96,
+        seoScore: 94,
+        totalByteWeight: 980000,
+        fieldMetrics: { inpMs: 280, inpCategory: 'AVERAGE', lcpMs: 1900, clsNum: 0.04, scope: 'page' },
+        requestedUrl: base.url,
+        finalUrl: base.url,
+      },
+      technicalSignals: {
+        ...base.technicalSignals,
+        headerValues: {
+          ...base.technicalSignals.headerValues,
+          permissionsPolicy: 'camera=()',
+        },
+      },
+      deepDiagnostics: {
+        tls: { protocol: 'TLSv1.3', authorized: true, issuer: 'Test CA', validTo: '2027-06-01T00:00:00.000Z', daysRemaining: 90 },
+        httpRedirectsToHttps: true,
+        robots: { status: 200, present: true, allowsAll: true, sitemapCount: 1 },
+        sitemap: { status: 200, present: true, urlCount: 25 },
+        transport: { httpVersion: 'HTTP/1.1', alpnProtocol: 'http/1.1', altSvcHttp3: false, compression: 'none' },
+        cookieHygiene: { count: 1, secureCount: 0, httpOnlyCount: 1, sameSiteCount: 0, allHardened: false },
+        llmsTxt: { status: 404, present: false, bytes: null },
+        dom: {
+          htmlBytes: 12000,
+          canonicalUrl: base.url,
+          h1Count: 1,
+          imagesTotal: 3,
+          imagesMissingAlt: 0,
+          modernImageCount: 0,
+          legacyImageCount: 3,
+          externalScripts: 0,
+          stylesheets: 1,
+          openGraph: { title: true, description: true, image: true, url: true },
+          twitterCard: true,
+          structuredDataTypes: ['WebSite'],
+          faviconPresent: true,
+        },
+      },
+    }),
+    improvementPlan: [] as ReturnType<typeof buildImprovementPlan>,
+  };
+  full.improvementPlan = buildImprovementPlan(full);
+  const store = storeModule.createAuditStore(path);
+  try {
+    assert.equal(store.save(full).status, 'saved');
+    const loaded = store.get(full.id);
+    assert.equal(loaded?.deepDiagnostics?.transport?.compression, 'none');
+    assert.equal(loaded?.deepDiagnostics?.cookieHygiene?.allHardened, false);
+    assert.equal(loaded?.deepDiagnostics?.llmsTxt?.present, false);
+    assert.equal(loaded?.pageSpeed?.fieldMetrics?.inpMs, 280);
+  } finally {
+    store.close();
+  }
+});

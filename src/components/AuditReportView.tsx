@@ -24,7 +24,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useI18n, type TranslationKey } from '../i18n';
-import { gradeLetter, isCourtCategory, roundScore, scoreTone } from '../scoring/juruScore';
+import { estimateCarbonGrams, gradeLetter, isCourtCategory, roundScore, scoreTone } from '../scoring/juruScore';
 import type {
   AuditCategory,
   AuditReport,
@@ -325,6 +325,10 @@ export function AuditReportView({
 
   const activePillar = tabPillars.find((p) => p.id === activeTab) ?? tabPillars[0];
   const deep = report.deepDiagnostics;
+  const fieldMetrics = report.pageSpeed.fieldMetrics;
+  const payloadBytes = report.pageSpeed.totalByteWeight ?? null;
+  const carbonGrams = estimateCarbonGrams(payloadBytes);
+  const permPolicyPresent = Boolean(report.technicalSignals.headerValues?.permissionsPolicy);
 
   const waterfallItems = [
     { label: 'Server Probe', ms: report.technicalSignals.responseTimeMs, color: 'var(--good-2)' },
@@ -1160,6 +1164,69 @@ export function AuditReportView({
                   </div>
                 </div>
               </>
+            )}
+
+            <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]/40 p-3">
+              <div className="text-[11px] text-[var(--text-2)]">{t('report.deep.transport')}</div>
+              <div className="mt-1 truncate font-mono text-xs font-semibold text-[var(--text)]">
+                {deep.transport
+                  ? `${deep.transport.httpVersion || 'HTTP'} · ${deep.transport.compression || 'none'}`
+                  : '—'}
+              </div>
+            </div>
+
+            <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]/40 p-3">
+              <div className="text-[11px] text-[var(--text-2)]">{t('report.deep.cookies')}</div>
+              <div className="mt-1 truncate font-mono text-xs font-semibold text-[var(--text)]">
+                {deep.cookieHygiene
+                  ? deep.cookieHygiene.count === 0
+                    ? t('report.deep.stateless')
+                    : deep.cookieHygiene.allHardened
+                      ? t('report.deep.hardened')
+                      : t('report.deep.needsFlags')
+                  : '—'}
+                {` · PP: ${permPolicyPresent ? 'OK' : '—'}`}
+              </div>
+            </div>
+
+            <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]/40 p-3">
+              <div className="text-[11px] text-[var(--text-2)]">{t('report.deep.llmsTxt')}</div>
+              <div className="mt-1 truncate font-mono text-xs font-semibold text-[var(--text)]">
+                {deep.llmsTxt
+                  ? deep.llmsTxt.present
+                    ? `200 OK · ${fmtNumber((deep.llmsTxt.bytes ?? 0) / 1024, 1)} KB`
+                    : t('report.missing')
+                  : '—'}
+              </div>
+            </div>
+
+            <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]/40 p-3">
+              <div className="text-[11px] text-[var(--text-2)]">{t('report.deep.inp')}</div>
+              <div className="mt-1 truncate font-mono text-xs font-semibold tabular-nums text-[var(--text)]">
+                {fieldMetrics?.inpMs != null
+                  ? `${fieldMetrics.inpMs} ms${fieldMetrics.inpCategory ? ` · ${fieldMetrics.inpCategory}` : ''}`
+                  : t('report.deep.notAvailable')}
+              </div>
+            </div>
+
+            <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]/40 p-3">
+              <div className="text-[11px] text-[var(--text-2)]">{t('report.deep.payloadCarbon')}</div>
+              <div className="mt-1 truncate font-mono text-xs font-semibold tabular-nums text-[var(--text)]">
+                {payloadBytes !== null
+                  ? `${Math.round(payloadBytes / 1024)} KB${carbonGrams !== null ? ` · ~${fmtNumber(carbonGrams, 2)} g CO2` : ''}`
+                  : deep.dom
+                    ? `${Math.round(deep.dom.htmlBytes / 1024)} KB HTML`
+                    : '—'}
+              </div>
+            </div>
+
+            {deep.dom && (
+              <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]/40 p-3">
+                <div className="text-[11px] text-[var(--text-2)]">{t('report.deep.modernImages')}</div>
+                <div className="mt-1 truncate font-mono text-xs font-semibold tabular-nums text-[var(--text)]">
+                  WebP/AVIF: {deep.dom.modernImageCount ?? 0} · Legacy: {deep.dom.legacyImageCount ?? 0}
+                </div>
+              </div>
             )}
           </div>
         </div>

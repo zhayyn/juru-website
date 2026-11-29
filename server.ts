@@ -172,6 +172,7 @@ async function startServer() {
             xContentTypeOptions: sanitizeHeaderValue(result.headers['x-content-type-options']),
             xFrameOptions: sanitizeHeaderValue(result.headers['x-frame-options']),
             referrerPolicy: sanitizeHeaderValue(result.headers['referrer-policy']),
+            permissionsPolicy: sanitizeHeaderValue(result.headers['permissions-policy']),
           },
           metaDescription: extractMetaDescription(result.html),
           modernWeb: inspectModernWebSignals(result.html, result.url),

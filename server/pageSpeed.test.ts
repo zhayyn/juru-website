@@ -97,3 +97,68 @@ test('opsional key PageSpeed dikirim hanya ke Google di header server, bukan URL
   assert.equal(header, 'synthetic-key-for-injection-only');
   assert.ok(!JSON.stringify(result).includes('synthetic-key'));
 });
+
+test('PageSpeed mengekstrak CrUX fieldMetrics INP, totalByteWeight, dan menggabungkan COMBINED', async () => {
+  const payload = (perf: number, bytes: number, inp: number, useOrigin = false) => ({
+    lighthouseResult: {
+      requestedUrl: 'https://example.com/',
+      finalUrl: 'https://example.com/',
+      categories: {
+        performance: { score: perf },
+        accessibility: { score: 0.9 },
+        'best-practices': { score: 0.95 },
+        seo: { score: 0.92 },
+      },
+      audits: {
+        'largest-contentful-paint': { numericValue: 1800, displayValue: '1.8 s' },
+        'total-byte-weight': { numericValue: bytes },
+      },
+    },
+    ...(useOrigin
+      ? {
+          originLoadingExperience: {
+            metrics: {
+              INTERACTION_TO_NEXT_PAINT: { percentile: inp, category: 'AVERAGE' },
+              LARGEST_CONTENTFUL_PAINT_MS: { percentile: 2200 },
+              CUMULATIVE_LAYOUT_SHIFT_SCORE: { percentile: 5 },
+            },
+          },
+        }
+      : {
+          loadingExperience: {
+            metrics: {
+              INTERACTION_TO_NEXT_PAINT: { percentile: inp, category: 'FAST' },
+              LARGEST_CONTENTFUL_PAINT_MS: { percentile: 1900 },
+              CUMULATIVE_LAYOUT_SHIFT_SCORE: { percentile: 2 },
+            },
+          },
+        }),
+  });
+
+  const mobile = await pageSpeed.fetchPageSpeed('https://example.com/', 'MOBILE', async () =>
+    Response.json(payload(0.8, 1200000, 140, false)),
+  );
+  const desktop = await pageSpeed.fetchPageSpeed('https://example.com/', 'DESKTOP', async () =>
+    Response.json(payload(0.95, 1600000, 260, true)),
+  );
+
+  assert.equal(mobile.totalByteWeight, 1200000);
+  assert.deepEqual(mobile.fieldMetrics, {
+    inpMs: 140,
+    inpCategory: 'FAST',
+    lcpMs: 1900,
+    clsNum: 0.02,
+    scope: 'page',
+  });
+  assert.deepEqual(desktop.fieldMetrics, {
+    inpMs: 260,
+    inpCategory: 'AVERAGE',
+    lcpMs: 2200,
+    clsNum: 0.05,
+    scope: 'origin',
+  });
+
+  const merged = pageSpeed.combinePageSpeedMetrics(mobile, desktop);
+  assert.equal(merged.combined.totalByteWeight, 1360000);
+  assert.equal(merged.combined.fieldMetrics?.inpMs, 140);
+});

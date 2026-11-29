@@ -10,6 +10,14 @@ interface MethodologyDialogProps {
   onClose: () => void;
 }
 
+const MODERN_WEB_INDICATORS = [
+  'transport',
+  'security',
+  'discoverability',
+  'crux',
+  'sustainability',
+] as const;
+
 const SECURITY_POINTS: Array<{ id: string; points: number }> = [
   { id: 'https', points: 30 },
   { id: 'hsts', points: 20 },
@@ -149,36 +157,57 @@ export function MethodologyDialog({ open, onClose }: MethodologyDialogProps) {
         </div>
 
         {!isCourtCategory(tab) ? (
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-3)]">
-              {t('method.securityHeading')}
-            </h3>
-            <div className="mt-2.5 overflow-hidden rounded-xl border border-[var(--border)]">
-              <table className="w-full border-collapse text-left text-[13px]">
-                <thead className="border-b border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--text-2)]">
-                  <tr>
-                    <th className="px-4 py-2.5 font-medium">{t('method.pillarCol')}</th>
-                    <th className="px-4 py-2.5 text-right font-medium">{t('method.pointsCol')}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--border)]">
-                  {SECURITY_POINTS.map((item) => (
-                    <tr key={item.id}>
-                      <td className="px-4 py-2.5">
-                        <div className="font-medium text-[var(--text)]">
-                          {t(`check.${item.id}.name` as TranslationKey)}
-                        </div>
-                        <div className="text-xs text-[var(--text-2)]">
-                          {t(`check.${item.id}.info` as TranslationKey)}
-                        </div>
-                      </td>
-                      <td className="px-4 py-2.5 text-right font-mono text-xs font-semibold tabular-nums text-[var(--text)]">
-                        {item.points}
-                      </td>
+          <div className="space-y-5">
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-3)]">
+                {t('method.securityHeading')}
+              </h3>
+              <div className="mt-2.5 overflow-hidden rounded-xl border border-[var(--border)]">
+                <table className="w-full border-collapse text-left text-[13px]">
+                  <thead className="border-b border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--text-2)]">
+                    <tr>
+                      <th className="px-4 py-2.5 font-medium">{t('method.pillarCol')}</th>
+                      <th className="px-4 py-2.5 text-right font-medium">{t('method.pointsCol')}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border)]">
+                    {SECURITY_POINTS.map((item) => (
+                      <tr key={item.id}>
+                        <td className="px-4 py-2.5">
+                          <div className="font-medium text-[var(--text)]">
+                            {t(`check.${item.id}.name` as TranslationKey)}
+                          </div>
+                          <div className="text-xs text-[var(--text-2)]">
+                            {t(`check.${item.id}.info` as TranslationKey)}
+                          </div>
+                        </td>
+                        <td className="px-4 py-2.5 text-right font-mono text-xs font-semibold tabular-nums text-[var(--text)]">
+                          {item.points}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-3)]">
+                {t('method.modernHeading')}
+              </h3>
+              <p className="mt-1 text-xs text-[var(--text-2)]">{t('method.modernSub')}</p>
+              <ul className="mt-2.5 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)]">
+                {MODERN_WEB_INDICATORS.map((id) => (
+                  <li key={id} className="px-4 py-2.5 text-[13px]">
+                    <div className="font-medium text-[var(--text)]">
+                      {t(`method.modern.${id}.name` as TranslationKey)}
+                    </div>
+                    <div className="text-xs text-[var(--text-2)]">
+                      {t(`method.modern.${id}.info` as TranslationKey)}
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         ) : (

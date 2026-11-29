@@ -41,6 +41,7 @@ export function buildMeasuredReport(input: MeasuredInput): AuditReport {
     pageUrl: input.url,
     links: isCourt ? (extracted.reliable ? extracted.links : null) : null,
     verifiedContent: isCourt ? input.verifiedContent : undefined,
+    deepDiagnostics: input.deepDiagnostics,
   });
   const totalScore = scorecard.total;
   const statusOkOrWaf =

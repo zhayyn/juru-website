@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { inspectDomDiagnostics, parseRobotsTxt } from './deepDiagnostics.ts';
+import { inspectCookieHygiene, inspectDomDiagnostics, parseRobotsTxt } from './deepDiagnostics.ts';
 
 test('inspectDomDiagnostics extracts canonical, headings, image alt counts, OG tags, and JSON-LD types cleanly', () => {
   const html = `<!doctype html>
@@ -50,4 +50,53 @@ test('parseRobotsTxt detects wildcard Disallow: / and keeps only same-origin cle
   const allowed = parseRobotsTxt(`User-agent: *\nDisallow: /admin/\nAllow: /`, 'https://example.com');
   assert.equal(allowed.allowsAll, true);
   assert.deepEqual(allowed.sitemaps, []);
+});
+
+test('inspectCookieHygiene counts Secure/HttpOnly/SameSite without storing cookie names or values', () => {
+  const empty = inspectCookieHygiene(undefined);
+  assert.deepEqual(empty, {
+    count: 0,
+    secureCount: 0,
+    httpOnlyCount: 0,
+    sameSiteCount: 0,
+    allHardened: null,
+  });
+
+  const hardened = inspectCookieHygiene([
+    '__Host-sid=supersecret123; Path=/; Secure; HttpOnly; SameSite=Lax',
+    'prefs=dark; Path=/; Secure; SameSite=Strict',
+  ]);
+  assert.deepEqual(hardened, {
+    count: 2,
+    secureCount: 2,
+    httpOnlyCount: 1,
+    sameSiteCount: 2,
+    allHardened: true,
+  });
+  assert.ok(!JSON.stringify(hardened).includes('supersecret123'));
+
+  const weak = inspectCookieHygiene('session=rawvalue456; Path=/; HttpOnly');
+  assert.deepEqual(weak, {
+    count: 1,
+    secureCount: 0,
+    httpOnlyCount: 1,
+    sameSiteCount: 0,
+    allHardened: false,
+  });
+  assert.ok(!JSON.stringify(weak).includes('rawvalue456'));
+});
+
+test('inspectDomDiagnostics tracks modern WebP/AVIF vs legacy image counts cleanly', () => {
+  const html = `<html><body>
+    <picture>
+      <source type="image/avif" srcset="/hero.avif 1x">
+      <img src="/hero.jpg" alt="Hero">
+    </picture>
+    <img src="/banner.webp?v=2" alt="Banner">
+    <img src="/photo1.png" alt="Photo 1">
+    <img src="/photo2.jpeg" alt="Photo 2">
+  </body></html>`;
+  const dom = inspectDomDiagnostics(html, 'https://example.com/');
+  assert.equal(dom?.modernImageCount, 2);
+  assert.equal(dom?.legacyImageCount, 2);
 });

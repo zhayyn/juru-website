@@ -147,6 +147,14 @@ export interface PillarScore {
   indicators: SubIndicatorResult[];
 }
 
+export interface FieldExperienceMetrics {
+  inpMs: number | null;
+  inpCategory: 'FAST' | 'AVERAGE' | 'SLOW' | null;
+  lcpMs: number | null;
+  clsNum: number | null;
+  scope: 'page' | 'origin';
+}
+
 export interface PageSpeedMetrics {
   performanceScore: number | null;
   accessibilityScore: number | null;
@@ -161,6 +169,8 @@ export interface PageSpeedMetrics {
   fcpMs: number | null;
   clsNum: number | null;
   tbtMs: number | null;
+  totalByteWeight?: number | null;
+  fieldMetrics?: FieldExperienceMetrics | null;
   source: 'pagespeed' | 'server_probe' | 'lighthouse_local';
   lighthouseVersion?: string;
   measuredAt?: string;
@@ -197,6 +207,7 @@ export interface TechnicalSignals {
     xContentTypeOptions?: string;
     xFrameOptions?: string;
     referrerPolicy?: string;
+    permissionsPolicy?: string;
   };
   metaDescription?: string | null;
   wafProtection?: WafProtectionSignal;
@@ -242,12 +253,35 @@ export interface SitemapDiagnostic {
   urlCount: number | null;
 }
 
+export interface TransportDiagnostic {
+  httpVersion: 'HTTP/3' | 'HTTP/2' | 'HTTP/1.1' | null;
+  alpnProtocol: string | null;
+  altSvcHttp3: boolean;
+  compression: 'br' | 'zstd' | 'gzip' | 'deflate' | 'none' | null;
+}
+
+export interface CookieHygieneDiagnostic {
+  count: number;
+  secureCount: number;
+  httpOnlyCount: number;
+  sameSiteCount: number;
+  allHardened: boolean | null;
+}
+
+export interface LlmsTxtDiagnostic {
+  status: number | null;
+  present: boolean;
+  bytes: number | null;
+}
+
 export interface DomDiagnostics {
   htmlBytes: number;
   canonicalUrl: string | null;
   h1Count: number;
   imagesTotal: number;
   imagesMissingAlt: number;
+  modernImageCount?: number;
+  legacyImageCount?: number;
   externalScripts: number;
   stylesheets: number;
   openGraph: {
@@ -267,6 +301,9 @@ export interface DeepDiagnostics {
   robots: RobotsDiagnostic;
   sitemap: SitemapDiagnostic;
   dom: DomDiagnostics | null;
+  transport?: TransportDiagnostic;
+  cookieHygiene?: CookieHygieneDiagnostic | null;
+  llmsTxt?: LlmsTxtDiagnostic;
 }
 
 export interface PublicAppConfig {

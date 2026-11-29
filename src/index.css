@@ -830,6 +830,21 @@
   animation: report-reveal 0.4s ease-out both;
 }
 
+@keyframes juru-popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.juru-popup-card {
+  animation: juru-popup-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @keyframes radar-bloom {
   from {
     opacity: 0;
@@ -1274,7 +1289,8 @@
 
   .juru-card-3d,
   .juru-btn-primary,
-  .juru-ember-cta {
+  .juru-ember-cta,
+  .juru-popup-card {
     transform: none !important;
     animation: none !important;
   }

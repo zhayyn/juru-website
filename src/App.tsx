@@ -3,6 +3,7 @@ import { AdSlot } from './components/AdSlot';
 import { AuditForm, type RecentAuditChip } from './components/AuditForm';
 import { AUDIT_STEP_ORDER, AuditProgress, type StepState } from './components/AuditProgress';
 import { AuditReportView } from './components/AuditReportView';
+import { AuditResultPopup } from './components/AuditResultPopup';
 import { CompareView } from './components/CompareView';
 import { ConsentBanner } from './components/ConsentBanner';
 import { Header } from './components/Header';
@@ -25,6 +26,7 @@ import type {
   CourtDirectoryEntry,
   DailyQuotaStatus,
   PublicAppConfig,
+  RankingPosition,
 } from './types/audit';
 import { normalizeUrl } from './utils/auditLogic';
 
@@ -80,6 +82,10 @@ function AppContent() {
   const [lastQuota, setLastQuota] = useState<DailyQuotaStatus | null>(null);
   const [currentReport, setCurrentReport] = useState<AuditReport | null>(null);
   const [comparePair, setComparePair] = useState<[AuditReport, AuditReport] | null>(null);
+  const [resultPopup, setResultPopup] = useState<{
+    report: AuditReport;
+    rankingPosition: RankingPosition | null;
+  } | null>(null);
   const [errorCode, setErrorCode] = useState<AuditErrorCode | 'network' | null>(null);
   const [errorOverride, setErrorOverride] = useState<string | null>(null);
   const [rankingRefreshKey, setRankingRefreshKey] = useState(0);
@@ -252,7 +258,27 @@ function AppContent() {
     ) as Record<AuditStepId, StepState>;
   };
 
-  const replayCachedSteps = (report: AuditReport, quota?: DailyQuotaStatus) => {
+  const resolveRankingPosition = (
+    report: AuditReport,
+    serverPos?: RankingPosition | null,
+  ): RankingPosition | null => {
+    if (serverPos) return serverPos;
+    const bench = unifiedBenchmark;
+    if (report.rankingEligible && bench?.ranks && bench.ranks[report.domain]) {
+      return {
+        rank: bench.ranks[report.domain],
+        total: bench.sites,
+        month: bench.month,
+      };
+    }
+    return null;
+  };
+
+  const replayCachedSteps = (
+    report: AuditReport,
+    quota?: DailyQuotaStatus,
+    rankingPosition?: RankingPosition | null,
+  ) => {
     let idx = 0;
     const stepData = buildStepData(report);
     const replayPcts = [14, 28, 42, 56, 78, 92, 100];
@@ -264,6 +290,10 @@ function AppContent() {
         setLastQuota(quota ?? null);
         setCurrentReport(report);
         setComparePair(null);
+        setResultPopup({
+          report,
+          rankingPosition: resolveRankingPosition(report, rankingPosition),
+        });
         recordRecentCheck(report);
         if (report.rankingEligible) {
           setRankingRefreshKey((k) => k + 1);
@@ -297,11 +327,13 @@ function AppContent() {
     cached: boolean;
     hadStepEvents: boolean;
     quota?: DailyQuotaStatus;
+    rankingPosition?: RankingPosition | null;
   }> => {
     let resultReport: AuditReport | null = null;
     let wasCached = false;
     let hadStepEvents = false;
     let resultQuota: DailyQuotaStatus | undefined;
+    let resultRanking: RankingPosition | null | undefined;
 
     await runAuditStream({
       url: normalizedUrl,
@@ -332,6 +364,7 @@ function AppContent() {
           resultReport = event.report;
           wasCached = Boolean(event.cached);
           resultQuota = event.quota;
+          resultRanking = event.rankingPosition;
         } else if (event.type === 'error') {
           throw new AuditRequestError(event.error, event.code);
         }
@@ -341,7 +374,13 @@ function AppContent() {
     if (!resultReport) {
       throw new AuditRequestError('Laporan tidak lengkap.', 'server_error');
     }
-    return { report: resultReport, cached: wasCached, hadStepEvents, quota: resultQuota };
+    return {
+      report: resultReport,
+      cached: wasCached,
+      hadStepEvents,
+      quota: resultQuota,
+      rankingPosition: resultRanking,
+    };
   };
 
   const runAudit = async (
@@ -386,6 +425,7 @@ function AppContent() {
     setLiveProgress(5);
     setIsCached(false);
     setLastQuota(null);
+    setResultPopup(null);
     setSteps(createInitialSteps());
 
     try {
@@ -415,7 +455,7 @@ function AppContent() {
         return;
       }
 
-      const { report, cached, hadStepEvents, quota } = await executeSingleStream(
+      const { report, cached, hadStepEvents, quota, rankingPosition } = await executeSingleStream(
         normalizedA,
         targetCategory,
         controller,
@@ -425,7 +465,7 @@ function AppContent() {
       if (controller.signal.aborted) return;
       if (cached) {
         setIsCached(true);
-        replayCachedSteps(report, quota);
+        replayCachedSteps(report, quota, rankingPosition);
       } else {
         if (!hadStepEvents) {
           setSteps(buildDoneSteps(report));
@@ -434,6 +474,10 @@ function AppContent() {
         setPhase('complete');
         setCurrentReport(report);
         setComparePair(null);
+        setResultPopup({
+          report,
+          rankingPosition: resolveRankingPosition(report, rankingPosition),
+        });
         recordRecentCheck(report);
         if (report.rankingEligible) {
           setRankingRefreshKey((k) => k + 1);
@@ -722,6 +766,13 @@ function AppContent() {
           setIsConsentOpen(false);
           openLegal('privacy');
         }}
+      />
+
+      <AuditResultPopup
+        open={Boolean(resultPopup)}
+        report={resultPopup?.report ?? null}
+        rankingPosition={resultPopup?.rankingPosition ?? null}
+        onClose={() => setResultPopup(null)}
       />
     </div>
   );

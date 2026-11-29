@@ -157,6 +157,12 @@ test('unified monthly("all") combines all categories and deduplicates same-day d
     assert.equal(unified.entries[1].score, 82);
     assert.equal(unified.entries[1].days, 1);
     assert.equal(store.getDomainSummary('pa-semarang.go.id', 'all', '2026-11')?.score, 82);
+    assert.deepEqual(store.getDomainRank('pa-semarang.go.id', '2026-11'), {
+      rank: 2,
+      total: 2,
+      month: '2026-11',
+    });
+    assert.equal(store.getDomainRank('unknown-site.example', '2026-11'), null);
   } finally {
     store.close();
   }

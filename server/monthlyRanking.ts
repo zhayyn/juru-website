@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { VALID_AUDIT_CATEGORIES, gradeLetter, roundScore } from '../src/scoring/juruScore.ts';
-import type { AuditCategory, AuditReport, GradeLetter, PillarId } from '../src/types/audit.ts';
+import type { AuditCategory, AuditReport, GradeLetter, PillarId, RankingPosition } from '../src/types/audit.ts';
 import { formatDayKey } from './dailyQuotaStore.ts';
 
 export interface MonthlyRankingEntry {
@@ -31,6 +31,7 @@ export interface MonthlyRankingStore {
   record(report: AuditReport): { ranked: boolean };
   monthly(category?: RankingFilterCategory, month?: string, limit?: number): MonthlyRankingResponse;
   getDomainSummary(domain: string, category?: RankingFilterCategory, month?: string): { score: number; grade: GradeLetter; days: number } | null;
+  getDomainRank(domain: string, month?: string): RankingPosition | null;
   listAuditedDomains(
     categories: AuditCategory[],
     month?: string,
@@ -398,9 +399,22 @@ export function createMonthlyRankingStore(
     return out;
   }
 
+  function getDomainRank(domain: string, month?: string): RankingPosition | null {
+    const target = domain.trim().toLowerCase().replace(/^www\./, '');
+    if (!target) return null;
+    const res = monthly('all', month, 5000);
+    const entry = res.entries.find((e) => e.domain === target);
+    if (!entry) return null;
+    return {
+      rank: entry.rank,
+      total: res.total,
+      month: res.month,
+    };
+  }
+
   function close(): void {
     db.close();
   }
 
-  return { record, monthly, getDomainSummary, listAuditedDomains, currentMonth, close };
+  return { record, monthly, getDomainSummary, getDomainRank, listAuditedDomains, currentMonth, close };
 }

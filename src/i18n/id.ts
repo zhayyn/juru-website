@@ -406,4 +406,10 @@ export const id = {
   'method.modern.crux.info': 'Membaca data lapangan INP p75 dari CrUX (baik ≤ 200 ms) bila tersedia pada PageSpeed API untuk melengkapi uji lab.',
   'method.modern.sustainability.name': '5. Efisiensi Payload & Jejak Karbon Web (WebP/AVIF & Byte Weight)',
   'method.modern.sustainability.info': 'Memantau total-byte-weight halaman beserta perkiraan emisi CO2 dan adopsi gambar WebP/AVIF untuk beban jaringan yang hemat energi.',
+  'popup.title': 'Hasil Penilaian Juru',
+  'popup.rankLabel': 'Peringkat Bulanan',
+  'popup.rankValue': 'Peringkat #{rank}',
+  'popup.rankOutOf': 'dari {total} situs · {month}',
+  'popup.unranked': 'Belum masuk peringkat bulan ini',
+  'popup.dismissHint': 'Klik di mana saja untuk menutup',
 } as const;

@@ -23,6 +23,7 @@ export interface MonthlyBenchmark {
   top: number | null;
   topDomain: string | null;
   topSiteName: string | null;
+  ranks?: Record<string, number>;
 }
 
 interface MonthlyRankingProps {
@@ -122,12 +123,14 @@ export function MonthlyRanking({
     }
     const sum = valid.reduce((acc, item) => acc + item.score, 0);
     const leader = valid.reduce((best, item) => (item.score > best.score ? item : best), valid[0]);
+    const ranks = Object.fromEntries(valid.map((item) => [item.domain, item.rank]));
     return {
       sites: data?.total ?? valid.length,
       avg: Math.round((sum / valid.length) * 10) / 10,
       top: Math.round(leader.score * 10) / 10,
       topDomain: leader.domain,
       topSiteName: leader.siteName,
+      ranks,
     };
   }, [data?.entries, data?.total]);
 
@@ -140,6 +143,7 @@ export function MonthlyRanking({
       top: kpiStats.top,
       topDomain: kpiStats.topDomain,
       topSiteName: kpiStats.topSiteName,
+      ...(kpiStats.ranks ? { ranks: kpiStats.ranks } : {}),
     });
   }, [activeMonth, kpiStats, onBenchmarkChange]);
 

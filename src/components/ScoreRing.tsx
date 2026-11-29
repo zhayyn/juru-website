@@ -4,16 +4,17 @@ import { gradeLetter, scoreTone } from '../scoring/juruScore';
 
 interface ScoreRingProps {
   score: number | null;
+  size?: number;
 }
 
-const SIZE = 168;
+const DEFAULT_SIZE = 168;
 const STROKE = 8;
-const RADIUS = (SIZE - STROKE) / 2;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-export function ScoreRing({ score }: ScoreRingProps) {
+export function ScoreRing({ score, size = DEFAULT_SIZE }: ScoreRingProps) {
   const { t, fmtNumber } = useI18n();
   const gradId = useId();
+  const radius = (size - STROKE) / 2;
+  const circumference = 2 * Math.PI * radius;
   const [animatedValue, setAnimatedValue] = useState<number>(() => score ?? 0);
 
   useEffect(() => {
@@ -62,8 +63,8 @@ export function ScoreRing({ score }: ScoreRingProps) {
   const grade = gradeLetter(score);
   const dashOffset =
     score === null
-      ? CIRCUMFERENCE
-      : CIRCUMFERENCE - (Math.max(0, Math.min(100, animatedValue)) / 100) * CIRCUMFERENCE;
+      ? circumference
+      : circumference - (Math.max(0, Math.min(100, animatedValue)) / 100) * circumference;
 
   const gradGoodId = `${gradId}-good`;
   const gradAvgId = `${gradId}-avg`;
@@ -86,14 +87,17 @@ export function ScoreRing({ score }: ScoreRingProps) {
           : 'none';
 
   return (
-    <div className="juru-dial-3d relative inline-flex h-[176px] w-[176px] shrink-0 items-center justify-center">
+    <div
+      className="juru-dial-3d relative inline-flex shrink-0 items-center justify-center"
+      style={{ width: size + 8, height: size + 8 }}
+    >
       {score !== null && score >= 90 && (
         <span className="score-halo-excellent" aria-hidden="true" />
       )}
       <svg
-        width={SIZE}
-        height={SIZE}
-        viewBox={`0 0 ${SIZE} ${SIZE}`}
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
         className="relative -rotate-90"
         aria-hidden="true"
       >
@@ -112,23 +116,23 @@ export function ScoreRing({ score }: ScoreRingProps) {
           </linearGradient>
         </defs>
         <circle
-          cx={SIZE / 2}
-          cy={SIZE / 2}
-          r={RADIUS}
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
           fill="none"
           stroke="var(--surface-2)"
           strokeWidth={STROKE}
         />
         {score !== null && (
           <circle
-            cx={SIZE / 2}
-            cy={SIZE / 2}
-            r={RADIUS}
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
             fill="none"
             stroke={strokeGradient}
             strokeWidth={STROKE}
             strokeLinecap="round"
-            strokeDasharray={CIRCUMFERENCE}
+            strokeDasharray={circumference}
             strokeDashoffset={dashOffset}
             style={{ filter: ringGlow }}
           />
@@ -137,7 +141,9 @@ export function ScoreRing({ score }: ScoreRingProps) {
 
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         <span
-          className="font-mono text-[38px] leading-none font-semibold tracking-[-0.04em] tabular-nums"
+          className={`font-mono leading-none font-semibold tracking-[-0.04em] tabular-nums ${
+            size < 150 ? 'text-[30px]' : 'text-[38px]'
+          }`}
           style={{ color: score === null ? 'var(--text-3)' : 'var(--text)' }}
         >
           {score === null ? '—' : fmtNumber(animatedValue, 1)}

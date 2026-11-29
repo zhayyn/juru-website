@@ -111,9 +111,15 @@ export type AuditErrorCode =
   | 'cross_origin'
   | 'server_error';
 
+export interface RankingPosition {
+  rank: number;
+  total: number;
+  month: string;
+}
+
 export type AuditStreamEvent =
   | { type: 'step'; step: AuditStepId; status: 'running' | 'done' | 'skipped' | 'failed'; progress?: number; data?: Record<string, unknown> }
-  | { type: 'report'; report: AuditReport; cached?: boolean; quota?: DailyQuotaStatus }
+  | { type: 'report'; report: AuditReport; cached?: boolean; quota?: DailyQuotaStatus; rankingPosition?: RankingPosition | null }
   | { type: 'error'; code: AuditErrorCode; error: string }
   | { type: 'ping' };
 

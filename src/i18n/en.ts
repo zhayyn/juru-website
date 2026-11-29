@@ -408,4 +408,10 @@ export const en: Record<keyof typeof id, string> = {
   'method.modern.crux.info': 'Surfaces 75th-percentile INP field responsiveness (Good ≤ 200 ms) from PageSpeed CrUX data alongside lab vitals.',
   'method.modern.sustainability.name': '5. Payload Efficiency & Web Carbon (WebP/AVIF & Transfer Weight)',
   'method.modern.sustainability.info': 'Tracks total page byte weight with estimated carbon footprint (~0.36 g/MB) plus modern WebP/AVIF image adoption.',
+  'popup.title': 'Juru Assessment Result',
+  'popup.rankLabel': 'Monthly Rank',
+  'popup.rankValue': 'Rank #{rank}',
+  'popup.rankOutOf': 'of {total} sites · {month}',
+  'popup.unranked': 'Not ranked this month',
+  'popup.dismissHint': 'Click anywhere to close',
 };

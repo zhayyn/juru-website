@@ -28,6 +28,7 @@ import type {
   DeepDiagnostics,
   PageSpeedMetrics,
   PublicAppConfig,
+  RankingPosition,
   TechnicalSignals,
 } from '../src/types/audit.ts';
 
@@ -116,7 +117,10 @@ function sendError(res: express.Response, status: number, code: AuditErrorCode, 
 
 export function createAuditApi(deps: Dependencies, options: ApiOptions = {}) {
   const cache = new Map<string, { expires: number; report: AuditReport }>();
-  const inFlight = new Map<string, Promise<{ report: AuditReport; quota?: DailyQuotaStatus }>>();
+  const inFlight = new Map<
+    string,
+    Promise<{ report: AuditReport; quota?: DailyQuotaStatus; rankingPosition?: RankingPosition | null }>
+  >();
   let daily = { day: '', count: 0 };
   const maxConcurrent = options.maxConcurrent ?? 2;
   const maxDailyAudits = options.maxDailyAudits ?? 50;
@@ -294,7 +298,7 @@ export function createAuditApi(deps: Dependencies, options: ApiOptions = {}) {
     category: AuditCategory,
     strategy: AuditStrategy,
     emit: (event: AuditStreamEvent) => void,
-  ): Promise<{ report: AuditReport; quota?: DailyQuotaStatus }> {
+  ): Promise<{ report: AuditReport; quota?: DailyQuotaStatus; rankingPosition?: RankingPosition | null }> {
     let currentStep: AuditStepId = 'resolve';
     const step = (
       id: AuditStepId,
@@ -478,11 +482,14 @@ export function createAuditApi(deps: Dependencies, options: ApiOptions = {}) {
         catch { response.storage = { status: 'failed', backend: 'sqlite', message: 'Laporan belum tersimpan; simpan PDF dan coba audit kembali setelah cache berakhir.' }; }
       }
       let ranked = false;
+      let rankingPosition: RankingPosition | null = null;
       if (deps.ranking) {
         try {
           ranked = deps.ranking.record(response).ranked;
+          rankingPosition = deps.ranking.getDomainRank?.(response.domain) ?? null;
         } catch {
           ranked = false;
+          rankingPosition = null;
         }
       }
       let quotaStatus: DailyQuotaStatus | undefined;
@@ -495,8 +502,13 @@ export function createAuditApi(deps: Dependencies, options: ApiOptions = {}) {
         }
       }
       step('save', 'done', 100, { ranked, storage: response.storage?.status ?? 'disabled' });
-      emit({ type: 'report', report: response, ...(quotaStatus ? { quota: quotaStatus } : {}) });
-      return { report: response, quota: quotaStatus };
+      emit({
+        type: 'report',
+        report: response,
+        ...(quotaStatus ? { quota: quotaStatus } : {}),
+        ...(rankingPosition ? { rankingPosition } : {}),
+      });
+      return { report: response, quota: quotaStatus, rankingPosition };
     } catch (err) {
       emit({ type: 'step', step: currentStep, status: 'failed' });
       emit({
@@ -544,6 +556,7 @@ export function createAuditApi(deps: Dependencies, options: ApiOptions = {}) {
       const quotaLookup = deps.dailyQuota?.getStatus(domain, category, strategy);
       if (quotaLookup?.status.limitReached && quotaLookup.lastReport) {
         const servedQuota: DailyQuotaStatus = { ...quotaLookup.status, servedFromLastResult: true };
+        const rankingPosition = deps.ranking?.getDomainRank?.(domain) ?? null;
         if (wantsStream) {
           startNdjson();
           res.write(
@@ -552,6 +565,7 @@ export function createAuditApi(deps: Dependencies, options: ApiOptions = {}) {
               report: quotaLookup.lastReport,
               cached: true,
               quota: servedQuota,
+              ...(rankingPosition ? { rankingPosition } : {}),
             } satisfies AuditStreamEvent) + '\n',
           );
           res.end();
@@ -567,6 +581,7 @@ export function createAuditApi(deps: Dependencies, options: ApiOptions = {}) {
         quotaLookup?.lastAuditedAtMs != null &&
         Date.now() - quotaLookup.lastAuditedAtMs < cooldownMs;
       if (stored && stored.expires > Date.now() && (!forceRefresh || withinCooldown)) {
+        const rankingPosition = deps.ranking?.getDomainRank?.(domain) ?? null;
         if (wantsStream) {
           startNdjson();
           res.write(
@@ -575,6 +590,7 @@ export function createAuditApi(deps: Dependencies, options: ApiOptions = {}) {
               report: stored.report,
               cached: true,
               ...(quotaLookup ? { quota: quotaLookup.status } : {}),
+              ...(rankingPosition ? { rankingPosition } : {}),
             } satisfies AuditStreamEvent) + '\n',
           );
           res.end();
@@ -601,6 +617,7 @@ export function createAuditApi(deps: Dependencies, options: ApiOptions = {}) {
           pingTimer.unref();
           try {
             const outcome = await pending;
+            const rankPos = outcome.rankingPosition ?? deps.ranking?.getDomainRank?.(domain) ?? null;
             if (!closed && !res.writableEnded) {
               res.write(
                 JSON.stringify({
@@ -608,6 +625,7 @@ export function createAuditApi(deps: Dependencies, options: ApiOptions = {}) {
                   report: outcome.report,
                   cached: true,
                   ...(outcome.quota ? { quota: outcome.quota } : {}),
+                  ...(rankPos ? { rankingPosition: rankPos } : {}),
                 } satisfies AuditStreamEvent) + '\n',
               );
             }

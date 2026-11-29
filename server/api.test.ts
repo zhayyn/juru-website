@@ -211,6 +211,7 @@ test('NDJSON stream emits ordered steps resolve..save followed by report, and ca
       assert.equal(last.type, 'report');
       if (last.type === 'report') {
         assert.equal(last.report.scorecard?.version, 'juru-score-v2');
+        assert.deepEqual(last.rankingPosition, { rank: 1, total: 1, month: '2026-11' });
       }
 
       const cachedRes = await fetch(base + '/api/audit/analyze', {
@@ -223,6 +224,7 @@ test('NDJSON stream emits ordered steps resolve..save followed by report, and ca
       assert.equal(cachedEvents[0].type, 'report');
       if (cachedEvents[0].type === 'report') {
         assert.equal(cachedEvents[0].cached, true);
+        assert.deepEqual(cachedEvents[0].rankingPosition, { rank: 1, total: 1, month: '2026-11' });
       }
     }, { maxPerWindow: 30 }, { ranking });
   } finally {

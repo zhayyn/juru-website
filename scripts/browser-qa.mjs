@@ -143,6 +143,12 @@ try {
   await page.locator('#audit-report-title').waitFor({ timeout: 65000 });
   check('actual public target audit completes via NDJSON stream', 'real-network');
 
+  // Lightweight completion popup opens and dismisses when clicking anywhere
+  await page.locator('#audit-result-popup').waitFor({ state: 'visible', timeout: 3000 });
+  await page.locator('#audit-result-popup').click({ position: { x: 16, y: 16 } });
+  assert.equal(await page.locator('#audit-result-popup').count(), 0);
+  check('completion popup shows and dismisses on click anywhere');
+
   // Toggle Advanced drawer on live report
   const advBtn = page.getByRole('button', { name: /Lihat rincian pilar|Hide technical|Sembunyikan/i });
   assert.equal(await advBtn.getAttribute('aria-expanded'), 'false');

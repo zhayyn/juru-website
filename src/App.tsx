@@ -66,15 +66,16 @@ function AppContent() {
   const [publicConfig, setPublicConfig] = useState<PublicAppConfig>(DEFAULT_PUBLIC_CONFIG);
   const [courts, setCourts] = useState<CourtDirectoryEntry[]>(COURT_DIRECTORY);
   const [recentChecks, setRecentChecks] = useState<RecentAuditChip[]>(loadRecentChecks);
-  const [benchmarks, setBenchmarks] = useState<Partial<Record<AuditCategory, MonthlyBenchmark>>>({});
+  const [unifiedBenchmark, setUnifiedBenchmark] = useState<MonthlyBenchmark | null>(null);
 
   const [mode, setMode] = useState<'single' | 'compare'>('single');
   const [urlInput, setUrlInput] = useState('');
   const [compareUrlInput, setCompareUrlInput] = useState('');
   const [category, setCategory] = useState<AuditCategory>('umum');
-  const [strategy, setStrategy] = useState<AuditStrategy>('MOBILE');
+  const strategy: AuditStrategy = 'COMBINED';
   const [phase, setPhase] = useState<'idle' | 'running' | 'complete'>('idle');
   const [steps, setSteps] = useState<Record<AuditStepId, StepState>>(createInitialSteps);
+  const [liveProgress, setLiveProgress] = useState(0);
   const [isCached, setIsCached] = useState(false);
   const [lastQuota, setLastQuota] = useState<DailyQuotaStatus | null>(null);
   const [currentReport, setCurrentReport] = useState<AuditReport | null>(null);
@@ -145,7 +146,6 @@ function AppContent() {
               setCurrentReport(loaded);
               setUrlInput(loaded.url);
               setCategory(loaded.category);
-              setStrategy(loaded.strategy);
             }
           })
           .catch(() => {});
@@ -255,9 +255,11 @@ function AppContent() {
   const replayCachedSteps = (report: AuditReport, quota?: DailyQuotaStatus) => {
     let idx = 0;
     const stepData = buildStepData(report);
+    const replayPcts = [14, 28, 42, 56, 78, 92, 100];
 
     const advance = () => {
       if (idx >= AUDIT_STEP_ORDER.length) {
+        setLiveProgress(100);
         setPhase('complete');
         setLastQuota(quota ?? null);
         setCurrentReport(report);
@@ -272,10 +274,12 @@ function AppContent() {
         return;
       }
       const id = AUDIT_STEP_ORDER[idx];
+      const pct = replayPcts[idx] ?? 95;
       idx += 1;
+      setLiveProgress(pct);
       setSteps((prev) => ({
         ...prev,
-        [id]: { status: 'done', data: stepData[id], endedAt: Date.now() },
+        [id]: { status: 'done', progress: pct, data: stepData[id], endedAt: Date.now() },
       }));
       replayTimerRef.current = setTimeout(advance, 120);
     };
@@ -308,12 +312,16 @@ function AppContent() {
       onEvent: (event) => {
         if (event.type === 'step') {
           hadStepEvents = true;
+          if (trackSteps && typeof event.progress === 'number') {
+            setLiveProgress((prev) => Math.max(prev, event.progress!));
+          }
           if (trackSteps) {
             const now = Date.now();
             setSteps((prev) => ({
               ...prev,
               [event.step]: {
                 status: event.status,
+                progress: event.progress ?? prev[event.step]?.progress,
                 data: event.data ?? prev[event.step]?.data,
                 startedAt: event.status === 'running' ? now : prev[event.step]?.startedAt,
                 endedAt: event.status !== 'running' ? now : undefined,
@@ -375,6 +383,7 @@ function AppContent() {
     abortRef.current = controller;
 
     setPhase('running');
+    setLiveProgress(5);
     setIsCached(false);
     setLastQuota(null);
     setSteps(createInitialSteps());
@@ -512,11 +521,21 @@ function AppContent() {
   };
 
   const handleBenchmarkChange = useCallback((bm: MonthlyBenchmark) => {
-    setBenchmarks((prev) => ({ ...prev, [bm.category]: bm }));
+    setUnifiedBenchmark(bm);
   }, []);
 
-  const handleAuditFromRanking = (domain: string, targetCategory: AuditCategory) => {
+  const inferCategoryFromDomain = (domain: string): AuditCategory => {
+    const clean = domain.toLowerCase();
+    const match = courts.find((c) => c.domain.toLowerCase() === clean);
+    if (match) return match.category;
+    if (/^(?:pa|pta|ms)-.*\.go\.id$/.test(clean)) return 'peradilan_agama';
+    if (/^(?:pn|pt)-.*\.go\.id$/.test(clean)) return 'peradilan_umum';
+    return 'umum';
+  };
+
+  const handleAuditFromRanking = (domain: string) => {
     const targetUrl = `https://${domain}`;
+    const targetCategory = inferCategoryFromDomain(domain);
     setMode('single');
     setUrlInput(targetUrl);
     setCategory(targetCategory);
@@ -537,7 +556,7 @@ function AppContent() {
       ? t(`errors.${errorCode}` as TranslationKey)
       : null;
 
-  const activeBenchmark = benchmarks[currentReport?.category ?? category] ?? null;
+  const activeBenchmark = unifiedBenchmark;
 
   return (
     <div id="top" className="relative min-h-screen overflow-x-clip text-[var(--text)]">
@@ -559,8 +578,6 @@ function AppContent() {
             onCompareUrlChange={setCompareUrlInput}
             category={category}
             onCategoryChange={setCategory}
-            strategy={strategy}
-            onStrategyChange={setStrategy}
             isAuditing={phase === 'running'}
             errorMessage={resolvedError}
             onSubmit={(oUrl, oCat) => void runAudit(oUrl, oCat)}
@@ -569,7 +586,7 @@ function AppContent() {
             recentChecks={recentChecks}
             onClearRecentChecks={clearRecentChecks}
             onQuickCompare={handleQuickCompare}
-            topRankedDomain={benchmarks[category]?.topDomain ?? null}
+            topRankedDomain={unifiedBenchmark?.topDomain ?? null}
           />
 
           {phase !== 'idle' && (
@@ -578,6 +595,7 @@ function AppContent() {
               steps={steps}
               isRunning={phase === 'running'}
               isComplete={phase === 'complete'}
+              progress={liveProgress}
               cached={isCached}
               quota={lastQuota}
             />
@@ -599,7 +617,7 @@ function AppContent() {
           </div>
         ) : (
           currentReport && (
-            <div ref={reportRef}>
+            <div ref={reportRef} className="scroll-mt-20">
               <AuditReportView
                 report={currentReport}
                 quota={lastQuota}
@@ -621,7 +639,6 @@ function AppContent() {
 
         <MonthlyRanking
           refreshKey={rankingRefreshKey}
-          activeCategory={category}
           onBenchmarkChange={handleBenchmarkChange}
           onAuditDomain={handleAuditFromRanking}
         />

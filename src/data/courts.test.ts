@@ -19,6 +19,17 @@ test('searchCourts filters by query, type, and A-Z letter deterministically', ()
   const byQuery = searchCourts(COURT_DIRECTORY, { query: 'semarang', limit: 20 });
   assert.ok(byQuery.some((c) => c.domain === 'pa-semarang.go.id'));
 
+  // Multi-token natural prefix queries ("pa se", "pn jak", "pta sem")
+  const paSe = searchCourts(COURT_DIRECTORY, { query: 'pa se', limit: 20 });
+  assert.ok(paSe.some((c) => c.domain === 'pa-semarang.go.id'), '"pa se" must match PA Semarang');
+  assert.equal(paSe[0]?.type, 'PA');
+
+  const pnJak = searchCourts(COURT_DIRECTORY, { query: 'pn jak', limit: 20 });
+  assert.ok(pnJak.some((c) => c.domain === 'pn-jakartaselatan.go.id'));
+
+  const ptaSem = searchCourts(COURT_DIRECTORY, { query: 'pta sem', limit: 10 });
+  assert.equal(ptaSem[0]?.domain, 'pta-semarang.go.id');
+
   const letterJ = searchCourts(COURT_DIRECTORY, { letter: 'J', typeFilter: 'PN', limit: 50 });
   assert.ok(letterJ.length > 0);
 

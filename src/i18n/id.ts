@@ -17,7 +17,7 @@ export const id = {
 
   'hero.title': 'Nilai kualitas website Anda.',
   'hero.info': 'Mengukur kinerja, aksesibilitas, praktik terbaik, SEO, keamanan header HTTP, serta tautan layanan (khusus Peradilan Agama) pada satu halaman publik menggunakan Google Lighthouse dan probe server. Bukan audit kepatuhan resmi, sertifikasi keamanan, atau pengganti SINOVA.',
-  'hero.placeholder': 'contoh.com',
+  'hero.placeholder': 'contoh.com atau pa se…',
   'hero.submit': 'Nilai sekarang',
   'hero.analyzing': 'Menilai...',
   'hero.cancel': 'Batalkan',
@@ -38,9 +38,12 @@ export const id = {
   'standard.pu.info': 'Sementara menilai Pengadilan Negeri & Pengadilan Tinggi menggunakan basis standar Peradilan Agama (bobot & 10 indikator layanan publik) karena regulasi khusus Peradilan Umum belum ditetapkan.',
 
   'device.label': 'Perangkat',
-  'device.info': 'Ponsel mensimulasikan jaringan & layar seluler; Komputer menguji tampilan desktop. Hanya penilaian beranda Ponsel dengan semua pilar lengkap yang masuk peringkat bulanan.',
+  'device.info': 'Setiap penilaian otomatis mengukur tampilan Ponsel (60%) dan Komputer (40%) secara bersamaan agar adil dalam satu skor terpadu.',
   'device.mobile': 'Ponsel',
   'device.desktop': 'Komputer',
+  'device.combinedLabel': 'Ponsel & Komputer',
+  'device.mobileShort': 'Ponsel',
+  'device.desktopShort': 'Komputer',
 
   'steps.title': 'Proses penilaian',
   'steps.cachedInfo': 'Hasil disajikan dari cache server (maksimal 15 menit) untuk menjaga keadilan kuota dan stabilitas pengukuran.',
@@ -97,6 +100,8 @@ export const id = {
   'check.frameProtection.info': 'Header X-Frame-Options (DENY/SAMEORIGIN) atau direktif CSP frame-ancestors mencegah clickjacking (10 poin).',
   'check.referrerPolicy.name': 'Referrer-Policy',
   'check.referrerPolicy.info': 'Mengatur informasi referrer yang dikirim saat pengguna berpindah ke tautan lain (10 poin; unsafe-url ditolak).',
+  'check.wafShield.name': 'Proteksi Firewall / Anti-Bot (WAF)',
+  'check.wafShield.info': 'Menilai firewall tepi atau penyaring bot aktif (Cloudflare, Sucuri, ModSecurity, dll.) sebagai poin pengamanan tambahan (+10 s.d. +20 poin).',
 
   'check.lcp.name': 'Largest Contentful Paint (LCP)',
   'check.lcp.info': 'Waktu muat elemen utama terbesar. Baik ≤ 2.500 ms, Sedang ≤ 4.000 ms. Bersifat informatif.',
@@ -187,7 +192,7 @@ export const id = {
   'help.close': 'Tutup',
 
   'ranking.title': 'Peringkat Bulanan',
-  'ranking.info': 'Peringkat bulanan (UTC) dihitung dari rata-rata nilai harian terakhir per domain agar pengujian berulang di hari yang sama tidak memanipulasi skor. Hanya beranda Ponsel dengan semua pilar lengkap yang masuk daftar. Bukan peringkat resmi instansi.',
+  'ranking.info': 'Peringkat bulanan terpadu (WIB) menampilkan seluruh website dan instansi dalam satu papan skor berdasarkan rata-rata nilai harian terakhir. Pengujian ulang di hari yang sama tidak menggandakan bobot.',
   'ranking.disabledInfo': 'Penyimpanan peringkat bulanan sedang nonaktif pada server ini.',
   'ranking.searchPlaceholder': 'Cari nama situs atau domain...',
   'ranking.exportCsv': 'Ekspor CSV',
@@ -341,4 +346,15 @@ export const id = {
   'method.quotaBody': 'Setiap domain maksimal 3x tes langsung per hari (reset 00:00 WIB) untuk menjaga kuota dan keadilan; tes selanjutnya langsung menampilkan hasil terakhir hari itu. Konten layanan peradilan dicek 3 lapis: tautan/bagian beranda → sitemap.xml → jalur standar (/visi-misi dll.) dengan validasi HTTP 200 dan kecukupan isi.',
   'ranking.col.actions': 'Aksi',
   'ranking.compareBtn': 'Uji',
+  'report.renderTime': 'Waktu render',
+  'report.renderTimeInfo': 'Kecepatan elemen utama tampil di layar (LCP gabungan Ponsel 60% & Komputer 40%) dan respons awal server.',
+  'report.serverResponseFallback': 'Respon awal server {sec} dtk',
+  'report.wafProtectedBadge': 'Proteksi WAF Aktif (+{pts})',
+  'report.wafProtectedInfo': 'Dilindungi oleh {provider}. Poin proteksi firewall ditambahkan ke keamanan dan bobot terukur dinormalisasi adil.',
+  'report.wafNormalizedNote': 'Firewall membatasi pemindaian HTML otomatis sehingga skor total dihitung proporsional dari pilar terukur.',
+  'report.advancedShow': 'Lihat rincian pilar & detail teknis (Advanced)',
+  'report.advancedHide': 'Sembunyikan detail teknis',
+  'report.advancedSummary': 'Rincian Pilar · Ponsel vs Komputer · Keamanan & WAF · Rekomendasi',
+  'report.deviceComparisonHeading': 'Perbandingan Ponsel vs Komputer',
+  'report.liveProgressLabel': 'Progres pengukuran real-time',
 } as const;

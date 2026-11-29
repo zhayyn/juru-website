@@ -447,6 +447,30 @@
   }
 }
 
+@keyframes orbital-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbital-spin-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.orbital-ring-cw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orbital-spin 11s linear infinite;
+}
+
+.orbital-ring-ccw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orbital-spin-reverse 7.5s linear infinite;
+}
+
 .step-spinner {
   position: relative;
   width: 20px;

@@ -150,7 +150,7 @@ export function CourtCombobox({
         id="court-directory-listbox"
         role="listbox"
         aria-label="Direktori pengadilan Indonesia"
-        className="max-h-[280px] divide-y divide-[var(--border)] overflow-y-auto"
+        className="max-h-[340px] divide-y divide-[var(--border)] overflow-y-auto"
       >
         {filtered.length === 0 ? (
           <div className="px-4 py-6 text-center text-xs text-[var(--text-3)]">
@@ -169,7 +169,7 @@ export function CourtCombobox({
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseEnter={() => onActiveIndexChange(idx)}
                 onClick={() => onSelect(entry)}
-                className={`flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                className={`flex w-full items-center justify-between gap-3 px-3.5 py-2 text-left transition-colors cursor-pointer ${
                   isHighlighted ? 'bg-[var(--surface-2)]' : 'hover:bg-[var(--surface-2)]/60'
                 }`}
               >

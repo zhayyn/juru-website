@@ -19,6 +19,9 @@ test('MonthlyRanking renders clean empty state without fabricated rows', () => {
   assert.match(html, /Peringkat Bulanan/);
   assert.match(html, /Belum ada website dinilai bulan ini/);
   assert.doesNotMatch(html, /#1/);
+  assert.doesNotMatch(html, />Website Umum</);
+  assert.doesNotMatch(html, />Peradilan Agama</);
+  assert.doesNotMatch(html, />Peradilan Umum</);
 });
 
 test('MonthlyRanking excludes non-finite scores and formats ranked rows cleanly', () => {

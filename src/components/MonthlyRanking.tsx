@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, Search } from 'lucide-react';
-import type { MonthlyRankingEntry } from '../../server/monthlyRanking';
+import type { MonthlyRankingEntry, RankingFilterCategory } from '../../server/monthlyRanking';
 import { useI18n, type TranslationKey } from '../i18n';
-import type { AuditCategory } from '../types/audit';
 import { buildMonthlyCsvExport, decodeHtmlEntities } from '../utils/auditLogic';
 import { InfoTip } from './InfoTip';
 import { Tilt3DCard } from './Tilt3DCard';
@@ -10,14 +9,14 @@ import { Tilt3DCard } from './Tilt3DCard';
 export interface MonthlyRankingPayload {
   enabled: boolean;
   month: string;
-  category: AuditCategory;
+  category: RankingFilterCategory;
   months: string[];
   entries: MonthlyRankingEntry[];
   total: number;
 }
 
 export interface MonthlyBenchmark {
-  category: AuditCategory;
+  category: RankingFilterCategory;
   month: string;
   sites: number;
   avg: number | null;
@@ -29,13 +28,12 @@ export interface MonthlyBenchmark {
 interface MonthlyRankingProps {
   refreshKey?: number;
   initialData?: MonthlyRankingPayload;
-  activeCategory?: AuditCategory;
   onBenchmarkChange?: (benchmark: MonthlyBenchmark) => void;
-  onAuditDomain?: (domain: string, category: AuditCategory) => void;
+  onAuditDomain?: (domain: string) => void;
 }
 
-function currentUtcMonth(): string {
-  return new Date().toISOString().slice(0, 7);
+function currentApproxMonth(): string {
+  return new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 7);
 }
 
 function rankTextColor(rank: number): string {
@@ -48,31 +46,28 @@ function rankTextColor(rank: number): string {
 export function MonthlyRanking({
   refreshKey = 0,
   initialData,
-  activeCategory,
   onBenchmarkChange,
   onAuditDomain,
 }: MonthlyRankingProps) {
   const { t, fmtNumber, fmtMonth } = useI18n();
-  const [category, setCategory] = useState<AuditCategory>(initialData?.category ?? activeCategory ?? 'umum');
-  const [month, setMonth] = useState<string>(initialData?.month ?? currentUtcMonth());
+  const [selectedMonth, setSelectedMonth] = useState<string | null>(initialData?.month ?? null);
   const [searchQuery, setSearchQuery] = useState('');
   const [data, setData] = useState<MonthlyRankingPayload | null>(initialData ?? null);
   const [isLoading, setIsLoading] = useState(!initialData);
 
-  useEffect(() => {
-    if (activeCategory && activeCategory !== category && !initialData) {
-      setCategory(activeCategory);
-    }
-  }, [activeCategory, initialData]);
+  const activeMonth = selectedMonth ?? data?.month ?? currentApproxMonth();
 
   useEffect(() => {
-    if (initialData && refreshKey === 0 && category === initialData.category && month === initialData.month) {
+    if (initialData && refreshKey === 0 && (selectedMonth === null || selectedMonth === initialData.month)) {
       return;
     }
     let active = true;
     const controller = new AbortController();
     setIsLoading(true);
-    fetch(`/api/rankings?category=${encodeURIComponent(category)}&month=${encodeURIComponent(month)}`, {
+    const params = new URLSearchParams({ category: 'all' });
+    if (selectedMonth) params.set('month', selectedMonth);
+
+    fetch(`/api/rankings?${params.toString()}`, {
       signal: controller.signal,
     })
       .then((res) => (res.ok ? res.json() : null))
@@ -91,14 +86,14 @@ export function MonthlyRanking({
       active = false;
       controller.abort();
     };
-  }, [category, month, refreshKey, initialData]);
+  }, [selectedMonth, refreshKey, initialData]);
 
   const months = useMemo(() => {
-    const list = data?.months?.length ? data.months : [month];
+    const list = data?.months?.length ? data.months : [activeMonth];
     return Array.from(new Set(list)).sort((a, b) => b.localeCompare(a));
-  }, [data?.months, month]);
+  }, [data?.months, activeMonth]);
 
-  const monthIdx = months.indexOf(month);
+  const monthIdx = months.indexOf(activeMonth);
   const canPrev = monthIdx >= 0 && monthIdx < months.length - 1;
   const canNext = monthIdx > 0;
 
@@ -138,23 +133,23 @@ export function MonthlyRanking({
 
   useEffect(() => {
     onBenchmarkChange?.({
-      category,
-      month,
+      category: 'all',
+      month: activeMonth,
       sites: kpiStats.sites,
       avg: kpiStats.avg,
       top: kpiStats.top,
       topDomain: kpiStats.topDomain,
       topSiteName: kpiStats.topSiteName,
     });
-  }, [category, month, kpiStats, onBenchmarkChange]);
+  }, [activeMonth, kpiStats, onBenchmarkChange]);
 
   const handleExportCsv = () => {
-    const csv = buildMonthlyCsvExport(filteredEntries, month, category);
+    const csv = buildMonthlyCsvExport(filteredEntries, activeMonth, 'umum');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `juru-ranking-${category}-${month}.csv`;
+    a.download = `juru-peringkat-${activeMonth}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -181,25 +176,43 @@ export function MonthlyRanking({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <div className="relative w-full sm:w-[220px]">
+            <label htmlFor="ranking-search" className="sr-only">
+              {t('ranking.searchPlaceholder')}
+            </label>
+            <Search
+              className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--text-3)]"
+              aria-hidden="true"
+            />
+            <input
+              id="ranking-search"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t('ranking.searchPlaceholder')}
+              className="h-9 w-full rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] pl-9 pr-3 text-xs text-[var(--text)] placeholder:text-[var(--text-3)] focus:border-[var(--accent)] focus:outline-none"
+            />
+          </div>
+
           {/* Month stepper */}
           <div className="inline-flex h-9 items-center rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-1">
             <button
               type="button"
               disabled={!canPrev}
               aria-label={t('ranking.prevMonth')}
-              onClick={() => canPrev && setMonth(months[monthIdx + 1])}
+              onClick={() => canPrev && setSelectedMonth(months[monthIdx + 1])}
               className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-2)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
             <span className="min-w-[126px] px-2 text-center text-xs font-medium text-[var(--text)] tabular-nums">
-              {fmtMonth(month)}
+              {fmtMonth(activeMonth)}
             </span>
             <button
               type="button"
               disabled={!canNext}
               aria-label={t('ranking.nextMonth')}
-              onClick={() => canNext && setMonth(months[monthIdx - 1])}
+              onClick={() => canNext && setSelectedMonth(months[monthIdx - 1])}
               className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-2)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -215,58 +228,6 @@ export function MonthlyRanking({
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('ranking.exportCsv')}</span>
           </button>
-        </div>
-      </div>
-
-      {/* Category & search toolbar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div
-          role="group"
-          aria-label={t('standard.label')}
-          className="inline-flex flex-wrap items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-2)] p-1 self-start"
-        >
-          {(
-            [
-              { id: 'umum', label: t('standard.umum.name') },
-              { id: 'peradilan_agama', label: t('standard.pa.name') },
-              { id: 'peradilan_umum', label: t('standard.pu.name') },
-            ] as const
-          ).map((tab) => {
-            const active = category === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setCategory(tab.id)}
-                className={`h-8 rounded-[7px] px-3 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                  active
-                    ? 'bg-[var(--surface-active)] text-[var(--text)] shadow-xs'
-                    : 'text-[var(--text-2)] hover:text-[var(--text)]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="relative w-full sm:max-w-[260px]">
-          <label htmlFor="ranking-search" className="sr-only">
-            {t('ranking.searchPlaceholder')}
-          </label>
-          <Search
-            className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--text-3)]"
-            aria-hidden="true"
-          />
-          <input
-            id="ranking-search"
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t('ranking.searchPlaceholder')}
-            className="h-9 w-full rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] pl-9 pr-3 text-xs text-[var(--text)] placeholder:text-[var(--text-3)] focus:border-[var(--text)] focus:outline-none"
-          />
         </div>
       </div>
 
@@ -292,7 +253,7 @@ export function MonthlyRanking({
         </Tilt3DCard>
       </div>
 
-      {/* Table */}
+      {/* Unified Leaderboard Table */}
       <div className="juru-card overflow-x-auto">
         <table className="w-full min-w-[680px] border-collapse text-left text-[13px]">
           <thead className="border-b border-[var(--border)] bg-[var(--surface-2)]/60 text-xs font-medium text-[var(--text-2)]">
@@ -349,7 +310,7 @@ export function MonthlyRanking({
             ) : (
               filteredEntries.map((item) => (
                 <tr
-                  key={`${category}:${item.domain}`}
+                  key={item.domain}
                   className="transition-colors hover:bg-[var(--surface-2)]/40"
                 >
                   <td className="px-4 py-3.5 whitespace-nowrap">
@@ -422,7 +383,7 @@ export function MonthlyRanking({
                     <td className="px-4 py-3.5 text-right whitespace-nowrap">
                       <button
                         type="button"
-                        onClick={() => onAuditDomain(item.domain, category)}
+                        onClick={() => onAuditDomain(item.domain)}
                         className="inline-flex h-7 items-center rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[11px] font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] cursor-pointer"
                       >
                         {t('ranking.compareBtn')}

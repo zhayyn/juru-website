@@ -25,7 +25,7 @@ function canonical(value: unknown, limit: number): string {
     if(typeof v==='number') {if(!Number.isFinite(v)) fail();return v;}
     if(typeof v==='string') {
       bytes+=Buffer.byteLength(v,'utf8');if(bytes>limit) fail();
-      const instruction=field==='recommendation' || field==='verification';
+      const instruction=field==='issue' || field==='recommendation' || field==='verification';
       // Server-authored instructions contain example tags; probe/page markup is not report data.
       if (/<\/?[a-z][^>]*>/i.test(v) && (!instruction || /^\s*</.test(v) || /<!doctype|<\/(?:html|body|script|style)\s*>/i.test(v))) fail();
       if(/\b(?:Bearer\s+\S+|Basic\s+[A-Za-z0-9+/=]+)|(?:password|api[_-]?key|access[_-]?token|secret)\s*[:=]\s*\S+/i.test(v)) fail();
@@ -52,12 +52,12 @@ function canonical(value: unknown, limit: number): string {
 }
 function validReport(r: any): void {
   if(!r || typeof r!=='object' || Array.isArray(r) || !ID.test(r.id ?? '') || !safeUrl(r.url)) fail();
-  const allowed=new Set(['id','url','domain','siteName','category','strategy','auditedAt','totalScore','methodology','rankingEligible','rankingReason','measurementCoverage','aiStatus','grade','pillarScores','pageSpeed','technicalSignals','findings','executiveSummary','groundingSources','cloudSynced','cloudSyncError','storage','checklistVersion','checklistSummary','scorecard','deepDiagnostics','improvementPlan']);
+  const allowed=new Set(['id','url','domain','siteName','category','strategy','auditedAt','totalScore','methodology','rankingEligible','rankingReason','measurementCoverage','aiStatus','grade','pillarScores','pageSpeed','technicalSignals','findings','executiveSummary','groundingSources','cloudSynced','cloudSyncError','storage','checklistVersion','checklistSummary','scorecard','deepDiagnostics','deviceScores','renderTimeMs','improvementPlan']);
   if(Object.keys(r).some(k=>!allowed.has(k))) fail();
   const text=(v:unknown)=>typeof v==='string';
   const num=(v:unknown,max=Number.MAX_SAFE_INTEGER)=>v===null || typeof v==='number' && Number.isFinite(v) && v>=0 && v<=max;
   for(const k of ['domain','siteName','auditedAt','grade','executiveSummary']) if(!text(r[k])) fail();
-  if(!Number.isFinite(Date.parse(r.auditedAt)) || !['peradilan_agama','peradilan_umum','umum'].includes(r.category) || !['MOBILE','DESKTOP'].includes(r.strategy) || !num(r.totalScore,100) || typeof r.cloudSynced!=='boolean') fail();
+  if(!Number.isFinite(Date.parse(r.auditedAt)) || !['peradilan_agama','peradilan_umum','umum'].includes(r.category) || !['COMBINED','MOBILE','DESKTOP'].includes(r.strategy) || !num(r.totalScore,100) || typeof r.cloudSynced!=='boolean') fail();
   const p=r.pageSpeed,t=r.technicalSignals;
   if(!p || !t || !['pagespeed','lighthouse_local','server_probe'].includes(p.source)) fail();
   for(const k of ['performanceScore','accessibilityScore','bestPracticesScore','seoScore']) if(!num(p[k],100)) fail();

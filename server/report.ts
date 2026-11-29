@@ -7,6 +7,7 @@ import type {
   AuditStrategy,
   ContentVerificationResult,
   DeepDiagnostics,
+  DualDeviceScores,
   PageSpeedMetrics,
   TechnicalSignals,
 } from '../src/types/audit.ts';
@@ -22,6 +23,7 @@ interface MeasuredInput {
   technicalSignals: TechnicalSignals;
   deepDiagnostics?: DeepDiagnostics;
   verifiedContent?: Record<string, ContentVerificationResult> | null;
+  deviceScores?: DualDeviceScores;
 }
 
 /** Ranking juru-score-v2 excludes AI and unverified content judgments. */
@@ -41,33 +43,50 @@ export function buildMeasuredReport(input: MeasuredInput): AuditReport {
     verifiedContent: isCourt ? input.verifiedContent : undefined,
   });
   const totalScore = scorecard.total;
+  const statusOkOrWaf =
+    (signals.statusCode !== null && signals.statusCode >= 200 && signals.statusCode < 300) ||
+    Boolean(signals.wafProtection?.detected);
   const rankingEligible =
     scorecard.complete &&
     ps.source === 'pagespeed' &&
-    input.strategy === 'MOBILE' &&
+    (input.strategy === 'COMBINED' || input.strategy === 'MOBILE') &&
     new URL(input.url).pathname === '/' &&
-    signals.statusCode !== null &&
-    signals.statusCode >= 200 &&
-    signals.statusCode < 300;
+    statusOkOrWaf;
+  const renderTimeMs =
+    ps.lcpMs ?? ps.fcpMs ?? signals.responseTimeMs ?? null;
   const auditedAt = new Date().toISOString();
   const checklist = evaluateAutomaticChecklist({ ...input, pageSpeed: ps, checkedAt: auditedAt });
   return {
-    url: input.url, category: input.category, strategy: input.strategy, technicalSignals: signals,
-    pageSpeed: ps, id: randomUUID(), domain: normalizeDomain(input.url), siteName: signals.title || normalizeDomain(input.url),
-    auditedAt, totalScore, grade: totalScore === null ? 'Belum lengkap' : calculateGrade(totalScore),
+    url: input.url,
+    category: input.category,
+    strategy: input.strategy,
+    technicalSignals: signals,
+    pageSpeed: ps,
+    id: randomUUID(),
+    domain: normalizeDomain(input.url),
+    siteName: signals.title || normalizeDomain(input.url),
+    auditedAt,
+    totalScore,
+    grade: totalScore === null ? 'Belum lengkap' : calculateGrade(totalScore),
     methodology: ps.source === 'lighthouse_local' ? 'juru-score-v2-local' : 'juru-score-v2',
     rankingEligible,
     measurementCoverage: scorecard.coverage,
     rankingReason: ps.source === 'lighthouse_local'
       ? 'Pengukuran Lighthouse lokal; tidak dibandingkan atau disimpan ke peringkat online'
       : rankingEligible
-        ? 'Skor juru-score-v2 lengkap pada beranda MOBILE; memenuhi syarat peringkat bulanan.'
-        : 'Ranking memerlukan homepage MOBILE, respons sukses, dan seluruh pilar terukur; laporan ini tidak masuk ranking.',
+        ? scorecard.normalizedByWaf
+          ? 'Skor juru-score-v2 lengkap dengan penyesuaian bobot WAF pada beranda; memenuhi syarat peringkat bulanan.'
+          : 'Skor juru-score-v2 lengkap (Ponsel & Komputer) pada beranda; memenuhi syarat peringkat bulanan.'
+        : 'Ranking memerlukan pengukuran beranda lengkap dari PageSpeed; laporan ini tidak masuk ranking.',
     ...checklist,
     scorecard,
     ...(input.deepDiagnostics ? { deepDiagnostics: input.deepDiagnostics } : {}),
-    findings: [], groundingSources: [{ title: 'Halaman yang diambil server', uri: input.url }],
+    ...(input.deviceScores ? { deviceScores: input.deviceScores } : {}),
+    renderTimeMs,
+    findings: [],
+    groundingSources: [{ title: 'Halaman yang diambil server', uri: input.url }],
     executiveSummary: 'Pemeriksaan teknis satu halaman; bukan audit kepatuhan resmi atau sertifikasi keamanan. Kelengkapan informasi dan aksesibilitas manual masih perlu diverifikasi.',
-    aiStatus: 'Tidak digunakan', cloudSynced: false,
+    aiStatus: 'Tidak digunakan',
+    cloudSynced: false,
   };
 }

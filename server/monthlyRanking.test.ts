@@ -139,3 +139,25 @@ test('ineligible or incomplete reports are ignored without altering rankings', (
     store.close();
   }
 });
+
+test('unified monthly("all") combines all categories and deduplicates same-day domain entries', () => {
+  const store = createMonthlyRankingStore(':memory:', { now: () => new Date('2026-11-29T00:00:00Z') });
+  try {
+    store.record(makeReport({ domain: 'pa-semarang.go.id', category: 'umum', totalScore: 75, auditedAt: '2026-11-29T04:00:00.000Z' }));
+    store.record(makeReport({ domain: 'pa-semarang.go.id', category: 'peradilan_agama', totalScore: 82, auditedAt: '2026-11-29T04:10:00.000Z' }));
+    store.record(makeReport({ domain: 'cloudflare.com', category: 'umum', totalScore: 95, auditedAt: '2026-11-29T03:00:00.000Z' }));
+
+    const unified = store.monthly('all', '2026-11');
+    assert.equal(unified.category, 'all');
+    assert.equal(unified.total, 2);
+    assert.equal(unified.entries[0].domain, 'cloudflare.com');
+    assert.equal(unified.entries[0].rank, 1);
+    assert.equal(unified.entries[1].domain, 'pa-semarang.go.id');
+    assert.equal(unified.entries[1].rank, 2);
+    assert.equal(unified.entries[1].score, 82);
+    assert.equal(unified.entries[1].days, 1);
+    assert.equal(store.getDomainSummary('pa-semarang.go.id', 'all', '2026-11')?.score, 82);
+  } finally {
+    store.close();
+  }
+});

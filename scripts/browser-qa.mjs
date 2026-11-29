@@ -123,11 +123,17 @@ try {
   check('methodology dialog tabs and Escape close');
 
   assert.equal(await page.getByRole('radio', { name: /^Website Umum/ }).getAttribute('aria-checked'), 'true');
-  // Exercise Peradilan mode & DNS-verified A-Z court autocomplete
-  await page.getByRole('radio', { name: /^Peradilan/ }).click();
-  await page.locator('#audit-url-input').fill('semarang');
+  // Device toggle should be removed (unified Ponsel & Komputer automatic)
+  assert.equal(await page.locator('#analyze').getByRole('button', { name: 'Ponsel' }).count(), 0);
+  // Unified Monthly Ranking has no category split tabs
+  assert.equal(await page.locator('#rankings').getByRole('button', { name: 'Peradilan Agama' }).count(), 0);
+
+  // Typing "pa se" directly from landing page immediately surfaces PA Semarang
+  await page.locator('#audit-url-input').fill('pa se');
   await page.locator('#court-directory-listbox').getByText('pa-semarang.go.id').waitFor({ timeout: 3000 });
+  await page.locator('#audit-url-input').fill('');
   await page.getByRole('radio', { name: /^Website Umum/ }).click();
+
   await page.locator('#audit-url-input').fill('https://example.com/');
   const liveResponse = page.waitForResponse((r) => r.url() === base + '/api/audit/analyze' && r.request().method() === 'POST');
   await page.getByRole('button', { name: 'Nilai sekarang', exact: true }).click();
@@ -135,6 +141,12 @@ try {
   assert.equal(response.status(), 200);
   await page.locator('#audit-report-title').waitFor({ timeout: 65000 });
   check('actual public target audit completes via NDJSON stream', 'real-network');
+
+  // Toggle Advanced drawer on live report
+  const advBtn = page.getByRole('button', { name: /Lihat rincian pilar|Hide technical|Sembunyikan/i });
+  assert.equal(await advBtn.getAttribute('aria-expanded'), 'false');
+  await advBtn.click();
+  assert.equal(await advBtn.getAttribute('aria-expanded'), 'true');
 
   await noOverflow(page, 'desktop report no page-wide horizontal overflow');
   await page.screenshot({ path: path.join(out, 'desktop-report.png'), fullPage: true });
@@ -147,13 +159,23 @@ try {
   assert.ok(pdf.subarray(0, 5).toString() === '%PDF-' && pdf.length > 1000);
   check('real report PDF bytes produced via browser print engine');
 
-  // Ranking fixture check
+  await page.setViewportSize({ width: 390, height: 844 });
+  await noOverflow(page, '390px report no page-wide horizontal overflow');
+  await page.screenshot({ path: path.join(out, 'mobile-report.png'), fullPage: true });
+  result.screenshots.push('mobile-report.png');
+
+  await page.setViewportSize({ width: 320, height: 740 });
+  await noOverflow(page, '320px report no page-wide horizontal overflow');
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+
+  // Unified ranking fixture check
   await page.route('**/api/rankings*', async (route) => {
     await route.fulfill({
       json: {
         enabled: true,
         month: '2026-11',
-        category: 'umum',
+        category: 'all',
         months: ['2026-11'],
         total: 1,
         entries: [
@@ -172,9 +194,8 @@ try {
       },
     });
   });
-  await page.locator('#rankings').getByRole('button', { name: 'Peradilan Agama' }).click();
-  await page.locator('#rankings').getByRole('button', { name: 'Website Umum' }).click();
-  await page.locator('#rankings').getByText('SYNTHETIC QA FIXTURE', { exact: true }).waitFor({ timeout: 3000 });
+  await page.reload();
+  await page.locator('#rankings').getByText('SYNTHETIC QA FIXTURE', { exact: true }).waitFor({ timeout: 5000 });
 
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Ekspor CSV', exact: true }).click();
@@ -189,14 +210,6 @@ try {
   await search.fill('no-match-qa');
   assert.match(await page.locator('#rankings').innerText(), /Belum ada website/);
   await search.fill('');
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await noOverflow(page, '390px report no page-wide horizontal overflow');
-  await page.screenshot({ path: path.join(out, 'mobile-report.png'), fullPage: true });
-  result.screenshots.push('mobile-report.png');
-
-  await page.setViewportSize({ width: 320, height: 740 });
-  await noOverflow(page, '320px report no page-wide horizontal overflow');
 
   await ctx.close();
   assert.deepEqual(result.errors, []);

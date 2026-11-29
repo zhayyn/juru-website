@@ -181,3 +181,57 @@ test('deepDiagnostics and scorecard persist cleanly in SQLite without false reje
     store.close();
   }
 });
+
+test('COMBINED report with deviceScores, renderTimeMs, wafProtection, and full improvementPlan persists cleanly', () => {
+  const path = databasePath();
+  const base = fixture(11);
+  const full = {
+    ...buildMeasuredReport({
+      url: base.url,
+      category: 'peradilan_agama',
+      strategy: 'COMBINED',
+      html: '<html><head><title>Court</title></head><body><h1>One</h1><h1>Two</h1><img src="/a.png"></body></html>',
+      pageSpeed: { ...base.pageSpeed, source: 'pagespeed', performanceScore: 80, accessibilityScore: 90, bestPracticesScore: 95, seoScore: 88, lcpMs: 1850, requestedUrl: base.url, finalUrl: base.url },
+      technicalSignals: {
+        ...base.technicalSignals,
+        wafProtection: { detected: true, provider: 'Cloudflare WAF', blockedProbe: false, bonusPoints: 10, reason: 'Edge WAF active' },
+      },
+      deepDiagnostics: {
+        tls: { protocol: 'TLSv1.3', authorized: true, issuer: 'Test CA', validTo: '2027-01-01T00:00:00.000Z', daysRemaining: 40 },
+        httpRedirectsToHttps: true,
+        robots: { status: 200, present: false, allowsAll: null, sitemapCount: 0 },
+        sitemap: { status: 404, present: false, urlCount: null },
+        dom: {
+          htmlBytes: 120,
+          canonicalUrl: null,
+          h1Count: 2,
+          imagesTotal: 1,
+          imagesMissingAlt: 1,
+          externalScripts: 0,
+          stylesheets: 0,
+          openGraph: { title: false, description: false, image: false, url: false },
+          twitterCard: false,
+          structuredDataTypes: [],
+          faviconPresent: false,
+        },
+      },
+      deviceScores: {
+        combinedMethod: 'weighted_60_40' as const,
+        mobile: { performance: 78, accessibility: 90, bestPractices: 95, seo: 88, overall: 87.8, renderTimeMs: 1850, lcpMs: 1850, fcpMs: 950, clsNum: 0.01, tbtMs: 120, speedIndex: '2.1 s', source: 'pagespeed' as const },
+        desktop: { performance: 92, accessibility: 92, bestPractices: 96, seo: 90, overall: 92.5, renderTimeMs: 980, lcpMs: 980, fcpMs: 520, clsNum: 0, tbtMs: 20, speedIndex: '1.1 s', source: 'pagespeed' as const },
+      },
+    }),
+    improvementPlan: [] as ReturnType<typeof buildImprovementPlan>,
+  };
+  full.improvementPlan = buildImprovementPlan(full);
+  const store = storeModule.createAuditStore(path);
+  try {
+    assert.equal(store.save(full).status, 'saved');
+    const loaded = store.get(full.id);
+    assert.equal(loaded?.strategy, 'COMBINED');
+    assert.equal(loaded?.renderTimeMs, 1850);
+    assert.equal(loaded?.deviceScores?.desktop.overall, 92.5);
+  } finally {
+    store.close();
+  }
+});

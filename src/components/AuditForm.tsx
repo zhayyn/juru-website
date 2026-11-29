@@ -6,15 +6,13 @@ import {
   Globe,
   History,
   Loader2,
-  Monitor,
-  Smartphone,
   Sparkles,
   Trash2,
 } from 'lucide-react';
 import { getAvailableCourtLetters, type CourtTypeFilter } from '../data/courts';
 import { useI18n } from '../i18n';
 import { isCourtCategory } from '../scoring/juruScore';
-import type { AuditCategory, AuditStrategy, CourtDirectoryEntry, GradeLetter } from '../types/audit';
+import type { AuditCategory, CourtDirectoryEntry, GradeLetter } from '../types/audit';
 import { CourtCombobox, computeFilteredCourts } from './CourtCombobox';
 import { InfoTip } from './InfoTip';
 
@@ -36,8 +34,6 @@ interface AuditFormProps {
   onCompareUrlChange: (value: string) => void;
   category: AuditCategory;
   onCategoryChange: (value: AuditCategory) => void;
-  strategy: AuditStrategy;
-  onStrategyChange: (value: AuditStrategy) => void;
   isAuditing: boolean;
   errorMessage: string | null;
   onSubmit: (overrideUrl?: string, overrideCategory?: AuditCategory) => void;
@@ -76,8 +72,6 @@ export function AuditForm({
   onCompareUrlChange,
   category,
   onCategoryChange,
-  strategy,
-  onStrategyChange,
   isAuditing,
   errorMessage,
   onSubmit,
@@ -97,11 +91,21 @@ export function AuditForm({
   const [arrowNavigated, setArrowNavigated] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
+  const cleanQuery = url
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/\/.*$/, '');
+  const autoSuggestAllowed =
+    isCourtMode ||
+    (cleanQuery.length >= 2 &&
+      (!cleanQuery.includes('.') || cleanQuery.includes('go.id') || cleanQuery.includes('-')));
+
   useEffect(() => {
-    if (!isCourtMode) {
+    if (!isCourtMode && cleanQuery.length < 2) {
       setComboOpen(false);
     }
-  }, [isCourtMode]);
+  }, [isCourtMode, cleanQuery]);
 
   useEffect(() => {
     if (!comboOpen) return;
@@ -114,9 +118,10 @@ export function AuditForm({
     return () => document.removeEventListener('pointerdown', handleOutside);
   }, [comboOpen]);
 
-  const filteredCourts = isCourtMode
-    ? computeFilteredCourts(courts, url, typeFilter, letter)
-    : [];
+  const filteredCourts =
+    autoSuggestAllowed && courts.length > 0
+      ? computeFilteredCourts(courts, url, isCourtMode ? typeFilter : 'ALL', isCourtMode ? letter : '')
+      : [];
 
   const handleSelectCourt = (entry: CourtDirectoryEntry) => {
     onUrlChange(`https://${entry.domain}`);
@@ -128,8 +133,8 @@ export function AuditForm({
   };
 
   const handleUrlKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (!isCourtMode || !comboOpen || filteredCourts.length === 0) {
-      if (e.key === 'ArrowDown' && isCourtMode && courts.length > 0) {
+    if (!comboOpen || filteredCourts.length === 0) {
+      if (e.key === 'ArrowDown' && autoSuggestAllowed && courts.length > 0) {
         e.preventDefault();
         setComboOpen(true);
         setActiveIndex(0);
@@ -254,27 +259,47 @@ export function AuditForm({
               id="audit-url-input"
               type={isCourtMode ? 'text' : 'url'}
               inputMode={isCourtMode ? 'search' : 'url'}
-              role={isCourtMode ? 'combobox' : undefined}
-              aria-expanded={isCourtMode ? comboOpen : undefined}
-              aria-controls={isCourtMode && comboOpen ? 'court-directory-listbox' : undefined}
+              role={isCourtMode || comboOpen ? 'combobox' : undefined}
+              aria-expanded={isCourtMode || comboOpen ? comboOpen : undefined}
+              aria-controls={comboOpen ? 'court-directory-listbox' : undefined}
               aria-activedescendant={
-                isCourtMode && comboOpen && filteredCourts[activeIndex]
+                comboOpen && filteredCourts[activeIndex]
                   ? `court-option-${activeIndex}`
                   : undefined
               }
               autoComplete="off"
               value={url}
               onFocus={() => {
-                if (isCourtMode && courts.length > 0 && !isAuditing) {
+                if (courts.length > 0 && !isAuditing && (isCourtMode || filteredCourts.length > 0)) {
                   setComboOpen(true);
                 }
               }}
               onChange={(e) => {
-                onUrlChange(e.target.value);
+                const nextVal = e.target.value;
+                onUrlChange(nextVal);
                 setArrowNavigated(false);
-                if (isCourtMode && courts.length > 0) {
-                  setComboOpen(true);
-                  setActiveIndex(0);
+                if (courts.length > 0) {
+                  const trimmed = nextVal
+                    .trim()
+                    .toLowerCase()
+                    .replace(/^https?:\/\//, '')
+                    .replace(/\/.*$/, '');
+                  const allowAuto =
+                    isCourtMode ||
+                    (trimmed.length >= 2 &&
+                      (!trimmed.includes('.') || trimmed.includes('go.id') || trimmed.includes('-')));
+                  if (allowAuto) {
+                    const matches = computeFilteredCourts(
+                      courts,
+                      nextVal,
+                      isCourtMode ? typeFilter : 'ALL',
+                      isCourtMode ? letter : '',
+                    );
+                    setComboOpen(isCourtMode || matches.length > 0);
+                    setActiveIndex(0);
+                  } else {
+                    setComboOpen(false);
+                  }
                 }
               }}
               onKeyDown={handleUrlKeyDown}
@@ -330,15 +355,15 @@ export function AuditForm({
               ))}
           </div>
 
-          {isCourtMode && !isAuditing && (
+          {!isAuditing && (isCourtMode || (comboOpen && filteredCourts.length > 0)) && (
             <CourtCombobox
               courts={courts}
               query={url}
               open={comboOpen}
               onSelect={handleSelectCourt}
-              typeFilter={typeFilter}
+              typeFilter={isCourtMode ? typeFilter : 'ALL'}
               onTypeFilterChange={setTypeFilter}
-              letter={letter}
+              letter={isCourtMode ? letter : ''}
               onLetterChange={setLetter}
               activeIndex={activeIndex}
               onActiveIndexChange={setActiveIndex}
@@ -386,103 +411,61 @@ export function AuditForm({
           )}
         </div>
 
-        {/* Standard + Device Toolbar */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center text-xs font-medium text-[var(--text-2)]">
-              {t('standard.label')}
-            </span>
-            <div
-              role="radiogroup"
-              aria-label={t('standard.label')}
-              className="inline-flex flex-wrap items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-2)] p-1"
-            >
-              {primaryModes.map((std, idx) => (
-                <div key={std.id} className="inline-flex items-center">
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={std.checked}
-                    tabIndex={std.checked ? 0 : -1}
-                    disabled={isAuditing}
-                    onClick={() => {
-                      if (std.id === 'umum') onCategoryChange('umum');
-                      else onCategoryChange(isCourtMode ? category : 'peradilan_agama');
-                    }}
-                    onKeyDown={(event) => {
-                      if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
-                      event.preventDefault();
-                      const nextIdx = (idx + 1) % primaryModes.length;
-                      if (primaryModes[nextIdx].id === 'umum') onCategoryChange('umum');
-                      else onCategoryChange(isCourtMode ? category : 'peradilan_agama');
-                      event.currentTarget
-                        .closest('[role="radiogroup"]')
-                        ?.querySelectorAll<HTMLButtonElement>('[role="radio"]')
-                        [nextIdx]?.focus();
-                    }}
-                    className={`inline-flex h-8 items-center gap-1.5 rounded-[7px] px-2.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+        {/* Standard Selector Toolbar (Combined Mobile+Desktop Automatic) */}
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <span className="inline-flex items-center text-xs font-medium text-[var(--text-2)]">
+            {t('standard.label')}
+          </span>
+          <div
+            role="radiogroup"
+            aria-label={t('standard.label')}
+            className="inline-flex flex-wrap items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-2)] p-1"
+          >
+            {primaryModes.map((std, idx) => (
+              <div key={std.id} className="inline-flex items-center">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={std.checked}
+                  tabIndex={std.checked ? 0 : -1}
+                  disabled={isAuditing}
+                  onClick={() => {
+                    if (std.id === 'umum') onCategoryChange('umum');
+                    else onCategoryChange(isCourtMode ? category : 'peradilan_agama');
+                  }}
+                  onKeyDown={(event) => {
+                    if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+                    event.preventDefault();
+                    const nextIdx = (idx + 1) % primaryModes.length;
+                    if (primaryModes[nextIdx].id === 'umum') onCategoryChange('umum');
+                    else onCategoryChange(isCourtMode ? category : 'peradilan_agama');
+                    event.currentTarget
+                      .closest('[role="radiogroup"]')
+                      ?.querySelectorAll<HTMLButtonElement>('[role="radio"]')
+                      [nextIdx]?.focus();
+                  }}
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-[7px] px-2.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    std.checked
+                      ? 'bg-[var(--surface-active)] text-[var(--text)] shadow-xs'
+                      : 'text-[var(--text-2)] hover:text-[var(--text)]'
+                  } disabled:cursor-not-allowed disabled:opacity-60`}
+                >
+                  <span>{std.name}</span>
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                       std.checked
-                        ? 'bg-[var(--surface-active)] text-[var(--text)] shadow-xs'
-                        : 'text-[var(--text-2)] hover:text-[var(--text)]'
-                    } disabled:cursor-not-allowed disabled:opacity-60`}
+                        ? 'bg-[var(--surface-2)] text-[var(--text-2)]'
+                        : 'bg-[var(--surface)]/70 text-[var(--text-3)]'
+                    }`}
                   >
-                    <span>{std.name}</span>
-                    <span
-                      className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                        std.checked
-                          ? 'bg-[var(--surface-2)] text-[var(--text-2)]'
-                          : 'bg-[var(--surface)]/70 text-[var(--text-3)]'
-                      }`}
-                    >
-                      {std.badge}
-                    </span>
-                  </button>
-                  <InfoTip label={std.name} align="center">
-                    {std.info}
-                  </InfoTip>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center text-xs font-medium text-[var(--text-2)]">
-              {t('device.label')}
-              <InfoTip label={t('device.label')} align="right">
-                {t('device.info')}
-              </InfoTip>
-            </span>
-            <div
-              role="group"
-              aria-label={t('device.label')}
-              className="inline-flex items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-2)] p-1"
-            >
-              {(
-                [
-                  { id: 'MOBILE', label: t('device.mobile'), Icon: Smartphone },
-                  { id: 'DESKTOP', label: t('device.desktop'), Icon: Monitor },
-                ] as const
-              ).map(({ id, label, Icon }) => {
-                const active = strategy === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    disabled={isAuditing}
-                    aria-pressed={active}
-                    onClick={() => onStrategyChange(id)}
-                    className={`inline-flex h-8 items-center gap-1.5 rounded-[7px] px-2.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                      active
-                        ? 'bg-[var(--surface-active)] text-[var(--text)] shadow-xs'
-                        : 'text-[var(--text-2)] hover:text-[var(--text)]'
-                    } disabled:cursor-not-allowed disabled:opacity-60`}
-                  >
-                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{label}</span>
-                  </button>
-                );
-              })}
-            </div>
+                    {std.badge}
+                  </span>
+                </button>
+                <InfoTip label={std.name} align="center">
+                  {std.info}
+                </InfoTip>
+              </div>
+            ))}
           </div>
         </div>
 

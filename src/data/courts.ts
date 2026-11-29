@@ -14,35 +14,93 @@ export interface SearchCourtsOptions {
   limit?: number;
 }
 
+const COURT_TYPE_ALIASES: Record<CourtType, string> = {
+  PA: 'pa pengadilan agama',
+  PTA: 'pta pengadilan tinggi agama',
+  MS: 'ms mahkamah syariyah syariah',
+  PN: 'pn pengadilan negeri',
+  PT: 'pt pengadilan tinggi',
+};
+
 function matchesTypeFilter(type: CourtType, filter: CourtTypeFilter): boolean {
   if (filter === 'ALL') return true;
   if (filter === 'PA_MS') return type === 'PA' || type === 'MS';
   return type === filter;
 }
 
+function tokenize(raw: string): string[] {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/\/.*$/, '')
+    .split(/[\s\-_./]+/)
+    .filter(Boolean);
+}
+
 export function searchCourts(
   entries: CourtDirectoryEntry[],
   options: SearchCourtsOptions = {},
 ): CourtDirectoryEntry[] {
-  const query = (options.query ?? '').trim().toLowerCase();
+  const tokens = tokenize(options.query ?? '');
   const typeFilter = options.typeFilter ?? 'ALL';
   const letter = (options.letter ?? '').trim().toUpperCase();
   const limit = options.limit ?? 40;
 
-  const matches = entries.filter((entry) => {
-    if (!matchesTypeFilter(entry.type, typeFilter)) return false;
+  const scored: Array<{ entry: CourtDirectoryEntry; rankScore: number }> = [];
+
+  for (const entry of entries) {
+    if (!matchesTypeFilter(entry.type, typeFilter)) continue;
     if (letter) {
       const targetChar = entry.city?.[0]?.toUpperCase() || entry.name[0]?.toUpperCase() || '';
       if (targetChar !== letter && !entry.name.toUpperCase().startsWith(letter)) {
-        return false;
+        continue;
       }
     }
-    if (!query) return true;
-    const haystack = `${entry.name} ${entry.domain} ${entry.city} ${entry.province} ${entry.type}`.toLowerCase();
-    return haystack.includes(query);
-  });
 
-  return matches.slice(0, limit);
+    if (tokens.length === 0) {
+      scored.push({ entry, rankScore: 0 });
+      continue;
+    }
+
+    const domainNorm = entry.domain.toLowerCase().replace(/[.-]+/g, ' ');
+    const cityNorm = entry.city.toLowerCase();
+    const nameNorm = entry.name.toLowerCase();
+    const aliasNorm = COURT_TYPE_ALIASES[entry.type] ?? entry.type.toLowerCase();
+    const haystack = `${aliasNorm} ${nameNorm} ${domainNorm} ${cityNorm} ${entry.province.toLowerCase()}`;
+    const words = haystack.split(/[\s,()]+/).filter(Boolean);
+
+    if (!tokens.every((tok) => haystack.includes(tok))) continue;
+
+    let rankScore = 0;
+    const typeLower = entry.type.toLowerCase();
+    if (tokens[0] === typeLower) {
+      rankScore += 60;
+    } else if (typeLower.startsWith(tokens[0])) {
+      rankScore += 30;
+    }
+
+    const joined = tokens.join(' ');
+    if (domainNorm.startsWith(joined)) rankScore += 55;
+    else if (domainNorm.includes(joined)) rankScore += 35;
+
+    for (const tok of tokens) {
+      if (cityNorm.startsWith(tok)) rankScore += 32;
+      else if (words.some((w) => w.startsWith(tok))) rankScore += 18;
+      else rankScore += 6;
+    }
+
+    scored.push({ entry, rankScore });
+  }
+
+  if (tokens.length > 0) {
+    scored.sort((a, b) => {
+      if (b.rankScore !== a.rankScore) return b.rankScore - a.rankScore;
+      return a.entry.name.localeCompare(b.entry.name, 'id');
+    });
+  }
+
+  return scored.slice(0, limit).map((item) => item.entry);
 }
 
 export function getAvailableCourtLetters(

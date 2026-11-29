@@ -403,8 +403,15 @@ test('3x/day domain quota caps live audits, serves last result seamlessly on 4th
         const courtsData = await courtsRes.json();
         const entry = courtsData.entries.find((c: { domain: string }) => c.domain === 'pn-demo.go.id');
         assert.ok(entry);
-        assert.equal(entry.type, 'PN');
-        assert.equal(typeof entry.score, 'number');
+      assert.equal(entry.type, 'PN');
+      assert.equal(typeof entry.score, 'number');
+
+      // Unified /api/rankings (category defaults to 'all')
+      const unifiedRes = await fetch(base + '/api/rankings');
+      assert.equal(unifiedRes.status, 200);
+      const unified = await unifiedRes.json();
+      assert.equal(unified.category, 'all');
+      assert.ok(unified.entries.some((e: { domain: string }) => e.domain === 'pn-demo.go.id'));
       },
       { maxPerWindow: 30, maxDailyAudits: 20, maxDailyPerDomain: 3, cacheTtlMs: 60000, cooldownMs: 0 },
       {
@@ -450,6 +457,51 @@ test('3x/day domain quota caps live audits, serves last result seamlessly on 4th
     );
   } finally {
     dailyQuota.close();
+    ranking.close();
+  }
+});
+
+test('COMBINED strategy measures both MOBILE and DESKTOP concurrently, emits real percentage progress, and ranks', async () => {
+  const ranking = createMonthlyRankingStore(':memory:', { now: () => new Date('2026-11-28T00:00:00Z') });
+  const measuredStrategies: string[] = [];
+  try {
+    await harness(
+      async (base) => {
+        const res = await fetch(base + '/api/audit/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' },
+          body: JSON.stringify({ url: 'https://example.com/', category: 'umum', strategy: 'COMBINED' }),
+        });
+        assert.equal(res.status, 200);
+        const events = (await res.text())
+          .trim()
+          .split('\n')
+          .map((line) => JSON.parse(line) as AuditStreamEvent);
+        const progresses = events
+          .filter((e): e is Extract<AuditStreamEvent, { type: 'step' }> => e.type === 'step')
+          .map((e) => e.progress)
+          .filter((p): p is number => typeof p === 'number');
+        assert.ok(progresses.includes(60) && progresses.includes(76) && progresses.includes(100));
+        assert.deepEqual(measuredStrategies.sort(), ['DESKTOP', 'MOBILE']);
+        const repEvt = events.find((e): e is Extract<AuditStreamEvent, { type: 'report' }> => e.type === 'report');
+        assert.ok(repEvt);
+        assert.equal(repEvt.report.strategy, 'COMBINED');
+        assert.equal(repEvt.report.rankingEligible, true);
+        assert.equal(repEvt.report.deviceScores?.combinedMethod, 'weighted_60_40');
+        assert.ok(typeof repEvt.report.renderTimeMs === 'number' && repEvt.report.renderTimeMs > 0);
+      },
+      { maxPerWindow: 30 },
+      {
+        ranking,
+        measure: async (_url, strat) => {
+          measuredStrategies.push(strat);
+          return strat === 'DESKTOP'
+            ? { ...measured, performanceScore: 95, lcpMs: 1000, lcp: '1.0 s' }
+            : { ...measured, performanceScore: 75, lcpMs: 2500, lcp: '2.5 s' };
+        },
+      },
+    );
+  } finally {
     ranking.close();
   }
 });

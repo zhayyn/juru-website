@@ -70,6 +70,7 @@ export function buildImprovementPlan(
   const actions: ImprovementAction[] = [];
   const addedIds = new Set<string>();
   const observed = input.technicalSignals.statusCode !== null;
+  const htmlObserved = observed && !input.technicalSignals.wafProtection?.blockedProbe;
   const add = (
     id: string,
     area: string,
@@ -83,7 +84,7 @@ export function buildImprovementPlan(
     actions.push({ id, area, issue, recommendation, verification, severity, source: 'Pengukuran' });
   };
 
-  if (observed && !input.technicalSignals.hasViewportMeta) {
+  if (htmlObserved && !input.technicalSignals.hasViewportMeta) {
     add(
       'technical-viewport',
       enMode ? 'Mobile viewport' : 'Tampilan ponsel',
@@ -232,7 +233,7 @@ export function buildImprovementPlan(
         add(
           'modern-main',
           enMode ? 'Semantic page landmark' : 'Struktur semantik halaman',
-          enMode ? 'Main content landmark (<main> or role="main") was not detected.' : 'Landmark konten utama (elemen main atau role="main") belum terdeteksi pada HTML halaman.',
+          enMode ? 'Main content landmark (main element or role="main") was not detected.' : 'Landmark konten utama (elemen main atau role="main") belum terdeteksi pada HTML halaman.',
           enMode ? 'Wrap the primary page content inside one semantic <main> element.' : 'Bungkus konten inti halaman dengan elemen semantik <main> sehingga pengguna keyboard dan teknologi bantu dapat langsung melompat ke isi utama.',
           enMode ? 'Inspect the DOM structure and confirm one <main> landmark wraps core content.' : 'Periksa struktur DOM halaman dan pastikan hanya terdapat satu elemen <main> untuk konten utama.',
           'Rendah',
@@ -365,8 +366,8 @@ export function buildImprovementPlan(
           'deep-h1',
           enMode ? 'Single main H1 heading' : 'Struktur heading H1 utama',
           enMode
-            ? `Detected ${deep.dom.h1Count} <h1> elements on the homepage (recommended: exactly 1).`
-            : `Terdeteksi ${deep.dom.h1Count} elemen <h1> pada beranda (disarankan tepat 1 judul utama).`,
+            ? `Detected ${deep.dom.h1Count} H1 heading elements on the homepage (recommended: exactly 1).`
+            : `Terdeteksi ${deep.dom.h1Count} elemen heading H1 pada beranda (disarankan tepat 1 judul utama).`,
           enMode
             ? 'Use a single semantic <h1> for the primary page headline and <h2>/<h3> for subsequent sections.'
             : 'Gunakan satu elemen <h1> untuk judul utama halaman dan <h2>/<h3> secara berurutan untuk subbagian.',
@@ -382,7 +383,7 @@ export function buildImprovementPlan(
           enMode ? 'Canonical & Open Graph tags' : 'Tag Canonical & Open Graph',
           enMode
             ? 'Missing canonical link or core Open Graph tags (og:title / og:image) for link previews.'
-            : 'Tag <link rel="canonical"> atau Open Graph (og:title / og:image) belum lengkap untuk pratinjau tautan.',
+            : 'Tag link canonical atau Open Graph (og:title / og:image) belum lengkap untuk pratinjau tautan.',
           enMode
             ? 'Add <link rel="canonical"> and og:title, og:description, and og:image metadata inside <head>.'
             : 'Tambahkan <link rel="canonical"> serta meta og:title, og:description, dan og:image di dalam <head>.',

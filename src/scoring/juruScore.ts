@@ -107,7 +107,8 @@ export function computeSecurityPillar(
   pageUrl: string,
   weight = 0.2,
 ): ScorePillar {
-  if (!isSuccessfulStatus(signals.statusCode)) {
+  const waf = signals.wafProtection;
+  if (!isSuccessfulStatus(signals.statusCode) && !waf?.detected) {
     return {
       id: 'security',
       weight,
@@ -223,7 +224,17 @@ export function computeSecurityPillar(
   };
 
   const checks = [httpsCheck, hstsCheck, cspCheck, nosniffCheck, frameCheck, referrerCheck];
-  const score = roundScore(checks.reduce((sum, check) => sum + (check.points ?? 0), 0));
+  if (waf?.detected && waf.bonusPoints > 0) {
+    checks.push({
+      id: 'wafShield',
+      status: 'pass',
+      points: waf.bonusPoints,
+      maxPoints: waf.bonusPoints,
+      value: waf.provider || 'Active WAF',
+    });
+  }
+  const rawScore = checks.reduce((sum, check) => sum + (check.points ?? 0), 0);
+  const score = roundScore(Math.min(100, rawScore));
   return { id: 'security', weight, score, checks };
 }
 
@@ -463,12 +474,23 @@ export function computeScorecard(input: ScorecardInput): Scorecard {
     pillars.push(computePublicServicePillar(input.links, weights.publicService, input.verifiedContent));
   }
 
-  const complete = pillars.every((pillar) => pillar.score !== null);
+  const rawComplete = pillars.every((pillar) => pillar.score !== null);
   const measuredWeight = pillars.reduce((sum, pillar) => sum + (pillar.score !== null ? pillar.weight : 0), 0);
+  const wafBlocked = Boolean(ts.wafProtection?.blockedProbe);
+  const coreMeasured = pillars
+    .filter((p) => p.id !== 'publicService')
+    .every((p) => p.score !== null);
+  const normalizedByWaf = !rawComplete && wafBlocked && coreMeasured && measuredWeight >= 0.7;
+  const complete = rawComplete || normalizedByWaf;
   const coverage = Math.round(measuredWeight * 100);
-  const total = complete
+  const total = rawComplete
     ? roundScore(pillars.reduce((sum, pillar) => sum + (pillar.score ?? 0) * pillar.weight, 0))
-    : null;
+    : normalizedByWaf
+      ? roundScore(
+          pillars.reduce((sum, pillar) => sum + (pillar.score ?? 0) * pillar.weight, 0) /
+            measuredWeight,
+        )
+      : null;
 
   return {
     version: SCORE_VERSION,
@@ -477,6 +499,7 @@ export function computeScorecard(input: ScorecardInput): Scorecard {
     grade: gradeLetter(total),
     coverage,
     complete,
+    ...(normalizedByWaf ? { normalizedByWaf: true } : {}),
     pillars,
   };
 }

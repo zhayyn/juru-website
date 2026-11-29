@@ -19,7 +19,7 @@ export const en: Record<keyof typeof id, string> = {
 
   'hero.title': "Grade your website's quality.",
   'hero.info': 'Measures performance, accessibility, best practices, SEO, HTTP security headers, and public service links (for Indonesian Religious Courts) on a single public page using Google Lighthouse and server probes. Not an official compliance audit, security certification, or SINOVA replacement.',
-  'hero.placeholder': 'example.com',
+  'hero.placeholder': 'example.com or pa se…',
   'hero.submit': 'Analyze',
   'hero.analyzing': 'Analyzing...',
   'hero.cancel': 'Cancel',
@@ -40,9 +40,12 @@ export const en: Record<keyof typeof id, string> = {
   'standard.pu.info': 'Temporarily evaluates District & High Courts (PN / PT) using the Religious Courts baseline (weights & 10 service indicators) until dedicated Peradilan Umum rules are established.',
 
   'device.label': 'Device',
-  'device.info': 'Mobile emulates mobile screen and network conditions; Desktop tests wide viewports. Only complete Mobile homepage assessments qualify for monthly rankings.',
+  'device.info': 'Every assessment measures both Mobile (60%) and Desktop (40%) simultaneously into a single unified score.',
   'device.mobile': 'Mobile',
   'device.desktop': 'Desktop',
+  'device.combinedLabel': 'Mobile & Desktop',
+  'device.mobileShort': 'Mobile',
+  'device.desktopShort': 'Desktop',
 
   'steps.title': 'Assessment progress',
   'steps.cachedInfo': 'Results served from server cache (up to 15 minutes) to preserve measurement stability and API quotas.',
@@ -99,6 +102,8 @@ export const en: Record<keyof typeof id, string> = {
   'check.frameProtection.info': 'X-Frame-Options (DENY/SAMEORIGIN) or CSP frame-ancestors prevents clickjacking (10 pts).',
   'check.referrerPolicy.name': 'Referrer-Policy',
   'check.referrerPolicy.info': 'Controls referrer data sent on outbound navigations (10 pts; unsafe-url rejected).',
+  'check.wafShield.name': 'Firewall / Anti-Bot Shield (WAF)',
+  'check.wafShield.info': 'Recognizes active edge firewalls or anti-bot shields (Cloudflare, Sucuri, ModSecurity, etc.) with bonus security points (+10 to +20 pts).',
 
   'check.lcp.name': 'Largest Contentful Paint (LCP)',
   'check.lcp.info': 'Time until the largest above-the-fold element renders. Good ≤ 2,500 ms, Fair ≤ 4,000 ms. Informational.',
@@ -189,7 +194,7 @@ export const en: Record<keyof typeof id, string> = {
   'help.close': 'Close',
 
   'ranking.title': 'Monthly Rankings',
-  'ranking.info': 'Monthly rankings (UTC) average the latest daily score per domain so repeated runs on the same day cannot game the leaderboard. Only complete Mobile homepage assessments qualify. Not an official agency ranking.',
+  'ranking.info': 'Unified monthly rankings (WIB) display all websites and institutions on a single leaderboard averaged from their latest daily scores. Repeated same-day tests never inflate scores.',
   'ranking.disabledInfo': 'Monthly ranking persistence is disabled on this server.',
   'ranking.searchPlaceholder': 'Search site or domain...',
   'ranking.exportCsv': 'Export CSV',
@@ -343,4 +348,15 @@ export const en: Record<keyof typeof id, string> = {
   'method.quotaBody': 'Each domain is capped at 3 live audits per day (midnight WIB reset) for fair quotas; subsequent requests return that day’s latest result. Court indicators run a 3-layer check: homepage links/sections → sitemap.xml → canonical paths (/visi-misi, etc.) verified for HTTP 200 and non-empty substance.',
   'ranking.col.actions': 'Action',
   'ranking.compareBtn': 'Audit',
+  'report.renderTime': 'Render time',
+  'report.renderTimeInfo': 'Weighted time to Largest Contentful Paint (60% Mobile + 40% Desktop) plus initial server latency.',
+  'report.serverResponseFallback': 'Server response {sec}s',
+  'report.wafProtectedBadge': 'WAF Shield Active (+{pts})',
+  'report.wafProtectedInfo': 'Protected by {provider}. Bonus firewall security points are awarded and measured weights are fairly normalized.',
+  'report.wafNormalizedNote': 'Active firewall restricted automated HTML crawling, so the total score is fairly normalized across measured pillars.',
+  'report.advancedShow': 'View pillar breakdown & technical details (Advanced)',
+  'report.advancedHide': 'Hide technical details',
+  'report.advancedSummary': 'Pillars · Mobile vs Desktop · Security & WAF · Action Plan',
+  'report.deviceComparisonHeading': 'Mobile vs Desktop Comparison',
+  'report.liveProgressLabel': 'Real-time measurement progress',
 };

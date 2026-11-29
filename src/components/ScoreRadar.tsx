@@ -55,8 +55,8 @@ export function ScoreRadar({
   return (
     <div className="flex flex-col items-center">
       <svg
-        viewBox="0 0 300 270"
-        className="w-full max-w-[300px] overflow-visible select-none"
+        viewBox="-42 -4 384 282"
+        className="w-full max-w-[320px] select-none"
         role="img"
         aria-label={t('report.radarHeading')}
       >
@@ -94,6 +94,10 @@ export function ScoreRadar({
           const anchor =
             Math.abs(Math.cos(angle)) < 0.2 ? 'middle' : Math.cos(angle) > 0 ? 'start' : 'end';
           const shortName = t(`pillar.${pillar.id}.name` as TranslationKey);
+          const parts = shortName.length > 13 ? shortName.split(' ') : [shortName];
+          const mid = Math.ceil(parts.length / 2);
+          const line1 = parts.length > 1 ? parts.slice(0, mid).join(' ') : shortName;
+          const line2 = parts.length > 1 ? parts.slice(mid).join(' ') : '';
 
           return (
             <g key={pillar.id}>
@@ -107,7 +111,14 @@ export function ScoreRadar({
                 fontWeight={hoveredIdx === idx ? '600' : '500'}
                 fill={hoveredIdx === idx ? 'var(--text)' : 'var(--text-2)'}
               >
-                {shortName}
+                {line2 ? (
+                  <>
+                    <tspan x={lx} dy="-0.55em">{line1}</tspan>
+                    <tspan x={lx} dy="1.15em">{line2}</tspan>
+                  </>
+                ) : (
+                  shortName
+                )}
               </text>
             </g>
           );

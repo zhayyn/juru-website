@@ -211,3 +211,41 @@ test('gradeLetter and scoreTone map thresholds consistently', () => {
   assert.equal(scoreTone(50), 'average');
   assert.equal(scoreTone(49.9), 'poor');
 });
+
+test('WAF-protected site receives security bonus points (capped 100) and fair normalized total when HTML probe blocked', () => {
+  const wafSignals: TechnicalSignals = {
+    httpsValid: true,
+    statusCode: 403,
+    title: 'Attention Required',
+    hasViewportMeta: true,
+    responseTimeMs: 45,
+    securityHeaders: { hsts: true, xFrameOptions: true, xContentTypeOptions: true, csp: false },
+    headerValues: {
+      hsts: 'max-age=31536000',
+      xContentTypeOptions: 'nosniff',
+      xFrameOptions: 'SAMEORIGIN',
+      referrerPolicy: 'strict-origin-when-cross-origin',
+    },
+    wafProtection: {
+      detected: true,
+      provider: 'Cloudflare WAF',
+      blockedProbe: true,
+      bonusPoints: 20,
+      reason: 'WAF aktif memblokir probe.',
+    },
+  };
+  const card = computeScorecard({
+    category: 'peradilan_agama',
+    pageSpeed: baseMetrics,
+    signals: wafSignals,
+    pageUrl: 'https://pa-jakartaselatan.go.id/',
+    links: null,
+  });
+  const sec = card.pillars.find((p) => p.id === 'security');
+  // 30 https + 20 hsts + 0 csp + 10 nosniff + 10 frame + 10 ref + 20 waf = 100
+  assert.equal(sec?.score, 100);
+  assert.ok(sec?.checks.some((c) => c.id === 'wafShield' && c.points === 20));
+  assert.equal(card.complete, true);
+  assert.equal(card.normalizedByWaf, true);
+  assert.ok(card.total !== null && card.total > 85);
+});

@@ -6,15 +6,20 @@ import {
   Award,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Copy,
   ExternalLink,
+  Gauge,
   Minus,
+  Monitor,
   Printer,
   RefreshCw,
   Share2,
+  Shield,
   ShieldCheck,
   SlidersHorizontal,
+  Smartphone,
   XCircle,
 } from 'lucide-react';
 import { useI18n, type TranslationKey } from '../i18n';
@@ -129,6 +134,7 @@ export function AuditReportView({
   const [showBadgeSnippet, setShowBadgeSnippet] = useState(false);
   const [copiedBadge, setCopiedBadge] = useState(false);
   const [stickyVisible, setStickyVisible] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [simSelected, setSimSelected] = useState<string[]>([]);
   const heroCardRef = useRef<HTMLDivElement>(null);
 
@@ -145,6 +151,7 @@ export function AuditReportView({
   useEffect(() => {
     setActiveTab(tabPillars[0]?.id ?? 'security');
     setShowAllActions(false);
+    setShowAdvanced(false);
     setCopiedShare(false);
     setShowBadgeSnippet(false);
     setCopiedBadge(false);
@@ -221,7 +228,24 @@ export function AuditReportView({
       : report.category === 'peradilan_umum'
         ? `${t('standard.pu.name')} (${t('standard.pu.badge')})`
         : t('standard.umum.name');
-  const deviceLabel = report.strategy === 'MOBILE' ? t('device.mobile') : t('device.desktop');
+  const deviceLabel =
+    report.strategy === 'COMBINED'
+      ? t('device.combinedLabel')
+      : report.strategy === 'MOBILE'
+        ? t('device.mobile')
+        : t('device.desktop');
+  const renderTimeMs =
+    report.renderTimeMs ??
+    report.pageSpeed.lcpMs ??
+    report.pageSpeed.fcpMs ??
+    report.technicalSignals.responseTimeMs;
+  const renderTimeSeconds =
+    renderTimeMs !== null && Number.isFinite(renderTimeMs)
+      ? `${fmtNumber(renderTimeMs / 1000, 2)} ${locale === 'en' ? 's' : 'dtk'}`
+      : '—';
+  const waf = report.technicalSignals.wafProtection;
+  const securityPillarScore =
+    report.scorecard?.pillars.find((p) => p.id === 'security')?.score ?? null;
   const sourceLabel =
     report.pageSpeed.source === 'lighthouse_local'
       ? t('report.sourceLocal', {
@@ -315,7 +339,7 @@ export function AuditReportView({
   const benchmarkAvgDelta =
     report.totalScore !== null &&
     monthlyBenchmark &&
-    monthlyBenchmark.category === report.category &&
+    (monthlyBenchmark.category === 'all' || monthlyBenchmark.category === report.category) &&
     monthlyBenchmark.avg !== null
       ? roundScore(report.totalScore - monthlyBenchmark.avg)
       : null;
@@ -323,7 +347,7 @@ export function AuditReportView({
   const benchmarkGapToTop =
     report.totalScore !== null &&
     monthlyBenchmark &&
-    monthlyBenchmark.category === report.category &&
+    (monthlyBenchmark.category === 'all' || monthlyBenchmark.category === report.category) &&
     monthlyBenchmark.top !== null &&
     monthlyBenchmark.topDomain
       ? roundScore(monthlyBenchmark.top - report.totalScore)
@@ -331,7 +355,7 @@ export function AuditReportView({
 
   const canChallengeTop = Boolean(
     monthlyBenchmark &&
-      monthlyBenchmark.category === report.category &&
+      (monthlyBenchmark.category === 'all' || monthlyBenchmark.category === report.category) &&
       monthlyBenchmark.topDomain &&
       monthlyBenchmark.topDomain !== report.domain &&
       onCompareWithDomain,
@@ -414,7 +438,7 @@ export function AuditReportView({
 
       <div className="report-reveal space-y-6">
       {/* (a) Summary Card */}
-      <Tilt3DCard ref={heroCardRef} intensity={2.2} className="print-avoid-break p-6 sm:p-8">
+      <Tilt3DCard ref={heroCardRef} id="audit-report-card" intensity={2.2} className="print-avoid-break p-6 sm:p-8 scroll-mt-20">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0 flex-1 space-y-3">
             <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-2)]">
@@ -512,6 +536,16 @@ export function AuditReportView({
                     </span>
                   )}
 
+                  {waf?.detected && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[var(--good)]/35 bg-[var(--good-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--good)]">
+                      <Shield className="h-3 w-3" aria-hidden="true" />
+                      <span>{t('report.wafProtectedBadge', { pts: waf.bonusPoints })}</span>
+                      <InfoTip label={waf.provider || 'WAF'}>
+                        {t('report.wafProtectedInfo', { provider: waf.provider || 'WAF' })}
+                      </InfoTip>
+                    </span>
+                  )}
+
                   {report.aiStatus && report.aiStatus !== 'Tidak digunakan' && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-2)]">
                       <span>{t('report.aiChip')}</span>
@@ -521,6 +555,61 @@ export function AuditReportView({
                 </div>
               </div>
             </div>
+
+            {/* Executive Snapshot Metrics: Combined Devices · Render Speed · Security */}
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 pt-1">
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/55 px-3.5 py-2.5">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-2)]">
+                  <Smartphone className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                  <span>{t('device.combinedLabel')}</span>
+                </div>
+                <div className="mt-1 font-mono text-sm font-semibold tabular-nums text-[var(--text)]">
+                  {report.deviceScores ? (
+                    <span>
+                      {t('device.mobileShort')}{' '}
+                      {report.deviceScores.mobile.overall === null
+                        ? '—'
+                        : fmtNumber(report.deviceScores.mobile.overall, 1)}{' '}
+                      · {t('device.desktopShort')}{' '}
+                      {report.deviceScores.desktop.overall === null
+                        ? '—'
+                        : fmtNumber(report.deviceScores.desktop.overall, 1)}
+                    </span>
+                  ) : (
+                    <span>
+                      {deviceLabel}:{' '}
+                      {report.totalScore === null ? '—' : fmtNumber(report.totalScore, 1)}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/55 px-3.5 py-2.5">
+                <div className="flex items-center gap-1 text-[11px] font-medium text-[var(--text-2)]">
+                  <Gauge className="h-3.5 w-3.5 text-[var(--accent-2)]" aria-hidden="true" />
+                  <span>{t('report.renderTime')}</span>
+                  <InfoTip label={t('report.renderTime')}>{t('report.renderTimeInfo')}</InfoTip>
+                </div>
+                <div className="mt-1 font-mono text-sm font-semibold tabular-nums text-[var(--text)]">
+                  {renderTimeSeconds}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/55 px-3.5 py-2.5">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-2)]">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[var(--good)]" aria-hidden="true" />
+                  <span>{t('pillar.security.name')}</span>
+                </div>
+                <div className="mt-1 font-mono text-sm font-semibold tabular-nums text-[var(--text)]">
+                  {securityPillarScore === null ? '—' : `${fmtNumber(securityPillarScore, 1)}/100`}
+                  {waf?.detected ? ` · +${waf.bonusPoints} WAF` : ''}
+                </div>
+              </div>
+            </div>
+
+            {report.scorecard?.normalizedByWaf && (
+              <p className="text-[11.5px] text-[var(--text-2)]">{t('report.wafNormalizedNote')}</p>
+            )}
 
             {/* Competitive Benchmark Context */}
             {(benchmarkAvgDelta !== null || canChallengeTop) && (
@@ -657,24 +746,40 @@ export function AuditReportView({
             )}
           </div>
 
-          <div className="flex flex-col items-center gap-2 lg:items-end">
-            <div className="flex items-center gap-1 text-xs font-medium text-[var(--text-2)]">
-              <span>{t('report.scoreLabel')}</span>
-              <InfoTip label={t('report.scoreLabel')} align="right">
-                {t('report.scoreFormulaInfo', {
-                  version: report.methodology || 'juru-score-v2',
-                })}{' '}
-                {report.scorecard
-                  ? report.scorecard.pillars
-                      .map(
-                        (p) =>
-                          `${t(`pillar.${p.id}.name` as TranslationKey)} ${Math.round(p.weight * 100)}%`,
-                      )
-                      .join(' · ')
-                  : ''}
-              </InfoTip>
+          <div className="flex flex-col items-center gap-4 lg:flex-row lg:items-center lg:gap-5">
+            <div className="flex flex-col items-center gap-2">
+              <div className="flex items-center gap-1 text-xs font-medium text-[var(--text-2)]">
+                <span>{t('report.scoreLabel')}</span>
+                <InfoTip label={t('report.scoreLabel')} align="right">
+                  {t('report.scoreFormulaInfo', {
+                    version: report.methodology || 'juru-score-v2',
+                  })}{' '}
+                  {report.scorecard
+                    ? report.scorecard.pillars
+                        .map(
+                          (p) =>
+                            `${t(`pillar.${p.id}.name` as TranslationKey)} ${Math.round(p.weight * 100)}%`,
+                        )
+                        .join(' · ')
+                    : ''}
+                </InfoTip>
+              </div>
+              <ScoreRing score={report.totalScore} />
             </div>
-            <ScoreRing score={report.totalScore} />
+
+            {report.scorecard && report.scorecard.pillars.length >= 3 && (
+              <div className="flex w-full max-w-[272px] flex-col items-center rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/35 px-3 py-2.5 sm:w-[272px]">
+                <div className="flex items-center gap-1 text-[11px] font-semibold text-[var(--text-2)]">
+                  <span>{t('report.radarHeading')}</span>
+                  <InfoTip label={t('report.radarHeading')} align="right">
+                    {t('report.radarInfo')}
+                  </InfoTip>
+                </div>
+                <div className="w-full">
+                  <ScoreRadar pillars={report.scorecard.pillars} />
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </Tilt3DCard>
@@ -701,6 +806,35 @@ export function AuditReportView({
           )}
         </div>
       )}
+
+      {/* Clean Toggle Button for Technical / Advanced Breakdown */}
+      <div className="print:hidden">
+        <button
+          type="button"
+          aria-expanded={showAdvanced}
+          onClick={() => setShowAdvanced((v) => !v)}
+          className="juru-card juru-card-3d flex w-full items-center justify-between gap-4 px-5 py-4 text-left cursor-pointer"
+        >
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
+              <SlidersHorizontal className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+              <span>{showAdvanced ? t('report.advancedHide') : t('report.advancedShow')}</span>
+            </div>
+            <div className="mt-0.5 text-xs text-[var(--text-2)]">
+              {t('report.advancedSummary')}
+            </div>
+          </div>
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-2)]">
+            <ChevronDown
+              className={`h-4 w-4 transition-transform duration-200 ${showAdvanced ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
+          </span>
+        </button>
+      </div>
+
+      {/* Collapsible Advanced Section (Always rendered cleanly for print PDF) */}
+      <div className={showAdvanced ? 'space-y-6' : 'hidden print:block space-y-6'}>
 
       {/* (b) Pillar Grid with staggered fill choreography */}
       {report.scorecard && (
@@ -756,18 +890,80 @@ export function AuditReportView({
         </div>
       )}
 
-      {/* (b2) Radar Profile + Timing Waterfall */}
+      {/* (b2) Mobile vs Desktop Comparison + Timing Waterfall */}
       {report.scorecard && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Tilt3DCard intensity={2.4} className="print-avoid-break p-5 sm:p-6">
-            <h3 className="inline-flex items-center text-sm font-semibold text-[var(--text)]">
-              <span>{t('report.radarHeading')}</span>
-              <InfoTip label={t('report.radarHeading')}>{t('report.radarInfo')}</InfoTip>
-            </h3>
-            <div className="mt-3">
-              <ScoreRadar pillars={report.scorecard.pillars} />
-            </div>
-          </Tilt3DCard>
+          {report.deviceScores ? (
+            <Tilt3DCard intensity={2.4} className="print-avoid-break p-5 sm:p-6 flex flex-col justify-between">
+              <div>
+                <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--text)]">
+                  <span>{t('report.deviceComparisonHeading')}</span>
+                </h3>
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  {(
+                    [
+                      { key: 'mobile', label: t('device.mobileShort'), Icon: Smartphone, snap: report.deviceScores.mobile },
+                      { key: 'desktop', label: t('device.desktopShort'), Icon: Monitor, snap: report.deviceScores.desktop },
+                    ] as const
+                  ).map(({ key, label, Icon, snap }) => (
+                    <div
+                      key={key}
+                      className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 p-3.5 space-y-2"
+                    >
+                      <div className="flex items-center justify-between text-xs font-semibold text-[var(--text)]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Icon className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                          <span>{label}</span>
+                        </span>
+                        <span className="font-mono text-sm tabular-nums text-[var(--good)]">
+                          {snap.overall === null ? '—' : fmtNumber(snap.overall, 1)}
+                        </span>
+                      </div>
+                      <div className="space-y-1 text-[11px] font-mono tabular-nums text-[var(--text-2)]">
+                        <div className="flex justify-between">
+                          <span>Perf</span>
+                          <span>{snap.performance ?? '—'}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>A11y</span>
+                          <span>{snap.accessibility ?? '—'}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Best</span>
+                          <span>{snap.bestPractices ?? '—'}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>SEO</span>
+                          <span>{snap.seo ?? '—'}</span>
+                        </div>
+                        <div className="flex justify-between border-t border-[var(--border)] pt-1 text-[var(--text)]">
+                          <span>{t('report.renderTime')}</span>
+                          <span>
+                            {snap.renderTimeMs !== null
+                              ? `${fmtNumber(snap.renderTimeMs / 1000, 2)} ${locale === 'en' ? 's' : 'dtk'}`
+                              : '—'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="mt-4 border-t border-[var(--border)] pt-3 font-mono text-[11px] text-[var(--text-3)]">
+                {sourceLabel}
+              </div>
+            </Tilt3DCard>
+          ) : (
+            <Tilt3DCard intensity={2.4} className="print-avoid-break p-5 sm:p-6">
+              <h3 className="inline-flex items-center text-sm font-semibold text-[var(--text)]">
+                <span>{t('report.radarHeading')}</span>
+                <InfoTip label={t('report.radarHeading')}>{t('report.radarInfo')}</InfoTip>
+              </h3>
+              <div className="mt-3">
+                <ScoreRadar pillars={report.scorecard.pillars} />
+              </div>
+            </Tilt3DCard>
+          )}
 
           <Tilt3DCard intensity={2.4} className="print-avoid-break p-5 sm:p-6 flex flex-col justify-between">
             <div>
@@ -1198,6 +1394,7 @@ export function AuditReportView({
           )}
         </div>
       )}
+      </div>
       </div>
     </section>
   );

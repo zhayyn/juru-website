@@ -201,4 +201,67 @@ test('AuditReportView renders monogram, quota pill, benchmark delta, verified ch
   assert.match(html, /Tantang #1 \(pt-jakarta\.go\.id\)/);
   assert.match(html, /200 OK · HTML/);
   assert.match(html, /Simulasi potensi skor/);
+  assert.match(html, /Lihat rincian pilar &amp; detail teknis \(Advanced\)/);
+  assert.match(html, /Profil keseimbangan pilar/);
+  assert.match(html, /Waktu render/);
+});
+
+test('COMBINED report displays dual device scores, render time in seconds, and WAF security bonus', () => {
+  const wafSignals = {
+    ...baseSignals,
+    statusCode: 403,
+    securityHeaders: { hsts: true, xFrameOptions: true, xContentTypeOptions: true, csp: false },
+    headerValues: {
+      hsts: 'max-age=31536000',
+      xContentTypeOptions: 'nosniff',
+      xFrameOptions: 'SAMEORIGIN',
+      referrerPolicy: 'strict-origin-when-cross-origin',
+    },
+    wafProtection: {
+      detected: true,
+      provider: 'Cloudflare WAF',
+      blockedProbe: true,
+      bonusPoints: 20,
+      reason: 'WAF aktif memblokir probe otomatis.',
+    },
+  };
+  const scorecard = computeScorecard({
+    category: 'peradilan_agama',
+    pageSpeed: {
+      ...baseMetrics,
+      source: 'pagespeed',
+      performanceScore: 84,
+      accessibilityScore: 90,
+      bestPracticesScore: 96,
+      seoScore: 92,
+      lcpMs: 1850,
+    },
+    signals: wafSignals,
+    pageUrl: 'https://pa-jakartaselatan.go.id/',
+    links: null,
+  });
+  const html = renderToStaticMarkup(
+    <AuditReportView
+      report={{
+        ...report,
+        strategy: 'COMBINED',
+        category: 'peradilan_agama',
+        domain: 'pa-jakartaselatan.go.id',
+        totalScore: scorecard.total,
+        renderTimeMs: 1850,
+        scorecard,
+        technicalSignals: wafSignals,
+        deviceScores: {
+          combinedMethod: 'weighted_60_40',
+          mobile: { performance: 80, accessibility: 90, bestPractices: 96, seo: 92, overall: 89.5, renderTimeMs: 2100, lcpMs: 2100, fcpMs: 1100, clsNum: 0.01, tbtMs: 90, speedIndex: '2.2 s', source: 'pagespeed' },
+          desktop: { performance: 90, accessibility: 90, bestPractices: 96, seo: 92, overall: 92.0, renderTimeMs: 1475, lcpMs: 1475, fcpMs: 700, clsNum: 0, tbtMs: 20, speedIndex: '1.2 s', source: 'pagespeed' },
+        },
+      }}
+    />,
+  );
+  assert.match(html, /Proteksi WAF Aktif \(\+20\)/);
+  assert.match(html, /1,85 dtk/);
+  assert.match(html, /Ponsel 89,5/);
+  assert.match(html, /Komputer 92,0/);
+  assert.match(html, /Proteksi Firewall \/ Anti-Bot \(WAF\)/);
 });

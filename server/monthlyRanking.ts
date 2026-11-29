@@ -17,9 +17,11 @@ export interface MonthlyRankingEntry {
   pillars: Partial<Record<PillarId, number>>;
 }
 
+export type RankingFilterCategory = AuditCategory | 'all';
+
 export interface MonthlyRankingResponse {
   month: string;
-  category: AuditCategory;
+  category: RankingFilterCategory;
   months: string[];
   entries: MonthlyRankingEntry[];
   total: number;
@@ -27,8 +29,8 @@ export interface MonthlyRankingResponse {
 
 export interface MonthlyRankingStore {
   record(report: AuditReport): { ranked: boolean };
-  monthly(category: AuditCategory, month?: string, limit?: number): MonthlyRankingResponse;
-  getDomainSummary(domain: string, category: AuditCategory, month?: string): { score: number; grade: GradeLetter; days: number } | null;
+  monthly(category?: RankingFilterCategory, month?: string, limit?: number): MonthlyRankingResponse;
+  getDomainSummary(domain: string, category?: RankingFilterCategory, month?: string): { score: number; grade: GradeLetter; days: number } | null;
   listAuditedDomains(
     categories: AuditCategory[],
     month?: string,
@@ -154,6 +156,90 @@ export function createMonthlyRankingStore(
     WHERE domain = ? AND category = ? AND month = ?
   `);
 
+  const monthlyAllStmt = db.prepare(`
+    WITH daily_dedup AS (
+      SELECT
+        domain,
+        day,
+        site_name,
+        score,
+        pillars,
+        audited_at,
+        ROW_NUMBER() OVER (PARTITION BY domain, day ORDER BY audited_at DESC) AS rn_day
+      FROM ranking_entries
+      WHERE month = ?
+    ),
+    clean_daily AS (
+      SELECT domain, day, site_name, score, pillars, audited_at
+      FROM daily_dedup
+      WHERE rn_day = 1
+    ),
+    latest AS (
+      SELECT
+        domain,
+        site_name,
+        pillars,
+        ROW_NUMBER() OVER (PARTITION BY domain ORDER BY audited_at DESC, day DESC) AS rn
+      FROM clean_daily
+    )
+    SELECT
+      agg.domain AS domain,
+      agg.avg_score AS avg_score,
+      agg.days AS days,
+      agg.last_audited_at AS last_audited_at,
+      l.site_name AS site_name,
+      l.pillars AS pillars
+    FROM (
+      SELECT
+        domain,
+        AVG(score) AS avg_score,
+        COUNT(*) AS days,
+        MAX(audited_at) AS last_audited_at
+      FROM clean_daily
+      GROUP BY domain
+    ) agg
+    JOIN latest l ON l.domain = agg.domain AND l.rn = 1
+    ORDER BY ROUND(agg.avg_score, 1) DESC, agg.days DESC, agg.domain ASC
+    LIMIT ?
+  `);
+
+  const prevAvgAllStmt = db.prepare(`
+    WITH daily_dedup AS (
+      SELECT
+        domain,
+        day,
+        score,
+        ROW_NUMBER() OVER (PARTITION BY domain, day ORDER BY audited_at DESC) AS rn_day
+      FROM ranking_entries
+      WHERE month = ?
+    )
+    SELECT domain, AVG(score) AS avg_score
+    FROM daily_dedup
+    WHERE rn_day = 1
+    GROUP BY domain
+  `);
+
+  const totalAllStmt = db.prepare(`
+    SELECT COUNT(DISTINCT domain) AS total
+    FROM ranking_entries
+    WHERE month = ?
+  `);
+
+  const domainSummaryAllStmt = db.prepare(`
+    WITH daily_dedup AS (
+      SELECT
+        domain,
+        day,
+        score,
+        ROW_NUMBER() OVER (PARTITION BY domain, day ORDER BY audited_at DESC) AS rn_day
+      FROM ranking_entries
+      WHERE domain = ? AND month = ?
+    )
+    SELECT AVG(score) AS avg_score, COUNT(*) AS days
+    FROM daily_dedup
+    WHERE rn_day = 1
+  `);
+
   function currentMonth(): string {
     return formatDayKey(now(), timeZone).slice(0, 7);
   }
@@ -206,17 +292,25 @@ export function createMonthlyRankingStore(
     return { ranked: true };
   }
 
-  function monthly(category: AuditCategory, month?: string, limit = 100): MonthlyRankingResponse {
+  function monthly(category: RankingFilterCategory = 'all', month?: string, limit = 100): MonthlyRankingResponse {
     const activeMonth = month ?? currentMonth();
     const prev = previousMonth(activeMonth);
     const safeLimit = Math.max(1, Math.min(500, Math.floor(limit)));
+    const isUnified = category === 'all';
 
     const prevMap = new Map<string, number>();
-    for (const row of prevAvgStmt.all(category, prev) as Array<{ domain: string; avg_score: number }>) {
+    const prevRows = (
+      isUnified ? prevAvgAllStmt.all(prev) : prevAvgStmt.all(category, prev)
+    ) as Array<{ domain: string; avg_score: number }>;
+    for (const row of prevRows) {
       prevMap.set(row.domain, roundScore(row.avg_score));
     }
 
-    const rows = monthlyStmt.all(category, activeMonth, category, activeMonth, safeLimit) as Array<{
+    const rows = (
+      isUnified
+        ? monthlyAllStmt.all(activeMonth, safeLimit)
+        : monthlyStmt.all(category, activeMonth, category, activeMonth, safeLimit)
+    ) as Array<{
       domain: string;
       avg_score: number;
       days: number;
@@ -248,7 +342,9 @@ export function createMonthlyRankingStore(
       };
     });
 
-    const totalRow = totalStmt.get(category, activeMonth) as { total?: number } | undefined;
+    const totalRow = (isUnified ? totalAllStmt.get(activeMonth) : totalStmt.get(category, activeMonth)) as
+      | { total?: number }
+      | undefined;
     const rawMonths = (monthsStmt.all() as Array<{ month: string }>).map((r) => r.month);
     const nowMonth = currentMonth();
     const months = Array.from(new Set([nowMonth, ...rawMonths]))
@@ -266,13 +362,15 @@ export function createMonthlyRankingStore(
 
   function getDomainSummary(
     domain: string,
-    category: AuditCategory,
+    category: RankingFilterCategory = 'all',
     month?: string,
   ): { score: number; grade: GradeLetter; days: number } | null {
     const targetMonth = month ?? currentMonth();
-    const row = domainSummaryStmt.get(domain, category, targetMonth) as
-      | { avg_score: number | null; days: number }
-      | undefined;
+    const row = (
+      category === 'all'
+        ? domainSummaryAllStmt.get(domain, targetMonth)
+        : domainSummaryStmt.get(domain, category, targetMonth)
+    ) as { avg_score: number | null; days: number } | undefined;
     if (!row || row.avg_score === null || !Number.isFinite(row.avg_score) || Number(row.days) < 1) {
       return null;
     }

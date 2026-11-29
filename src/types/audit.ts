@@ -1,6 +1,35 @@
 export type AuditCategory = 'umum' | 'peradilan_agama' | 'peradilan_umum';
 
-export type AuditStrategy = 'MOBILE' | 'DESKTOP';
+export type AuditStrategy = 'COMBINED' | 'MOBILE' | 'DESKTOP';
+
+export interface WafProtectionSignal {
+  detected: boolean;
+  provider: string | null;
+  blockedProbe: boolean;
+  bonusPoints: number;
+  reason: string;
+}
+
+export interface DeviceScoreSnapshot {
+  performance: number | null;
+  accessibility: number | null;
+  bestPractices: number | null;
+  seo: number | null;
+  overall: number | null;
+  renderTimeMs: number | null;
+  lcpMs: number | null;
+  fcpMs: number | null;
+  clsNum: number | null;
+  tbtMs: number | null;
+  speedIndex: string;
+  source: 'pagespeed' | 'server_probe' | 'lighthouse_local';
+}
+
+export interface DualDeviceScores {
+  mobile: DeviceScoreSnapshot;
+  desktop: DeviceScoreSnapshot;
+  combinedMethod: 'weighted_60_40' | 'mobile_only' | 'desktop_only' | 'unavailable';
+}
 
 export type CourtType = 'PA' | 'PTA' | 'MS' | 'PN' | 'PT';
 
@@ -66,6 +95,7 @@ export interface Scorecard {
   grade: GradeLetter | null;
   coverage: number;
   complete: boolean;
+  normalizedByWaf?: boolean;
   pillars: ScorePillar[];
 }
 
@@ -82,7 +112,7 @@ export type AuditErrorCode =
   | 'server_error';
 
 export type AuditStreamEvent =
-  | { type: 'step'; step: AuditStepId; status: 'running' | 'done' | 'skipped' | 'failed'; data?: Record<string, unknown> }
+  | { type: 'step'; step: AuditStepId; status: 'running' | 'done' | 'skipped' | 'failed'; progress?: number; data?: Record<string, unknown> }
   | { type: 'report'; report: AuditReport; cached?: boolean; quota?: DailyQuotaStatus }
   | { type: 'error'; code: AuditErrorCode; error: string }
   | { type: 'ping' };
@@ -169,6 +199,7 @@ export interface TechnicalSignals {
     referrerPolicy?: string;
   };
   metaDescription?: string | null;
+  wafProtection?: WafProtectionSignal;
 }
 
 export interface AuditFinding {
@@ -281,6 +312,8 @@ export interface AuditReport {
   checklistSummary?: ChecklistSummary;
   scorecard?: Scorecard;
   deepDiagnostics?: DeepDiagnostics;
+  deviceScores?: DualDeviceScores;
+  renderTimeMs?: number | null;
   storage?: { status: 'saved' | 'failed' | 'disabled'; backend?: 'sqlite'; message?: string };
 
 }

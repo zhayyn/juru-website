@@ -26,6 +26,8 @@ test('AuditProgress renders running, done, and failed states with live step metr
     />,
   );
   assert.match(html, /audit-top-progress/);
+  assert.match(html, /role="progressbar"/);
+  assert.match(html, /orbital-ring-cw/);
   assert.match(html, /data-step="resolve"[^>]*data-status="done"/);
   assert.match(html, /step-done-badge/);
   assert.match(html, /example\.com/);

@@ -85,21 +85,41 @@ export function AuditForm({
   const { t, fmtNumber } = useI18n();
   const isCourtMode = isCourtCategory(category);
   const [comboOpen, setComboOpen] = useState(false);
+  const [activeField, setActiveField] = useState<'primary' | 'compare'>('primary');
   const [typeFilter, setTypeFilter] = useState<CourtTypeFilter>('ALL');
   const [letter, setLetter] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const [arrowNavigated, setArrowNavigated] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  const cleanQuery = url
+  useEffect(() => {
+    if (mode === 'single') {
+      setActiveField('primary');
+    }
+  }, [mode]);
+
+  const effectiveField: 'primary' | 'compare' = mode === 'compare' ? activeField : 'primary';
+  const activeQuery = effectiveField === 'compare' ? compareUrl : url;
+
+  const isCourtAutoSuggest = (rawVal: string) => {
+    const trimmed = rawVal
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\//, '')
+      .replace(/\/.*$/, '');
+    return (
+      isCourtMode ||
+      (trimmed.length >= 2 &&
+        (!trimmed.includes('.') || trimmed.includes('go.id') || trimmed.includes('-')))
+    );
+  };
+
+  const cleanQuery = activeQuery
     .trim()
     .toLowerCase()
     .replace(/^https?:\/\//, '')
     .replace(/\/.*$/, '');
-  const autoSuggestAllowed =
-    isCourtMode ||
-    (cleanQuery.length >= 2 &&
-      (!cleanQuery.includes('.') || cleanQuery.includes('go.id') || cleanQuery.includes('-')));
+  const autoSuggestAllowed = isCourtAutoSuggest(activeQuery);
 
   useEffect(() => {
     if (!isCourtMode && cleanQuery.length < 2) {
@@ -109,33 +129,134 @@ export function AuditForm({
 
   useEffect(() => {
     if (!comboOpen) return;
-    const handleOutside = (e: PointerEvent) => {
+    const handleOutside = (e: Event) => {
       if (!wrapperRef.current?.contains(e.target as Node)) {
         setComboOpen(false);
       }
     };
-    document.addEventListener('pointerdown', handleOutside);
-    return () => document.removeEventListener('pointerdown', handleOutside);
+    document.addEventListener('click', handleOutside);
+    document.addEventListener('focusin', handleOutside);
+    return () => {
+      document.removeEventListener('click', handleOutside);
+      document.removeEventListener('focusin', handleOutside);
+    };
   }, [comboOpen]);
 
   const filteredCourts =
     autoSuggestAllowed && courts.length > 0
-      ? computeFilteredCourts(courts, url, isCourtMode ? typeFilter : 'ALL', isCourtMode ? letter : '')
+      ? computeFilteredCourts(courts, activeQuery, isCourtMode ? typeFilter : 'ALL', isCourtMode ? letter : '')
       : [];
 
   const handleSelectCourt = (entry: CourtDirectoryEntry) => {
-    onUrlChange(`https://${entry.domain}`);
+    const targetUrl = `https://${entry.domain}`;
+    setComboOpen(false);
+    setArrowNavigated(false);
+    if (mode === 'compare' && effectiveField === 'compare') {
+      onCompareUrlChange(targetUrl);
+      if (!url.trim() && entry.category !== category) {
+        onCategoryChange(entry.category);
+      }
+      return;
+    }
+    onUrlChange(targetUrl);
     if (entry.category !== category) {
       onCategoryChange(entry.category);
     }
-    setComboOpen(false);
-    setArrowNavigated(false);
+    if (mode === 'compare' && !compareUrl.trim()) {
+      setActiveField('compare');
+      requestAnimationFrame(() => document.getElementById('audit-compare-input')?.focus());
+    }
   };
 
-  const handleUrlKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (!comboOpen || filteredCourts.length === 0) {
-      if (e.key === 'ArrowDown' && autoSuggestAllowed && courts.length > 0) {
+  const handleShortcutFill = (targetUrl: string, targetCategory?: AuditCategory) => {
+    setComboOpen(false);
+    setArrowNavigated(false);
+    if (mode === 'single') {
+      if (targetCategory && targetCategory !== category) {
+        onCategoryChange(targetCategory);
+      }
+      onUrlChange(targetUrl);
+      onSubmit(targetUrl, targetCategory ?? category);
+      return;
+    }
+    // Mode Bandingkan 2: isi baris aktif tanpa menimpa baris lain dan tanpa langsung eksekusi
+    if (effectiveField === 'compare') {
+      onCompareUrlChange(targetUrl);
+      if (targetCategory && !url.trim() && targetCategory !== category) {
+        onCategoryChange(targetCategory);
+      }
+      return;
+    }
+    onUrlChange(targetUrl);
+    if (targetCategory && !compareUrl.trim() && targetCategory !== category) {
+      onCategoryChange(targetCategory);
+    }
+    if (!compareUrl.trim()) {
+      setActiveField('compare');
+      requestAnimationFrame(() => document.getElementById('audit-compare-input')?.focus());
+    }
+  };
+
+  const handleFieldFocus = (field: 'primary' | 'compare', currentValue: string) => {
+    setActiveField(field);
+    setActiveIndex(0);
+    setArrowNavigated(false);
+    if (courts.length === 0 || isAuditing) return;
+    if (isCourtMode) {
+      setComboOpen(true);
+      return;
+    }
+    const allowAuto = isCourtAutoSuggest(currentValue);
+    if (allowAuto) {
+      const matches = computeFilteredCourts(courts, currentValue, 'ALL', '');
+      setComboOpen(matches.length > 0);
+    } else {
+      setComboOpen(false);
+    }
+  };
+
+  const handleFieldChange = (field: 'primary' | 'compare', nextVal: string) => {
+    setActiveField(field);
+    if (field === 'compare') onCompareUrlChange(nextVal);
+    else onUrlChange(nextVal);
+    setArrowNavigated(false);
+    if (courts.length > 0) {
+      if (isCourtAutoSuggest(nextVal)) {
+        const matches = computeFilteredCourts(
+          courts,
+          nextVal,
+          isCourtMode ? typeFilter : 'ALL',
+          isCourtMode ? letter : '',
+        );
+        setComboOpen(isCourtMode || matches.length > 0);
+        setActiveIndex(0);
+      } else {
+        setComboOpen(false);
+      }
+    }
+  };
+
+  const handleToggleDirectory = (field: 'primary' | 'compare') => {
+    if (comboOpen && effectiveField === field) {
+      setComboOpen(false);
+      return;
+    }
+    setActiveField(field);
+    setActiveIndex(0);
+    setArrowNavigated(false);
+    setComboOpen(true);
+    requestAnimationFrame(() => {
+      document.getElementById(field === 'compare' ? 'audit-compare-input' : 'audit-url-input')?.focus();
+    });
+  };
+
+  const handleInputKeyDown = (e: KeyboardEvent<HTMLInputElement>, field: 'primary' | 'compare') => {
+    const fieldVal = field === 'compare' ? compareUrl : url;
+    const fieldAutoAllowed = isCourtAutoSuggest(fieldVal);
+    if (!comboOpen || effectiveField !== field || filteredCourts.length === 0) {
+      if (e.key === 'ArrowDown' && fieldAutoAllowed && courts.length > 0) {
         e.preventDefault();
+        setActiveField(field);
         setComboOpen(true);
         setActiveIndex(0);
       }
@@ -154,7 +275,7 @@ export function AuditForm({
       e.preventDefault();
       setComboOpen(false);
       setArrowNavigated(false);
-    } else if (e.key === 'Enter' && (arrowNavigated || (!url.includes('.') && url.trim().length > 0))) {
+    } else if (e.key === 'Enter' && (arrowNavigated || (!fieldVal.includes('.') && fieldVal.trim().length > 0))) {
       const selected = filteredCourts[activeIndex];
       if (selected) {
         e.preventDefault();
@@ -188,6 +309,46 @@ export function AuditForm({
 
   const availableLettersCount = isCourtMode ? getAvailableCourtLetters(courts, typeFilter).length : 0;
   const quickSamples = SAMPLE_PRESETS[category];
+
+  const isFieldComboboxVisible = (field: 'primary' | 'compare') =>
+    !isAuditing &&
+    effectiveField === field &&
+    (isCourtMode || (comboOpen && filteredCourts.length > 0));
+
+  const renderDirectoryButton = (field: 'primary' | 'compare') =>
+    isCourtMode && courts.length > 0 ? (
+      <button
+        type="button"
+        disabled={isAuditing}
+        aria-expanded={comboOpen && effectiveField === field}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => handleToggleDirectory(field)}
+        className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-2.5 text-[11px] font-medium text-[var(--text-2)] hover:text-[var(--text)] cursor-pointer whitespace-nowrap"
+        title={availableLettersCount > 0 ? t('courts.verifiedBadge', { count: courts.length }) : undefined}
+      >
+        <span className="hidden sm:inline">{t('courts.directoryBtn')}</span>
+        <ChevronDown
+          className={`h-3.5 w-3.5 transition-transform ${comboOpen && effectiveField === field ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+    ) : null;
+
+  const renderFieldCombobox = (field: 'primary' | 'compare', fieldValue: string) =>
+    isFieldComboboxVisible(field) ? (
+      <CourtCombobox
+        courts={courts}
+        query={fieldValue}
+        open={comboOpen}
+        onSelect={handleSelectCourt}
+        typeFilter={isCourtMode ? typeFilter : 'ALL'}
+        onTypeFilterChange={setTypeFilter}
+        letter={isCourtMode ? letter : ''}
+        onLetterChange={setLetter}
+        activeIndex={activeIndex}
+        onActiveIndexChange={setActiveIndex}
+      />
+    ) : null;
 
   return (
     <section
@@ -232,7 +393,13 @@ export function AuditForm({
               type="button"
               disabled={isAuditing}
               aria-pressed={mode === 'compare'}
-              onClick={() => onModeChange('compare')}
+              onClick={() => {
+                onModeChange('compare');
+                if (url.trim() && !compareUrl.trim()) {
+                  setActiveField('compare');
+                  requestAnimationFrame(() => document.getElementById('audit-compare-input')?.focus());
+                }
+              }}
               className={`inline-flex h-7 items-center gap-1.5 rounded-[7px] px-3 text-xs font-medium transition-colors cursor-pointer ${
                 mode === 'compare'
                   ? 'bg-[var(--surface-active)] text-[var(--text)] shadow-xs'
@@ -245,9 +412,13 @@ export function AuditForm({
           </div>
         </div>
 
-        {/* Main URL input + Court A-Z Directory Combobox */}
+        {/* Main URL input + Compare URL input + Court A-Z Directory Combobox */}
         <div ref={wrapperRef} className="space-y-2.5">
-          <div className="juru-dock-3d flex h-14 items-center gap-2 rounded-[14px] p-1.5">
+          <div
+            className={`juru-dock-3d flex h-14 items-center gap-2 rounded-[14px] p-1.5 ${
+              mode === 'compare' && effectiveField === 'primary' ? 'ring-1 ring-[var(--accent)]/45' : ''
+            }`}
+          >
             <Globe
               className="ml-2.5 h-4 w-4 shrink-0 text-[var(--text-3)]"
               aria-hidden="true"
@@ -259,50 +430,23 @@ export function AuditForm({
               id="audit-url-input"
               type={isCourtMode ? 'text' : 'url'}
               inputMode={isCourtMode ? 'search' : 'url'}
-              role={isCourtMode || comboOpen ? 'combobox' : undefined}
-              aria-expanded={isCourtMode || comboOpen ? comboOpen : undefined}
-              aria-controls={comboOpen ? 'court-directory-listbox' : undefined}
+              role={isCourtMode || (comboOpen && effectiveField === 'primary') ? 'combobox' : undefined}
+              aria-expanded={
+                isCourtMode || (comboOpen && effectiveField === 'primary')
+                  ? comboOpen && effectiveField === 'primary'
+                  : undefined
+              }
+              aria-controls={comboOpen && effectiveField === 'primary' ? 'court-directory-listbox' : undefined}
               aria-activedescendant={
-                comboOpen && filteredCourts[activeIndex]
+                comboOpen && effectiveField === 'primary' && filteredCourts[activeIndex]
                   ? `court-option-${activeIndex}`
                   : undefined
               }
               autoComplete="off"
               value={url}
-              onFocus={() => {
-                if (courts.length > 0 && !isAuditing && (isCourtMode || filteredCourts.length > 0)) {
-                  setComboOpen(true);
-                }
-              }}
-              onChange={(e) => {
-                const nextVal = e.target.value;
-                onUrlChange(nextVal);
-                setArrowNavigated(false);
-                if (courts.length > 0) {
-                  const trimmed = nextVal
-                    .trim()
-                    .toLowerCase()
-                    .replace(/^https?:\/\//, '')
-                    .replace(/\/.*$/, '');
-                  const allowAuto =
-                    isCourtMode ||
-                    (trimmed.length >= 2 &&
-                      (!trimmed.includes('.') || trimmed.includes('go.id') || trimmed.includes('-')));
-                  if (allowAuto) {
-                    const matches = computeFilteredCourts(
-                      courts,
-                      nextVal,
-                      isCourtMode ? typeFilter : 'ALL',
-                      isCourtMode ? letter : '',
-                    );
-                    setComboOpen(isCourtMode || matches.length > 0);
-                    setActiveIndex(0);
-                  } else {
-                    setComboOpen(false);
-                  }
-                }
-              }}
-              onKeyDown={handleUrlKeyDown}
+              onFocus={() => handleFieldFocus('primary', url)}
+              onChange={(e) => handleFieldChange('primary', e.target.value)}
+              onKeyDown={(e) => handleInputKeyDown(e, 'primary')}
               disabled={isAuditing}
               placeholder={isCourtMode ? t('courts.searchPlaceholder') : t('hero.placeholder')}
               aria-invalid={errorMessage ? 'true' : 'false'}
@@ -316,23 +460,7 @@ export function AuditForm({
               </kbd>
             )}
 
-            {isCourtMode && courts.length > 0 && (
-              <button
-                type="button"
-                disabled={isAuditing}
-                aria-expanded={comboOpen}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => setComboOpen((v) => !v)}
-                className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-2.5 text-[11px] font-medium text-[var(--text-2)] hover:text-[var(--text)] cursor-pointer whitespace-nowrap"
-                title={availableLettersCount > 0 ? t('courts.verifiedBadge', { count: courts.length }) : undefined}
-              >
-                <span className="hidden sm:inline">{t('courts.directoryBtn')}</span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform ${comboOpen ? 'rotate-180' : ''}`}
-                  aria-hidden="true"
-                />
-              </button>
-            )}
+            {renderDirectoryButton('primary')}
 
             {mode === 'single' &&
               (isAuditing && onCancel ? (
@@ -355,59 +483,72 @@ export function AuditForm({
               ))}
           </div>
 
-          {!isAuditing && (isCourtMode || (comboOpen && filteredCourts.length > 0)) && (
-            <CourtCombobox
-              courts={courts}
-              query={url}
-              open={comboOpen}
-              onSelect={handleSelectCourt}
-              typeFilter={isCourtMode ? typeFilter : 'ALL'}
-              onTypeFilterChange={setTypeFilter}
-              letter={isCourtMode ? letter : ''}
-              onLetterChange={setLetter}
-              activeIndex={activeIndex}
-              onActiveIndexChange={setActiveIndex}
-            />
-          )}
+          {renderFieldCombobox('primary', url)}
 
           {mode === 'compare' && (
-            <div className="juru-dock-3d flex h-14 items-center gap-2 rounded-[14px] p-1.5">
-              <Globe
-                className="ml-2.5 h-4 w-4 shrink-0 text-[var(--accent-compare)]"
-                aria-hidden="true"
-              />
-              <label htmlFor="audit-compare-input" className="sr-only">
-                {t('hero.comparePlaceholder')}
-              </label>
-              <input
-                id="audit-compare-input"
-                type="url"
-                inputMode="url"
-                value={compareUrl}
-                onChange={(e) => onCompareUrlChange(e.target.value)}
-                disabled={isAuditing}
-                placeholder={t('hero.comparePlaceholder')}
-                className="h-full min-w-0 flex-1 bg-transparent px-1 text-[15px] text-[var(--text)] placeholder:text-[var(--text-3)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-              />
-              {isAuditing && onCancel ? (
-                <button
-                  type="button"
-                  onClick={onCancel}
-                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-[10px] border border-[var(--border-strong)] bg-[var(--surface-2)] px-4 text-[13.5px] font-semibold text-[var(--text)] transition-opacity hover:opacity-85 cursor-pointer whitespace-nowrap"
-                >
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  <span>{t('hero.cancel')}</span>
-                </button>
-              ) : (
-                <button
-                  type="submit"
+            <>
+              <div
+                className={`juru-dock-3d flex h-14 items-center gap-2 rounded-[14px] p-1.5 ${
+                  effectiveField === 'compare' ? 'ring-1 ring-[var(--accent-compare)]/55' : ''
+                }`}
+              >
+                <Globe
+                  className="ml-2.5 h-4 w-4 shrink-0 text-[var(--accent-compare)]"
+                  aria-hidden="true"
+                />
+                <label htmlFor="audit-compare-input" className="sr-only">
+                  {t('hero.comparePlaceholder')}
+                </label>
+                <input
+                  id="audit-compare-input"
+                  type={isCourtMode ? 'text' : 'url'}
+                  inputMode={isCourtMode ? 'search' : 'url'}
+                  role={isCourtMode || (comboOpen && effectiveField === 'compare') ? 'combobox' : undefined}
+                  aria-expanded={
+                    isCourtMode || (comboOpen && effectiveField === 'compare')
+                      ? comboOpen && effectiveField === 'compare'
+                      : undefined
+                  }
+                  aria-controls={comboOpen && effectiveField === 'compare' ? 'court-directory-listbox' : undefined}
+                  aria-activedescendant={
+                    comboOpen && effectiveField === 'compare' && filteredCourts[activeIndex]
+                      ? `court-option-${activeIndex}`
+                      : undefined
+                  }
+                  autoComplete="off"
+                  value={compareUrl}
+                  onFocus={() => handleFieldFocus('compare', compareUrl)}
+                  onChange={(e) => handleFieldChange('compare', e.target.value)}
+                  onKeyDown={(e) => handleInputKeyDown(e, 'compare')}
                   disabled={isAuditing}
-                  className="juru-btn-primary inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] px-5 text-[13.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer whitespace-nowrap"
-                >
-                  <span>{isAuditing ? t('hero.analyzing') : t('hero.compareSubmit')}</span>
-                </button>
-              )}
-            </div>
+                  placeholder={isCourtMode ? t('hero.compareCourtPlaceholder') : t('hero.comparePlaceholder')}
+                  className="h-full min-w-0 flex-1 bg-transparent px-1 text-[15px] text-[var(--text)] placeholder:text-[var(--text-3)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                />
+
+                {renderDirectoryButton('compare')}
+
+                {isAuditing && onCancel ? (
+                  <button
+                    type="button"
+                    onClick={onCancel}
+                    className="inline-flex h-11 shrink-0 items-center gap-2 rounded-[10px] border border-[var(--border-strong)] bg-[var(--surface-2)] px-4 text-[13.5px] font-semibold text-[var(--text)] transition-opacity hover:opacity-85 cursor-pointer whitespace-nowrap"
+                  >
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <span>{t('hero.cancel')}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={isAuditing}
+                    className="juru-btn-primary inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] px-5 text-[13.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                  >
+                    <span>{isAuditing ? t('hero.analyzing') : t('hero.compareSubmit')}</span>
+                  </button>
+                )}
+              </div>
+
+              {renderFieldCombobox('compare', compareUrl)}
+            </>
           )}
         </div>
 
@@ -510,20 +651,30 @@ export function AuditForm({
         )}
 
         {/* Quick-try sample chips */}
-        {mode === 'single' && !isAuditing && (
+        {!isAuditing && (
           <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5 text-xs">
             <span className="inline-flex items-center gap-1 text-[11px] text-[var(--text-3)]">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
               <span>{t('hero.quickTry')}</span>
             </span>
+            {mode === 'compare' && (
+              <span
+                data-compare-target={effectiveField}
+                className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10.5px] font-semibold ${
+                  effectiveField === 'compare'
+                    ? 'border-[var(--accent-compare)]/35 bg-[var(--accent-compare)]/15 text-[var(--accent-compare)]'
+                    : 'border-[var(--accent)]/30 bg-[var(--accent)]/12 text-[var(--accent)]'
+                }`}
+              >
+                {effectiveField === 'compare' ? t('hero.compareTarget2') : t('hero.compareTarget1')}
+              </span>
+            )}
             {quickSamples.map((sample) => (
               <button
                 key={sample.url}
                 type="button"
-                onClick={() => {
-                  onUrlChange(sample.url);
-                  onSubmit(sample.url, category);
-                }}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => handleShortcutFill(sample.url, category)}
                 className="inline-flex h-7 items-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[11px] font-medium text-[var(--text-2)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)] cursor-pointer"
               >
                 {sample.label}
@@ -532,11 +683,8 @@ export function AuditForm({
             {topRankedDomain && !quickSamples.some((s) => s.url.includes(topRankedDomain)) && (
               <button
                 type="button"
-                onClick={() => {
-                  const target = `https://${topRankedDomain}`;
-                  onUrlChange(target);
-                  onSubmit(target, category);
-                }}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => handleShortcutFill(`https://${topRankedDomain}`, category)}
                 className="inline-flex h-7 items-center rounded-full border border-[var(--good)]/40 bg-[var(--good-soft)] px-2.5 text-[11px] font-medium text-[var(--good)] transition-opacity hover:opacity-85 cursor-pointer"
               >
                 {t('hero.topRankedChip', { domain: topRankedDomain })}
@@ -560,11 +708,8 @@ export function AuditForm({
                 <button
                   type="button"
                   disabled={isAuditing}
-                  onClick={() => {
-                    onCategoryChange(item.category);
-                    onUrlChange(item.url);
-                    onSubmit(item.url, item.category);
-                  }}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => handleShortcutFill(item.url, item.category)}
                   className="inline-flex items-center gap-1.5 font-mono text-[var(--text-2)] hover:text-[var(--text)] cursor-pointer"
                 >
                   <span className="max-w-[140px] truncate">{item.domain}</span>

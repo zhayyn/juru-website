@@ -523,7 +523,9 @@ function AppContent() {
     setCompareUrlInput('');
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      document.getElementById('audit-compare-input')?.focus();
+      requestAnimationFrame(() => {
+        document.getElementById('audit-compare-input')?.focus();
+      });
     }
   };
 
@@ -552,7 +554,12 @@ function AppContent() {
     setMode('compare');
     setCompareUrlInput(targetUrl);
     setCategory(targetCategory);
-    document.getElementById('audit-url-input')?.focus();
+    if (typeof window !== 'undefined') {
+      requestAnimationFrame(() => {
+        const nextId = urlInput.trim() ? 'audit-compare-input' : 'audit-url-input';
+        document.getElementById(nextId)?.focus();
+      });
+    }
   };
 
   const handleTestAnother = () => {

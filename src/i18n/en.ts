@@ -247,6 +247,9 @@ export const en: Record<keyof typeof id, string> = {
   'hero.modeSingle': 'Single site',
   'hero.modeCompare': 'Compare 2',
   'hero.comparePlaceholder': 'competitor.com',
+  'hero.compareCourtPlaceholder': 'Type competitor court, PA, PTA, MS…',
+  'hero.compareTarget1': 'Fill Site 1',
+  'hero.compareTarget2': 'Fill Site 2',
   'hero.compareSubmit': 'Compare now',
 
   'report.shareLink': 'Copy link',

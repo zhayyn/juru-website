@@ -245,6 +245,9 @@ export const id = {
   'hero.modeSingle': '1 Website',
   'hero.modeCompare': 'Bandingkan 2',
   'hero.comparePlaceholder': 'pembanding.com',
+  'hero.compareCourtPlaceholder': 'Ketik pengadilan pembanding, PA, PTA, MS…',
+  'hero.compareTarget1': 'Isi Situs 1',
+  'hero.compareTarget2': 'Isi Situs 2',
   'hero.compareSubmit': 'Bandingkan sekarang',
 
   'report.shareLink': 'Salin tautan',

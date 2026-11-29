@@ -122,3 +122,17 @@ test('every catalogue ID is returned unverified when nothing was observed', () =
     assert.deepEqual(evaluate(category), r);
   }
 });
+
+test('extractPageLinks resolves base href, allows external http(s) links, and flags fewer than 10 links as unreliable', () => {
+  const few = engine.extractPageLinks('<a href="/profil">Profil</a><a href="https://sipp.example.go.id/">SIPP</a>', 'https://court.example/');
+  assert.equal(few.reliable, false);
+  assert.equal(few.links.length, 2);
+
+  const manyHtml = `<base href="https://portal.court.example/sub/">` +
+    Array.from({ length: 10 }, (_, idx) => `<a href="item-${idx}.html">Menu ${idx}</a>`).join('') +
+    `<a href="https://ecourt.mahkamahagung.go.id/">e-Court</a><a href="javascript:void(0)">JS</a>`;
+  const many = engine.extractPageLinks(manyHtml, 'https://court.example/');
+  assert.equal(many.reliable, true);
+  assert.equal(many.links[0].url, 'https://portal.court.example/sub/item-0.html');
+  assert.ok(many.links.some((l) => l.url === 'https://ecourt.mahkamahagung.go.id/'));
+});

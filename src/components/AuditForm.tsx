@@ -1,345 +1,636 @@
-import { type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import {
   AlertCircle,
-  CheckCircle2,
+  ArrowLeftRight,
+  ChevronDown,
   Globe,
+  History,
   Loader2,
   Monitor,
-  Scale,
-  Search,
   Smartphone,
+  Sparkles,
+  Trash2,
 } from 'lucide-react';
-import { AUDIT_STANDARDS, QUICK_TEST_DOMAINS } from '../data/standards';
-import type { AuditCategory, AuditStrategy } from '../types/audit';
-import { HoverTip } from './HoverTip';
+import { getAvailableCourtLetters, type CourtTypeFilter } from '../data/courts';
+import { useI18n } from '../i18n';
+import { isCourtCategory } from '../scoring/juruScore';
+import type { AuditCategory, AuditStrategy, CourtDirectoryEntry, GradeLetter } from '../types/audit';
+import { CourtCombobox, computeFilteredCourts } from './CourtCombobox';
+import { InfoTip } from './InfoTip';
 
-export type AuditStepId = 'idle' | 'pagespeed' | 'probe' | 'scoring' | 'sync';
+export interface RecentAuditChip {
+  domain: string;
+  url: string;
+  category: AuditCategory;
+  score: number | null;
+  grade: GradeLetter | null;
+  auditedAt: string;
+}
 
 interface AuditFormProps {
+  mode: 'single' | 'compare';
+  onModeChange: (mode: 'single' | 'compare') => void;
   url: string;
   onUrlChange: (value: string) => void;
+  compareUrl: string;
+  onCompareUrlChange: (value: string) => void;
   category: AuditCategory;
   onCategoryChange: (value: AuditCategory) => void;
   strategy: AuditStrategy;
   onStrategyChange: (value: AuditStrategy) => void;
   isAuditing: boolean;
-  currentStep: AuditStepId;
   errorMessage: string | null;
-  onSubmit: () => void;
+  onSubmit: (overrideUrl?: string, overrideCategory?: AuditCategory) => void;
+  onCancel?: () => void;
+  courts?: CourtDirectoryEntry[];
+  recentChecks?: RecentAuditChip[];
+  onClearRecentChecks?: () => void;
+  onQuickCompare?: (targetUrl: string, targetCategory: AuditCategory) => void;
+  topRankedDomain?: string | null;
 }
 
-const PIPELINE_STEPS: Array<{ id: AuditStepId; label: string; detail: string }> = [
-  {
-    id: 'pagespeed',
-    label: '1. Mengukur Kecepatan',
-    detail: 'Server mengukur empat kategori Lighthouse. Proses dapat memerlukan beberapa menit.',
-  },
-  {
-    id: 'probe',
-    label: '2. Probe Teknis Beranda',
-    detail: 'Server memeriksa HTTP, viewport dan header; konten tetap perlu verifikasi manual.',
-  },
-  {
-    id: 'scoring',
-    label: '3. Menghitung Nilai',
-    detail: 'Rata-rata empat skor Lighthouse, masing-masing berbobot 25% dari hasil pengukuran langsung.',
-  },
-  {
-    id: 'sync',
-    label: '4. Menyimpan Laporan',
-    detail: 'Laporan dan bukti checklist disimpan server bila database aktif; ranking online terpisah dan hanya untuk hasil yang memenuhi syarat.',
-  },
-];
+const SAMPLE_PRESETS: Record<AuditCategory, Array<{ label: string; url: string }>> = {
+  umum: [
+    { label: 'wikipedia.org', url: 'https://wikipedia.org' },
+    { label: 'indonesia.go.id', url: 'https://indonesia.go.id' },
+    { label: 'cloudflare.com', url: 'https://cloudflare.com' },
+  ],
+  peradilan_agama: [
+    { label: 'PA Semarang', url: 'https://pa-semarang.go.id' },
+    { label: 'PA Jakarta Selatan', url: 'https://pa-jakartaselatan.go.id' },
+    { label: 'MS Banda Aceh', url: 'https://ms-bandaaceh.go.id' },
+  ],
+  peradilan_umum: [
+    { label: 'PT DKI Jakarta', url: 'https://pt-jakarta.go.id' },
+    { label: 'PN Jakarta Selatan', url: 'https://pn-jakartaselatan.go.id' },
+    { label: 'PN Surabaya', url: 'https://pn-surabayakota.go.id' },
+  ],
+};
 
 export function AuditForm({
+  mode,
+  onModeChange,
   url,
   onUrlChange,
+  compareUrl,
+  onCompareUrlChange,
   category,
   onCategoryChange,
   strategy,
   onStrategyChange,
   isAuditing,
-  currentStep,
   errorMessage,
   onSubmit,
+  onCancel,
+  courts = [],
+  recentChecks = [],
+  onClearRecentChecks,
+  onQuickCompare,
+  topRankedDomain,
 }: AuditFormProps) {
+  const { t, fmtNumber } = useI18n();
+  const isCourtMode = isCourtCategory(category);
+  const [comboOpen, setComboOpen] = useState(false);
+  const [typeFilter, setTypeFilter] = useState<CourtTypeFilter>('ALL');
+  const [letter, setLetter] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [arrowNavigated, setArrowNavigated] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isCourtMode) {
+      setComboOpen(false);
+    }
+  }, [isCourtMode]);
+
+  useEffect(() => {
+    if (!comboOpen) return;
+    const handleOutside = (e: PointerEvent) => {
+      if (!wrapperRef.current?.contains(e.target as Node)) {
+        setComboOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handleOutside);
+    return () => document.removeEventListener('pointerdown', handleOutside);
+  }, [comboOpen]);
+
+  const filteredCourts = isCourtMode
+    ? computeFilteredCourts(courts, url, typeFilter, letter)
+    : [];
+
+  const handleSelectCourt = (entry: CourtDirectoryEntry) => {
+    onUrlChange(`https://${entry.domain}`);
+    if (entry.category !== category) {
+      onCategoryChange(entry.category);
+    }
+    setComboOpen(false);
+    setArrowNavigated(false);
+  };
+
+  const handleUrlKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (!isCourtMode || !comboOpen || filteredCourts.length === 0) {
+      if (e.key === 'ArrowDown' && isCourtMode && courts.length > 0) {
+        e.preventDefault();
+        setComboOpen(true);
+        setActiveIndex(0);
+      }
+      return;
+    }
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setArrowNavigated(true);
+      setActiveIndex((prev) => (prev + 1) % filteredCourts.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setArrowNavigated(true);
+      setActiveIndex((prev) => (prev - 1 + filteredCourts.length) % filteredCourts.length);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      setComboOpen(false);
+      setArrowNavigated(false);
+    } else if (e.key === 'Enter' && (arrowNavigated || (!url.includes('.') && url.trim().length > 0))) {
+      const selected = filteredCourts[activeIndex];
+      if (selected) {
+        e.preventDefault();
+        handleSelectCourt(selected);
+      }
+    }
+  };
+
   const handleFormSubmit = (e: FormEvent) => {
     e.preventDefault();
+    setComboOpen(false);
     onSubmit();
   };
 
-  const activeStepIndex = PIPELINE_STEPS.findIndex((s) => s.id === currentStep);
+  const primaryModes = [
+    {
+      id: 'umum' as const,
+      name: t('standard.umum.name'),
+      badge: t('standard.umum.badge'),
+      info: t('standard.umum.info'),
+      checked: category === 'umum',
+    },
+    {
+      id: 'peradilan' as const,
+      name: t('standard.court.name'),
+      badge: t('standard.court.badge'),
+      info: t('standard.pa.info'),
+      checked: isCourtMode,
+    },
+  ];
+
+  const availableLettersCount = isCourtMode ? getAvailableCourtLetters(courts, typeFilter).length : 0;
+  const quickSamples = SAMPLE_PRESETS[category];
 
   return (
     <section
-      id="audit-panel"
-      aria-labelledby="audit-panel-heading"
-      className="print:hidden rounded-xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900"
+      id="analyze"
+      aria-labelledby="analyze-heading"
+      className="print:hidden mx-auto max-w-[720px] pt-6 sm:pt-10"
     >
-      <div className="max-w-2xl">
+      <div className="text-center">
         <h1
-          id="audit-panel-heading"
-          className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white [text-wrap:balance]"
+          id="analyze-heading"
+          className="text-[34px] leading-[1.12] font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-[46px] [text-wrap:balance]"
         >
-          <HoverTip
-            placement="bottom"
-            description="Masukkan alamat publik, periksa skor dan checklist otomatis tanpa AI, lalu simpan PDF. Deskripsi tersedia saat disorot, difokuskan atau diketuk."
-          >
-            Periksa kualitas website
-          </HoverTip>
+          <span>{t('hero.title')}</span>
+          <InfoTip label={t('hero.title')} align="center" placement="bottom" className="ml-1">
+            {t('hero.info')}
+          </InfoTip>
         </h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-          Satu halaman publik · bukan audit kepatuhan resmi
-        </p>
       </div>
 
-      {/* Pemilih Mode Audit (Dual-Mode Selector) */}
-      <div className="mt-6">
-        <span className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
-          <HoverTip description="Pilih standar penilaian yang sesuai dengan jenis website yang sedang diperiksa.">
-            Jenis Penilaian Website
-          </HoverTip>
-        </span>
-        <div
-          role="radiogroup"
-          aria-label="Mode standar audit"
-          className="mt-2.5 grid grid-cols-1 gap-3.5 md:grid-cols-2"
-        >
-          {(['peradilan_agama', 'umum'] as AuditCategory[]).map((modeKey) => {
-            const std = AUDIT_STANDARDS[modeKey];
-            const isSelected = category === modeKey;
-            const Icon = modeKey === 'peradilan_agama' ? Scale : Globe;
-
-            return (
-              <button
-                key={modeKey}
-                type="button"
-                role="radio"
-                aria-checked={isSelected}
-                tabIndex={isSelected ? 0 : -1}
-                aria-description={`${std.description} ${std.regulationRef}`}
-                disabled={isAuditing}
-                onClick={() => onCategoryChange(modeKey)}
-                onKeyDown={event => {
-                  const modes: AuditCategory[] = ['peradilan_agama', 'umum'];
-                  const index = modes.indexOf(modeKey);
-                  let next: number;
-                  if (['ArrowRight', 'ArrowDown'].includes(event.key)) next = (index + 1) % modes.length;
-                  else if (['ArrowLeft', 'ArrowUp'].includes(event.key)) next = (index + modes.length - 1) % modes.length;
-                  else if (event.key === 'Home') next = 0;
-                  else if (event.key === 'End') next = modes.length - 1;
-                  else return;
-                  event.preventDefault();
-                  onCategoryChange(modes[next]);
-                  event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus();
-                }}
-                className={`flex items-center justify-between gap-4 rounded-lg border px-4 py-3.5 text-left transition-colors ${
-                  isSelected
-                    ? 'border-sky-700 bg-sky-50/70 dark:border-sky-400 dark:bg-sky-950/40'
-                    : 'border-slate-200 bg-slate-50/40 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950/40 dark:hover:border-slate-700'
-                } disabled:cursor-not-allowed disabled:opacity-60`}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Icon
-                    className={`h-5 w-5 shrink-0 ${
-                      isSelected
-                        ? 'text-sky-700 dark:text-sky-400'
-                        : 'text-slate-500 dark:text-slate-400'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0">
-                    <div className="text-sm font-semibold text-slate-900 dark:text-white">
-                      <HoverTip passive description={`${std.description} ${std.regulationRef}`}>
-                        {std.title}
-                      </HoverTip>
-                    </div>
-
-                  </div>
-                </div>
-
-                <span className="shrink-0 font-mono text-xs font-medium text-slate-500 tabular-nums dark:text-slate-400">
-                  {std.pillars.length} Aspek
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Formulir Input URL & Strategi Perangkat */}
-      <form onSubmit={handleFormSubmit} className="mt-6 space-y-4" noValidate>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <label
-              htmlFor="audit-url-input"
-              className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+      <form onSubmit={handleFormSubmit} className="mt-7 space-y-4" noValidate>
+        {/* Single vs Compare 2 Mode */}
+        <div className="flex justify-center">
+          <div
+            role="group"
+            aria-label="Mode analisis"
+            className="inline-flex items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-2)] p-1"
+          >
+            <button
+              type="button"
+              disabled={isAuditing}
+              aria-pressed={mode === 'single'}
+              onClick={() => onModeChange('single')}
+              className={`inline-flex h-7 items-center gap-1.5 rounded-[7px] px-3 text-xs font-medium transition-colors cursor-pointer ${
+                mode === 'single'
+                  ? 'bg-[var(--surface-active)] text-[var(--text)] shadow-xs'
+                  : 'text-[var(--text-2)] hover:text-[var(--text)]'
+              }`}
             >
-              <HoverTip description="Ketikkan alamat website yang ingin diperiksa. Sistem akan merapikan alamat domain secara otomatis saat menyimpan ke daftar peringkat.">
-                Alamat Website
-              </HoverTip>
+              <span>{t('hero.modeSingle')}</span>
+            </button>
+            <button
+              type="button"
+              disabled={isAuditing}
+              aria-pressed={mode === 'compare'}
+              onClick={() => onModeChange('compare')}
+              className={`inline-flex h-7 items-center gap-1.5 rounded-[7px] px-3 text-xs font-medium transition-colors cursor-pointer ${
+                mode === 'compare'
+                  ? 'bg-[var(--surface-active)] text-[var(--text)] shadow-xs'
+                  : 'text-[var(--text-2)] hover:text-[var(--text)]'
+              }`}
+            >
+              <ArrowLeftRight className="h-3 w-3" aria-hidden="true" />
+              <span>{t('hero.modeCompare')}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Main URL input + Court A-Z Directory Combobox */}
+        <div ref={wrapperRef} className="space-y-2.5">
+          <div className="juru-dock-3d flex h-14 items-center gap-2 rounded-[14px] p-1.5">
+            <Globe
+              className="ml-2.5 h-4 w-4 shrink-0 text-[var(--text-3)]"
+              aria-hidden="true"
+            />
+            <label htmlFor="audit-url-input" className="sr-only">
+              URL
             </label>
-            <div className="relative mt-1.5">
-              <input
-                id="audit-url-input"
-                type="url"
-                inputMode="url"
-                value={url}
-                onChange={(e) => onUrlChange(e.target.value)}
+            <input
+              id="audit-url-input"
+              type={isCourtMode ? 'text' : 'url'}
+              inputMode={isCourtMode ? 'search' : 'url'}
+              role={isCourtMode ? 'combobox' : undefined}
+              aria-expanded={isCourtMode ? comboOpen : undefined}
+              aria-controls={isCourtMode && comboOpen ? 'court-directory-listbox' : undefined}
+              aria-activedescendant={
+                isCourtMode && comboOpen && filteredCourts[activeIndex]
+                  ? `court-option-${activeIndex}`
+                  : undefined
+              }
+              autoComplete="off"
+              value={url}
+              onFocus={() => {
+                if (isCourtMode && courts.length > 0 && !isAuditing) {
+                  setComboOpen(true);
+                }
+              }}
+              onChange={(e) => {
+                onUrlChange(e.target.value);
+                setArrowNavigated(false);
+                if (isCourtMode && courts.length > 0) {
+                  setComboOpen(true);
+                  setActiveIndex(0);
+                }
+              }}
+              onKeyDown={handleUrlKeyDown}
+              disabled={isAuditing}
+              placeholder={isCourtMode ? t('courts.searchPlaceholder') : t('hero.placeholder')}
+              aria-invalid={errorMessage ? 'true' : 'false'}
+              aria-describedby={errorMessage ? 'audit-url-error' : undefined}
+              className="h-full min-w-0 flex-1 bg-transparent px-1 text-[15px] text-[var(--text)] placeholder:text-[var(--text-3)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            />
+
+            {!isCourtMode && !url && (
+              <kbd className="hidden sm:inline-flex shrink-0 items-center rounded border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-3)]">
+                /
+              </kbd>
+            )}
+
+            {isCourtMode && courts.length > 0 && (
+              <button
+                type="button"
                 disabled={isAuditing}
-                placeholder="Contoh: https://pa-semarang.go.id"
-                aria-invalid={errorMessage ? 'true' : 'false'}
-                aria-describedby={errorMessage ? 'audit-url-error' : undefined}
-                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-4 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:disabled:bg-slate-800"
-              />
-              <Search
-                className="pointer-events-none absolute right-3.5 top-3 h-4 w-4 text-slate-400"
+                aria-expanded={comboOpen}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => setComboOpen((v) => !v)}
+                className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-2.5 text-[11px] font-medium text-[var(--text-2)] hover:text-[var(--text)] cursor-pointer whitespace-nowrap"
+                title={availableLettersCount > 0 ? t('courts.verifiedBadge', { count: courts.length }) : undefined}
+              >
+                <span className="hidden sm:inline">{t('courts.directoryBtn')}</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform ${comboOpen ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+            )}
+
+            {mode === 'single' &&
+              (isAuditing && onCancel ? (
+                <button
+                  type="button"
+                  onClick={onCancel}
+                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-[10px] border border-[var(--border-strong)] bg-[var(--surface-2)] px-4 text-[13.5px] font-semibold text-[var(--text)] transition-opacity hover:opacity-85 cursor-pointer whitespace-nowrap"
+                >
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span>{t('hero.cancel')}</span>
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={isAuditing}
+                  className="juru-btn-primary inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] px-5 text-[13.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                >
+                  <span>{isAuditing ? t('hero.analyzing') : t('hero.submit')}</span>
+                </button>
+              ))}
+          </div>
+
+          {isCourtMode && !isAuditing && (
+            <CourtCombobox
+              courts={courts}
+              query={url}
+              open={comboOpen}
+              onSelect={handleSelectCourt}
+              typeFilter={typeFilter}
+              onTypeFilterChange={setTypeFilter}
+              letter={letter}
+              onLetterChange={setLetter}
+              activeIndex={activeIndex}
+              onActiveIndexChange={setActiveIndex}
+            />
+          )}
+
+          {mode === 'compare' && (
+            <div className="juru-dock-3d flex h-14 items-center gap-2 rounded-[14px] p-1.5">
+              <Globe
+                className="ml-2.5 h-4 w-4 shrink-0 text-[var(--accent-compare)]"
                 aria-hidden="true"
               />
+              <label htmlFor="audit-compare-input" className="sr-only">
+                {t('hero.comparePlaceholder')}
+              </label>
+              <input
+                id="audit-compare-input"
+                type="url"
+                inputMode="url"
+                value={compareUrl}
+                onChange={(e) => onCompareUrlChange(e.target.value)}
+                disabled={isAuditing}
+                placeholder={t('hero.comparePlaceholder')}
+                className="h-full min-w-0 flex-1 bg-transparent px-1 text-[15px] text-[var(--text)] placeholder:text-[var(--text-3)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+              />
+              {isAuditing && onCancel ? (
+                <button
+                  type="button"
+                  onClick={onCancel}
+                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-[10px] border border-[var(--border-strong)] bg-[var(--surface-2)] px-4 text-[13.5px] font-semibold text-[var(--text)] transition-opacity hover:opacity-85 cursor-pointer whitespace-nowrap"
+                >
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span>{t('hero.cancel')}</span>
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={isAuditing}
+                  className="juru-btn-primary inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] px-5 text-[13.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                >
+                  <span>{isAuditing ? t('hero.analyzing') : t('hero.compareSubmit')}</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Standard + Device Toolbar */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center text-xs font-medium text-[var(--text-2)]">
+              {t('standard.label')}
+            </span>
+            <div
+              role="radiogroup"
+              aria-label={t('standard.label')}
+              className="inline-flex flex-wrap items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-2)] p-1"
+            >
+              {primaryModes.map((std, idx) => (
+                <div key={std.id} className="inline-flex items-center">
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={std.checked}
+                    tabIndex={std.checked ? 0 : -1}
+                    disabled={isAuditing}
+                    onClick={() => {
+                      if (std.id === 'umum') onCategoryChange('umum');
+                      else onCategoryChange(isCourtMode ? category : 'peradilan_agama');
+                    }}
+                    onKeyDown={(event) => {
+                      if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+                      event.preventDefault();
+                      const nextIdx = (idx + 1) % primaryModes.length;
+                      if (primaryModes[nextIdx].id === 'umum') onCategoryChange('umum');
+                      else onCategoryChange(isCourtMode ? category : 'peradilan_agama');
+                      event.currentTarget
+                        .closest('[role="radiogroup"]')
+                        ?.querySelectorAll<HTMLButtonElement>('[role="radio"]')
+                        [nextIdx]?.focus();
+                    }}
+                    className={`inline-flex h-8 items-center gap-1.5 rounded-[7px] px-2.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      std.checked
+                        ? 'bg-[var(--surface-active)] text-[var(--text)] shadow-xs'
+                        : 'text-[var(--text-2)] hover:text-[var(--text)]'
+                    } disabled:cursor-not-allowed disabled:opacity-60`}
+                  >
+                    <span>{std.name}</span>
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                        std.checked
+                          ? 'bg-[var(--surface-2)] text-[var(--text-2)]'
+                          : 'bg-[var(--surface)]/70 text-[var(--text-3)]'
+                      }`}
+                    >
+                      {std.badge}
+                    </span>
+                  </button>
+                  <InfoTip label={std.name} align="center">
+                    {std.info}
+                  </InfoTip>
+                </div>
+              ))}
             </div>
           </div>
 
-          <div className="lg:col-span-4">
-            <span className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
-              <HoverTip description="Pilih simulasi tampilan layar yang ingin diuji: Ponsel (pengunjung seluler) atau Komputer (layar lebar).">
-                Tampilan Pengujian
-              </HoverTip>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center text-xs font-medium text-[var(--text-2)]">
+              {t('device.label')}
+              <InfoTip label={t('device.label')} align="right">
+                {t('device.info')}
+              </InfoTip>
             </span>
             <div
               role="group"
-              aria-label="Strategi perangkat pengujian"
-              className="mt-1.5 grid h-11 grid-cols-2 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-950"
+              aria-label={t('device.label')}
+              className="inline-flex items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-2)] p-1"
             >
-              <button
-                type="button"
-                disabled={isAuditing}
-                aria-pressed={strategy === 'MOBILE'}
-                onClick={() => onStrategyChange('MOBILE')}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-                  strategy === 'MOBILE'
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Ponsel</span>
-              </button>
-              <button
-                type="button"
-                disabled={isAuditing}
-                aria-pressed={strategy === 'DESKTOP'}
-                onClick={() => onStrategyChange('DESKTOP')}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-                  strategy === 'DESKTOP'
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Komputer</span>
-              </button>
+              {(
+                [
+                  { id: 'MOBILE', label: t('device.mobile'), Icon: Smartphone },
+                  { id: 'DESKTOP', label: t('device.desktop'), Icon: Monitor },
+                ] as const
+              ).map(({ id, label, Icon }) => {
+                const active = strategy === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    disabled={isAuditing}
+                    aria-pressed={active}
+                    onClick={() => onStrategyChange(id)}
+                    className={`inline-flex h-8 items-center gap-1.5 rounded-[7px] px-2.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      active
+                        ? 'bg-[var(--surface-active)] text-[var(--text)] shadow-xs'
+                        : 'text-[var(--text-2)] hover:text-[var(--text)]'
+                    } disabled:cursor-not-allowed disabled:opacity-60`}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
 
-        {/* Contoh cepat & tombol submit */}
-        <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-            <span className="font-medium">Coba cepat:</span>
-            {QUICK_TEST_DOMAINS.map((sample) => (
+        {/* Sub-standard selector when Peradilan mode is active */}
+        {isCourtMode && (
+          <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 px-3 py-2">
+            <button
+              type="button"
+              disabled={isAuditing}
+              aria-pressed={category === 'peradilan_agama'}
+              onClick={() => onCategoryChange('peradilan_agama')}
+              className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors cursor-pointer ${
+                category === 'peradilan_agama'
+                  ? 'bg-[var(--surface-active)] text-[var(--text)] shadow-xs'
+                  : 'text-[var(--text-2)] hover:text-[var(--text)]'
+              }`}
+            >
+              <span>{t('standard.pa.subLabel')}</span>
+            </button>
+            <div className="inline-flex items-center">
+              <button
+                type="button"
+                disabled={isAuditing}
+                aria-pressed={category === 'peradilan_umum'}
+                onClick={() => onCategoryChange('peradilan_umum')}
+                className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors cursor-pointer ${
+                  category === 'peradilan_umum'
+                    ? 'bg-[var(--surface-active)] text-[var(--text)] shadow-xs'
+                    : 'text-[var(--text-2)] hover:text-[var(--text)]'
+                }`}
+              >
+                <span>{t('standard.pu.name')}</span>
+                <span className="rounded bg-[var(--surface-2)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text-3)]">
+                  {t('standard.pu.badge')}
+                </span>
+              </button>
+              <InfoTip label={t('standard.pu.name')} align="center">
+                {t('standard.pu.info')}
+              </InfoTip>
+            </div>
+          </div>
+        )}
+
+        {/* Quick-try sample chips */}
+        {mode === 'single' && !isAuditing && (
+          <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5 text-xs">
+            <span className="inline-flex items-center gap-1 text-[11px] text-[var(--text-3)]">
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              <span>{t('hero.quickTry')}</span>
+            </span>
+            {quickSamples.map((sample) => (
               <button
                 key={sample.url}
                 type="button"
-                disabled={isAuditing}
                 onClick={() => {
                   onUrlChange(sample.url);
-                  onCategoryChange(sample.category);
+                  onSubmit(sample.url, category);
                 }}
-                className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800"
+                className="inline-flex h-7 items-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[11px] font-medium text-[var(--text-2)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)] cursor-pointer"
               >
                 {sample.label}
               </button>
             ))}
-          </div>
-
-          <button
-            type="submit"
-            disabled={isAuditing}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-sky-700 px-6 text-sm font-semibold text-white transition-colors hover:bg-sky-800 disabled:cursor-not-allowed disabled:bg-sky-700/60 whitespace-nowrap shrink-0 dark:bg-sky-600 dark:hover:bg-sky-500"
-          >
-            {isAuditing ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>Sedang Memeriksa...</span>
-              </>
-            ) : (
-              <span>Mulai Pemeriksaan</span>
+            {topRankedDomain && !quickSamples.some((s) => s.url.includes(topRankedDomain)) && (
+              <button
+                type="button"
+                onClick={() => {
+                  const target = `https://${topRankedDomain}`;
+                  onUrlChange(target);
+                  onSubmit(target, category);
+                }}
+                className="inline-flex h-7 items-center rounded-full border border-[var(--good)]/40 bg-[var(--good-soft)] px-2.5 text-[11px] font-medium text-[var(--good)] transition-opacity hover:opacity-85 cursor-pointer"
+              >
+                {t('hero.topRankedChip', { domain: topRankedDomain })}
+              </button>
             )}
-          </button>
-        </div>
+          </div>
+        )}
 
-        {/* Pesan Kesalahan Validasi atau API */}
+        {/* Session Watchlist Strip (Recent checks in localStorage) */}
+        {recentChecks.length > 0 && (
+          <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1 text-xs">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--text-3)]">
+              <History className="h-3 w-3" aria-hidden="true" />
+              <span>{t('watchlist.title')}:</span>
+            </span>
+            {recentChecks.map((item) => (
+              <div
+                key={`${item.category}:${item.domain}`}
+                className="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--surface-2)]/70 pl-2.5 pr-1 py-0.5 text-[11px]"
+              >
+                <button
+                  type="button"
+                  disabled={isAuditing}
+                  onClick={() => {
+                    onCategoryChange(item.category);
+                    onUrlChange(item.url);
+                    onSubmit(item.url, item.category);
+                  }}
+                  className="inline-flex items-center gap-1.5 font-mono text-[var(--text-2)] hover:text-[var(--text)] cursor-pointer"
+                >
+                  <span className="max-w-[140px] truncate">{item.domain}</span>
+                  {item.score !== null && (
+                    <span className="font-semibold tabular-nums text-[var(--text)]">
+                      {fmtNumber(item.score, 1)}
+                      {item.grade ? ` ${item.grade}` : ''}
+                    </span>
+                  )}
+                </button>
+                {onQuickCompare && (
+                  <button
+                    type="button"
+                    disabled={isAuditing}
+                    onClick={() => onQuickCompare(item.url, item.category)}
+                    title={t('watchlist.compareQuick')}
+                    aria-label={`${t('watchlist.compareQuick')} ${item.domain}`}
+                    className="ml-1 inline-flex h-5 w-5 items-center justify-center rounded-full text-[var(--text-3)] hover:bg-[var(--surface)] hover:text-[var(--text)] cursor-pointer"
+                  >
+                    <ArrowLeftRight className="h-2.5 w-2.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            ))}
+            {onClearRecentChecks && (
+              <button
+                type="button"
+                onClick={onClearRecentChecks}
+                aria-label={t('watchlist.clear')}
+                title={t('watchlist.clear')}
+                className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[var(--text-3)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] cursor-pointer"
+              >
+                <Trash2 className="h-3 w-3" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        )}
+
         {errorMessage && (
           <div
             id="audit-url-error"
             role="alert"
-            className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200"
+            className="flex items-center gap-2 rounded-[var(--radius-control)] border border-[var(--poor)]/30 bg-[var(--poor-soft)] px-3.5 py-2.5 text-xs font-medium text-[var(--poor)]"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{errorMessage}</span>
           </div>
         )}
       </form>
-
-      {/* Indikator Progres Bertahap */}
-      {isAuditing && (
-        <div
-          aria-live="polite"
-          className="mt-6 border-t border-slate-200 pt-5 dark:border-slate-800"
-        >
-          <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {PIPELINE_STEPS.map((step, index) => {
-              const isDone = activeStepIndex > index;
-              const isActive = activeStepIndex === index;
-
-              return (
-                <li
-                  key={step.id}
-                  className={`rounded-lg border px-3.5 py-3 transition-colors ${
-                    isActive
-                      ? 'border-sky-600 bg-sky-50/70 dark:border-sky-500 dark:bg-sky-950/30'
-                      : isDone
-                        ? 'border-emerald-200 bg-emerald-50/50 dark:border-emerald-900/50 dark:bg-emerald-950/20'
-                        : 'border-slate-200 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-950/40'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    {isDone ? (
-                      <CheckCircle2
-                        className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
-                        aria-hidden="true"
-                      />
-                    ) : isActive ? (
-                      <Loader2
-                        className="h-4 w-4 shrink-0 animate-spin text-sky-700 dark:text-sky-400"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <span
-                        className="inline-block h-4 w-4 shrink-0 rounded-full border border-slate-300 dark:border-slate-700"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="text-xs font-semibold text-slate-900 dark:text-white">
-                      <HoverTip description={step.detail}>{step.label}</HoverTip>
-                    </span>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      )}
     </section>
   );
 }

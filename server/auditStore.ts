@@ -52,12 +52,12 @@ function canonical(value: unknown, limit: number): string {
 }
 function validReport(r: any): void {
   if(!r || typeof r!=='object' || Array.isArray(r) || !ID.test(r.id ?? '') || !safeUrl(r.url)) fail();
-  const allowed=new Set(['id','url','domain','siteName','category','strategy','auditedAt','totalScore','methodology','rankingEligible','rankingReason','measurementCoverage','aiStatus','grade','pillarScores','pageSpeed','technicalSignals','findings','executiveSummary','groundingSources','cloudSynced','cloudSyncError','storage','checklistVersion','checklistSummary','improvementPlan']);
+  const allowed=new Set(['id','url','domain','siteName','category','strategy','auditedAt','totalScore','methodology','rankingEligible','rankingReason','measurementCoverage','aiStatus','grade','pillarScores','pageSpeed','technicalSignals','findings','executiveSummary','groundingSources','cloudSynced','cloudSyncError','storage','checklistVersion','checklistSummary','scorecard','deepDiagnostics','improvementPlan']);
   if(Object.keys(r).some(k=>!allowed.has(k))) fail();
   const text=(v:unknown)=>typeof v==='string';
   const num=(v:unknown,max=Number.MAX_SAFE_INTEGER)=>v===null || typeof v==='number' && Number.isFinite(v) && v>=0 && v<=max;
   for(const k of ['domain','siteName','auditedAt','grade','executiveSummary']) if(!text(r[k])) fail();
-  if(!Number.isFinite(Date.parse(r.auditedAt)) || !['peradilan_agama','umum'].includes(r.category) || !['MOBILE','DESKTOP'].includes(r.strategy) || !num(r.totalScore,100) || typeof r.cloudSynced!=='boolean') fail();
+  if(!Number.isFinite(Date.parse(r.auditedAt)) || !['peradilan_agama','peradilan_umum','umum'].includes(r.category) || !['MOBILE','DESKTOP'].includes(r.strategy) || !num(r.totalScore,100) || typeof r.cloudSynced!=='boolean') fail();
   const p=r.pageSpeed,t=r.technicalSignals;
   if(!p || !t || !['pagespeed','lighthouse_local','server_probe'].includes(p.source)) fail();
   for(const k of ['performanceScore','accessibilityScore','bestPracticesScore','seoScore']) if(!num(p[k],100)) fail();

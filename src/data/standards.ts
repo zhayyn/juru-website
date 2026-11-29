@@ -24,15 +24,14 @@ export interface AuditStandardDefinition {
   pillars: PillarDefinition[];
 }
 
-export const AUDIT_STANDARDS: Record<AuditCategory, AuditStandardDefinition> = {
-  peradilan_agama: {
-    id: 'peradilan_agama',
-    title: 'Standar Peradilan Agama',
-    shortTitle: 'Peradilan Agama',
-    regulationRef: 'Checklist pendamping; perlu verifikasi regulasi berlaku, bukan audit kepatuhan resmi.',
-    description:
-      'Penilaian menyeluruh bagi situs web pengadilan agama mencakup keterbukaan informasi untuk masyarakat, kemudahan akses bagi penyandang disabilitas, serta kecepatan dan keamanan layanan.',
-    pillars: [
+const PA_STANDARD: AuditStandardDefinition = {
+  id: 'peradilan_agama',
+  title: 'Standar Peradilan Agama',
+  shortTitle: 'Peradilan Agama',
+  regulationRef: 'Checklist pendamping; perlu verifikasi regulasi berlaku, bukan audit kepatuhan resmi.',
+  description:
+    'Penilaian menyeluruh bagi situs web pengadilan agama mencakup keterbukaan informasi untuk masyarakat, kemudahan akses bagi penyandang disabilitas, serta kecepatan dan keamanan layanan.',
+  pillars: [
       {
         id: 'pilar_1_konten',
         name: 'Kelengkapan Informasi Publik',
@@ -149,6 +148,18 @@ export const AUDIT_STANDARDS: Record<AuditCategory, AuditStandardDefinition> = {
         ],
       },
     ],
+};
+
+export const AUDIT_STANDARDS: Record<AuditCategory, AuditStandardDefinition> = {
+  peradilan_agama: PA_STANDARD,
+  peradilan_umum: {
+    ...PA_STANDARD,
+    id: 'peradilan_umum',
+    title: 'Standar Peradilan Umum (Basis PA Sementara)',
+    shortTitle: 'Peradilan Umum',
+    regulationRef: 'Sementara menggunakan basis Peradilan Agama karena regulasi khusus belum tersedia; perlu verifikasi regulasi berlaku, bukan audit kepatuhan resmi.',
+    description:
+      'Penilaian sementara bagi situs web Pengadilan Negeri dan Pengadilan Tinggi memakai standar layanan publik Peradilan Agama hingga aturan khusus Peradilan Umum diterbitkan.',
   },
   umum: {
     id: 'umum',

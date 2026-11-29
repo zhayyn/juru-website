@@ -1,531 +1,1204 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowLeftRight,
+  ArrowUp,
+  Award,
+  Check,
   CheckCircle2,
-  CloudOff,
+  Clock,
+  Copy,
   ExternalLink,
+  Minus,
   Printer,
-  ShieldAlert,
+  RefreshCw,
+  Share2,
   ShieldCheck,
+  SlidersHorizontal,
   XCircle,
 } from 'lucide-react';
-import type { AuditReport, IndicatorStatus } from '../types/audit';
-import { formatCategoryLabel, formatDateTimeId } from '../utils/auditLogic';
+import { useI18n, type TranslationKey } from '../i18n';
+import { gradeLetter, isCourtCategory, roundScore, scoreTone } from '../scoring/juruScore';
+import type {
+  AuditCategory,
+  AuditReport,
+  CheckStatus,
+  DailyQuotaStatus,
+  PillarId,
+  PublicAppConfig,
+} from '../types/audit';
+import { decodeHtmlEntities } from '../utils/auditLogic';
 import { buildImprovementPlan } from '../utils/recommendations';
-import { HoverTip } from './HoverTip';
+import { AdSlot } from './AdSlot';
 import { HelpAction } from './HelpAction';
+import { InfoTip } from './InfoTip';
+import type { MonthlyBenchmark } from './MonthlyRanking';
+import { ScoreRadar } from './ScoreRadar';
+import { ScoreRing } from './ScoreRing';
+import { Tilt3DCard } from './Tilt3DCard';
 
 interface AuditReportViewProps {
   report: AuditReport;
-  onOpenSupabaseModal: () => void;
+  quota?: DailyQuotaStatus | null;
+  monthlyBenchmark?: MonthlyBenchmark | null;
+  onReanalyze?: (url: string, category: AuditCategory, forceRefresh?: boolean) => void;
+  onCompareWith?: (report: AuditReport) => void;
+  onCompareWithDomain?: (report: AuditReport, targetDomain: string) => void;
+  onTestAnother?: () => void;
+  adsenseConfig?: PublicAppConfig['adsense'];
+  publicReportsEnabled?: boolean;
 }
 
-function decodeTitle(value: string): string {
-  const named: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—' };
-  return value.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|ndash|mdash);/gi, (entity, key: string) => {
-    if (!key.startsWith('#')) return named[key.toLowerCase()] ?? entity;
-    const number = key[1].toLowerCase() === 'x' ? parseInt(key.slice(2), 16) : Number(key.slice(1));
-    return number > 0 && number <= 0x10ffff && !(number >= 0xd800 && number <= 0xdfff) ? String.fromCodePoint(number) : entity;
-  });
+function getDomainMonogram(domain: string): string {
+  const clean = domain.replace(/^www\./, '').toLowerCase();
+  if (clean.startsWith('pta-')) return 'PTA';
+  if (clean.startsWith('pt-')) return 'PT';
+  if (clean.startsWith('pa-')) return 'PA';
+  if (clean.startsWith('pn-')) return 'PN';
+  if (clean.startsWith('ms-')) return 'MS';
+  const letters = clean.replace(/[^a-z0-9]/g, '').toUpperCase();
+  return letters.slice(0, 2) || 'JW';
 }
 
-function safeHttpHref(value: string): string | undefined {
-  try { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? url.href : undefined; }
-  catch { return undefined; }
+function formatResetCountdown(resetAtIso: string, locale: 'id' | 'en'): string {
+  const diffMs = Math.max(0, Date.parse(resetAtIso) - Date.now());
+  const totalMins = Math.ceil(diffMs / 60_000);
+  const hours = Math.floor(totalMins / 60);
+  const mins = totalMins % 60;
+  return locale === 'en' ? `${hours}h ${mins}m` : `${hours}j ${mins}m`;
 }
 
-function StatusLabel({ status }: { status: IndicatorStatus }) {
-  if (status === 'Belum Diverifikasi') {
-    return <span className="text-xs font-semibold text-slate-500">Belum Diverifikasi</span>;
+export function safeHttpHref(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password
+      ? url.href
+      : undefined;
+  } catch {
+    return undefined;
   }
-  if (status === 'Terpenuhi') {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span>Terpenuhi</span>
-      </span>
-    );
-  }
-  if (status === 'Sebagian') {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
-        <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span>Sebagian</span>
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-700 dark:text-red-400">
-      <XCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <span>Tidak teramati pada halaman ini</span>
-    </span>
-  );
 }
 
-function getScoreToneClass(score: number | null): string {
-  if (score === null) return 'text-slate-500 dark:text-slate-400';
-  if (score >= 85) return 'text-emerald-700 dark:text-emerald-400';
-  if (score >= 70) return 'text-sky-700 dark:text-sky-400';
-  if (score >= 55) return 'text-amber-700 dark:text-amber-400';
-  return 'text-red-700 dark:text-red-400';
+function toneColor(score: number | null): string {
+  const tone = scoreTone(score);
+  if (tone === 'good') return 'var(--good)';
+  if (tone === 'average') return 'var(--avg)';
+  if (tone === 'poor') return 'var(--poor)';
+  return 'var(--text-3)';
+}
+
+function vitalStatusDot(
+  value: number | null,
+  goodMax: number,
+  avgMax: number,
+): 'good' | 'average' | 'poor' | 'none' {
+  if (value === null || !Number.isFinite(value)) return 'none';
+  if (value <= goodMax) return 'good';
+  if (value <= avgMax) return 'average';
+  return 'poor';
+}
+
+function CheckStatusIcon({ status }: { status: CheckStatus }) {
+  if (status === 'pass') {
+    return <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--good)]" aria-hidden="true" />;
+  }
+  if (status === 'warn') {
+    return <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--avg)]" aria-hidden="true" />;
+  }
+  if (status === 'fail') {
+    return <XCircle className="h-4 w-4 shrink-0 text-[var(--poor)]" aria-hidden="true" />;
+  }
+  return <Minus className="h-4 w-4 shrink-0 text-[var(--text-3)]" aria-hidden="true" />;
 }
 
 export function AuditReportView({
   report,
-  onOpenSupabaseModal,
+  quota,
+  monthlyBenchmark,
+  onReanalyze,
+  onCompareWith,
+  onCompareWithDomain,
+  onTestAnother,
+  adsenseConfig,
+  publicReportsEnabled = false,
 }: AuditReportViewProps) {
-  const handlePrint = () => {
-    window.print();
-  };
+  const { locale, t, fmtNumber, fmtDate, fmtMonth } = useI18n();
+  const [showAllActions, setShowAllActions] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
+  const [showBadgeSnippet, setShowBadgeSnippet] = useState(false);
+  const [copiedBadge, setCopiedBadge] = useState(false);
+  const [stickyVisible, setStickyVisible] = useState(false);
+  const [simSelected, setSimSelected] = useState<string[]>([]);
+  const heroCardRef = useRef<HTMLDivElement>(null);
 
-  const improvementPlan = buildImprovementPlan(report);
-  const probeKnown = report.technicalSignals.statusCode !== null;
+  const tabPillars = useMemo(() => {
+    if (!report.scorecard) return [];
+    const order: PillarId[] = ['publicService', 'security', 'seo', 'accessibility', 'bestPractices'];
+    return order
+      .map((id) => report.scorecard!.pillars.find((p) => p.id === id))
+      .filter((p): p is NonNullable<typeof p> => Boolean(p && p.checks.length > 0));
+  }, [report.scorecard]);
 
-  const strategyLabel =
-    report.strategy === 'MOBILE' ? 'Tampilan Ponsel' : 'Tampilan Komputer';
+  const [activeTab, setActiveTab] = useState<PillarId>(() => tabPillars[0]?.id ?? 'security');
 
-  const metrics = [
+  useEffect(() => {
+    setActiveTab(tabPillars[0]?.id ?? 'security');
+    setShowAllActions(false);
+    setCopiedShare(false);
+    setShowBadgeSnippet(false);
+    setCopiedBadge(false);
+    setSimSelected([]);
+  }, [report.id, tabPillars]);
+
+  useEffect(() => {
+    const el = heroCardRef.current;
+    if (!el || typeof window === 'undefined') return;
+    const check = () => {
+      const rect = el.getBoundingClientRect();
+      setStickyVisible(rect.bottom <= 72);
+    };
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
+  }, [report.id]);
+
+  const improvementPlan = useMemo(
+    () => buildImprovementPlan(report, locale),
+    [report, locale],
+  );
+  const visibleActions = showAllActions ? improvementPlan : improvementPlan.slice(0, 5);
+
+  const simulatableChecks = useMemo(() => {
+    if (!report.scorecard) return [];
+    const items: Array<{ key: string; pillarId: PillarId; checkId: string; gainTotal: number }> = [];
+    for (const pillar of report.scorecard.pillars) {
+      if (pillar.id !== 'security' && pillar.id !== 'publicService') continue;
+      for (const check of pillar.checks) {
+        if (
+          check.maxPoints > 0 &&
+          check.points !== null &&
+          check.points < check.maxPoints &&
+          (check.status === 'fail' || check.status === 'warn')
+        ) {
+          const gainTotal = roundScore((check.maxPoints - check.points) * pillar.weight);
+          if (gainTotal > 0) {
+            items.push({
+              key: `${pillar.id}:${check.id}`,
+              pillarId: pillar.id,
+              checkId: check.id,
+              gainTotal,
+            });
+          }
+        }
+      }
+    }
+    return items.sort((a, b) => b.gainTotal - a.gainTotal);
+  }, [report.scorecard]);
+
+  const simulatedDelta = useMemo(() => {
+    return roundScore(
+      simulatableChecks
+        .filter((item) => simSelected.includes(item.key))
+        .reduce((sum, item) => sum + item.gainTotal, 0),
+    );
+  }, [simulatableChecks, simSelected]);
+
+  const projectedTotal =
+    report.totalScore !== null && simulatedDelta > 0
+      ? Math.min(100, roundScore(report.totalScore + simulatedDelta))
+      : null;
+  const projectedGrade = gradeLetter(projectedTotal);
+
+  const safeTargetHref = safeHttpHref(report.url);
+  const standardLabel =
+    report.category === 'peradilan_agama'
+      ? t('standard.pa.name')
+      : report.category === 'peradilan_umum'
+        ? `${t('standard.pu.name')} (${t('standard.pu.badge')})`
+        : t('standard.umum.name');
+  const deviceLabel = report.strategy === 'MOBILE' ? t('device.mobile') : t('device.desktop');
+  const sourceLabel =
+    report.pageSpeed.source === 'lighthouse_local'
+      ? t('report.sourceLocal', {
+          version: report.pageSpeed.lighthouseVersion || '—',
+          time: fmtDate(report.pageSpeed.measuredAt || report.auditedAt),
+        })
+      : report.pageSpeed.source === 'pagespeed'
+        ? t('report.sourcePagespeed')
+        : t('report.sourceProbe');
+
+  const isPartialProbe =
+    report.pageSpeed.source === 'server_probe' &&
+    report.pageSpeed.performanceScore === null &&
+    report.pageSpeed.accessibilityScore === null &&
+    report.pageSpeed.bestPracticesScore === null &&
+    report.pageSpeed.seoScore === null;
+
+  const vitals = [
     {
-      label: 'Performance',
-      tip: 'Menggambarkan seberapa gesit halaman website dimuat untuk pengunjung.',
-      value:
-        report.pageSpeed.performanceScore !== null
-          ? `${report.pageSpeed.performanceScore} / 100`
-          : '—',
+      id: 'lcp',
+      label: 'LCP',
+      value: report.pageSpeed.lcp || '—',
+      ms: report.pageSpeed.lcpMs,
+      maxScale: 5000,
+      dot: vitalStatusDot(report.pageSpeed.lcpMs, 2500, 4000),
+      info: t('check.lcp.info'),
     },
     {
-      label: 'Aksesibilitas',
-      tip: 'Menilai kenyamanan website bagi seluruh pengunjung, termasuk pengguna disabilitas.',
-      value:
-        report.pageSpeed.accessibilityScore !== null
-          ? `${report.pageSpeed.accessibilityScore} / 100`
-          : '—',
+      id: 'cls',
+      label: 'CLS',
+      value: report.pageSpeed.cls || '—',
+      ms: null,
+      maxScale: 0.5,
+      dot: vitalStatusDot(report.pageSpeed.clsNum, 0.1, 0.25),
+      info: t('check.cls.info'),
     },
     {
-      label: 'Praktik Terbaik',
-      tip: 'Skor Best Practices Lighthouse, bukan jaminan keamanan situs.',
-      value:
-        report.pageSpeed.bestPracticesScore !== null
-          ? `${report.pageSpeed.bestPracticesScore} / 100`
-          : '—',
+      id: 'tbt',
+      label: 'TBT',
+      value: report.pageSpeed.tbt || '—',
+      ms: report.pageSpeed.tbtMs,
+      maxScale: 1000,
+      dot: vitalStatusDot(report.pageSpeed.tbtMs, 200, 600),
+      info: t('check.tbt.info'),
     },
     {
-      label: 'Pemeriksaan SEO',
-      tip: 'Pemeriksaan SEO otomatis Lighthouse; bukan jaminan indeks atau posisi Google.',
-      value:
-        report.pageSpeed.seoScore !== null ? `${report.pageSpeed.seoScore} / 100` : '—',
-    },
-    {
-      label: 'Konten utama · LCP',
-      tip: 'Waktu yang dibutuhkan hingga konten paling penting tampil penuh di layar pengunjung.',
-      value: report.pageSpeed.lcp,
-    },
-    {
-      label: 'Tampilan awal · FCP',
-      tip: 'Waktu pertama kali layar mulai menampilkan isi halaman setelah diklik.',
-      value: report.pageSpeed.fcp,
-    },
-    {
-      label: 'Pergeseran & blokir',
-      tip: 'Mengukur apakah tata letak halaman bergeser tiba-tiba atau tersendat saat dimuat.',
-      value: `CLS ${report.pageSpeed.cls} · TBT ${report.pageSpeed.tbt}`,
+      id: 'fcp',
+      label: 'FCP',
+      value: report.pageSpeed.fcp || '—',
+      ms: report.pageSpeed.fcpMs,
+      maxScale: 4000,
+      dot: vitalStatusDot(report.pageSpeed.fcpMs, 1800, 3000),
+      info: t('check.fcp.info'),
     },
   ];
+
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const shareUrl = `${origin}/?report=${encodeURIComponent(report.id)}`;
+  const badgeImgUrl = `${origin}/api/badge.svg?domain=${encodeURIComponent(report.domain)}&category=${encodeURIComponent(report.category)}`;
+  const badgeHtmlSnippet = `<img src="${badgeImgUrl}" alt="Juru Score ${report.domain}" />`;
+
+  const copyText = async (text: string, which: 'share' | 'badge') => {
+    try {
+      await navigator.clipboard.writeText(text);
+      if (which === 'share') {
+        setCopiedShare(true);
+        setTimeout(() => setCopiedShare(false), 2000);
+      } else {
+        setCopiedBadge(true);
+        setTimeout(() => setCopiedBadge(false), 2000);
+      }
+    } catch {
+      // Clipboard unavailable
+    }
+  };
+
+  const activePillar = tabPillars.find((p) => p.id === activeTab) ?? tabPillars[0];
+  const deep = report.deepDiagnostics;
+
+  const waterfallItems = [
+    { label: 'Server Probe', ms: report.technicalSignals.responseTimeMs, color: 'var(--good-2)' },
+    { label: 'FCP', ms: report.pageSpeed.fcpMs, color: 'var(--accent-2)' },
+    { label: 'LCP', ms: report.pageSpeed.lcpMs, color: 'var(--good)' },
+    { label: 'TBT', ms: report.pageSpeed.tbtMs, color: 'var(--poor)' },
+  ];
+  const maxWaterfallMs = Math.max(
+    1000,
+    ...waterfallItems.map((item) => (item.ms !== null && Number.isFinite(item.ms) ? item.ms : 0)),
+  );
+
+  const benchmarkAvgDelta =
+    report.totalScore !== null &&
+    monthlyBenchmark &&
+    monthlyBenchmark.category === report.category &&
+    monthlyBenchmark.avg !== null
+      ? roundScore(report.totalScore - monthlyBenchmark.avg)
+      : null;
+
+  const benchmarkGapToTop =
+    report.totalScore !== null &&
+    monthlyBenchmark &&
+    monthlyBenchmark.category === report.category &&
+    monthlyBenchmark.top !== null &&
+    monthlyBenchmark.topDomain
+      ? roundScore(monthlyBenchmark.top - report.totalScore)
+      : null;
+
+  const canChallengeTop = Boolean(
+    monthlyBenchmark &&
+      monthlyBenchmark.category === report.category &&
+      monthlyBenchmark.topDomain &&
+      monthlyBenchmark.topDomain !== report.domain &&
+      onCompareWithDomain,
+  );
+
+  const monogram = getDomainMonogram(report.domain);
+  const heroTone = scoreTone(report.totalScore);
+  const heroGrade = gradeLetter(report.totalScore);
 
   return (
     <section
       aria-labelledby="audit-report-title"
-      className="audit-report print-surface rounded-xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900"
+      className="space-y-6"
     >
-      <div className="report-kicker" aria-label="Sumber pengukuran">
-        <span className="source-badge">{report.pageSpeed.source === 'lighthouse_local' ? 'Lighthouse lokal' : report.pageSpeed.source === 'pagespeed' ? 'Google PageSpeed' : 'Pengukuran belum lengkap'}</span>
-        <span>Satu halaman · {strategyLabel}</span>
-        {report.pageSpeed.source === 'lighthouse_local' && <span>v{report.pageSpeed.lighthouseVersion || '—'} · {report.pageSpeed.measuredAt ? formatDateTimeId(report.pageSpeed.measuredAt) : formatDateTimeId(report.auditedAt)} · bukan PageSpeed Google</span>}
-      </div>
-      {/* Header Laporan & Skor Utama */}
-      <div className="report-heading flex flex-col gap-6 border-b border-slate-200 pb-6 lg:flex-row lg:items-start lg:justify-between dark:border-slate-800">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span className="font-semibold text-sky-800 dark:text-sky-300">
-              Hasil Pemeriksaan Website
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>{formatCategoryLabel(report.category)}</span>
-            <span aria-hidden="true">·</span>
-            <span>{strategyLabel}</span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">{formatDateTimeId(report.auditedAt)}</span>
-          </div>
-
-          <h2
-            id="audit-report-title"
-            className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white"
-          >
-            {decodeTitle(report.siteName)}
-          </h2>
-
-          <div className="flex flex-wrap items-center gap-3 text-sm">
-            <a
-              href={safeHttpHref(report.url)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-mono text-xs text-sky-700 hover:underline dark:text-sky-400"
-            >
-              <span>{report.domain}</span>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
-              ·
-            </span>
-            {report.cloudSynced ? (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Tersimpan di Peringkat Online</span>
+      {/* Floating Sticky Score Summary Strip when scrolled past Hero Card */}
+      {stickyVisible && (
+        <div className="print:hidden sticky-score-bar" role="region" aria-label={report.domain}>
+          <div className="juru-container flex h-12 items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-2)] font-mono text-[10px] font-semibold text-[var(--text)]">
+                {monogram}
               </span>
-            ) : report.pageSpeed.source === 'lighthouse_local' ? (
-              <span className="text-xs text-slate-600 dark:text-slate-400">Laporan lokal · tidak masuk peringkat online</span>
-            ) : (
+              <span className="truncate font-mono text-xs font-semibold text-[var(--text)]">
+                {report.domain}
+              </span>
+              <span
+                className="shrink-0 rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums"
+                style={{
+                  backgroundColor:
+                    heroTone === 'good'
+                      ? 'var(--good-soft)'
+                      : heroTone === 'average'
+                        ? 'var(--avg-soft)'
+                        : heroTone === 'poor'
+                          ? 'var(--poor-soft)'
+                          : 'var(--surface-2)',
+                  color: toneColor(report.totalScore),
+                }}
+              >
+                {report.totalScore === null
+                  ? '—'
+                  : `${fmtNumber(report.totalScore, 1)}${heroGrade ? ` ${heroGrade}` : ''}`}
+              </span>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
-                onClick={onOpenSupabaseModal}
-                className="print:hidden inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 hover:underline dark:text-amber-400"
+                onClick={() => window.print()}
+                aria-label={t('report.downloadPdf')}
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[11px] font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] cursor-pointer"
               >
-                <CloudOff className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  {report.cloudSyncError
-                    ? `Belum tersimpan (${report.cloudSyncError})`
-                    : 'Belum tersimpan bersama · hanya server dapat menyimpan hasil yang memenuhi syarat'}
-                </span>
+                <Printer className="h-3 w-3" aria-hidden="true" />
+                <span className="hidden sm:inline">PDF</span>
               </button>
-            )}
-          </div>
-
-          <p data-storage-status={report.storage?.status || 'disabled'} className={`storage-status text-xs ${report.storage?.status === 'failed' ? 'text-amber-800 dark:text-amber-300' : 'text-slate-600 dark:text-slate-400'}`}>
-            {report.storage?.status === 'saved' ? 'Tersimpan di database server · SQLite' : report.storage?.status === 'failed' ? 'Belum tersimpan di database · simpan PDF sebagai salinan' : 'Penyimpanan database nonaktif'}
-          </p>
-          <div className="report-caption"><HoverTip description={report.executiveSummary}>Ringkasan audit</HoverTip></div>
-        </div>
-
-        {/* Kartu Skor Total & Tombol Cetak */}
-        <div className="total-score-card flex flex-col items-start justify-between gap-4 rounded-lg sm:flex-row sm:items-center border border-slate-200 bg-slate-50/70 p-4 sm:min-w-[250px] lg:flex-col lg:items-end dark:border-slate-800 dark:bg-slate-950/60">
-          <div className="lg:text-right">
-            <span className="block text-xs font-medium text-slate-500 dark:text-slate-400">
-              <HoverTip
-                align="right"
-                description="Rata-rata empat skor Lighthouse: Performance, Accessibility, Best Practices, SEO; masing-masing berbobot 25%. Jika tidak lengkap, skor tidak tersedia."
-              >
-                Rata-rata teknis
-              </HoverTip>
-            </span>
-            <div className="mt-1 flex items-baseline gap-1.5 lg:justify-end">
-              <span
-                className={`font-mono text-4xl font-bold tracking-tight tabular-nums ${getScoreToneClass(
-                  report.totalScore,
-                )}`}
-              >
-                {report.totalScore === null ? '—' : report.totalScore.toFixed(1)}
-              </span>
-              <span className="whitespace-nowrap font-mono text-sm text-slate-500 dark:text-slate-400">
-                / 100
-              </span>
-            </div>
-            <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
-              Predikat: {report.grade}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={handlePrint}
-            className="print:hidden inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-100 whitespace-nowrap shrink-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
-          >
-            <Printer className="h-4 w-4" aria-hidden="true" />
-            <span>Cetak / Simpan PDF</span>
-          </button>
-        </div>
-      </div>
-
-      <div className="methodology-strip"><HoverTip description={`Skor teknis ${report.methodology || 'technical-v1'}: rata-rata empat kategori, masing-masing 25%. Checklist tidak masuk skor. ${report.rankingReason || ''}`}>Metode &amp; batasan</HoverTip><span>Satu halaman · bukan audit kepatuhan resmi</span></div>
-      <p className="methodology-note mt-3 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-        Skor teknis {report.methodology || 'technical-v1'} = (Performance + Accessibility + Best Practices + SEO) / 4,
-        masing-masing 25%. Checklist konten dan pemeriksaan manual tidak masuk skor.{' '}
-        {report.pageSpeed.source === 'lighthouse_local' ? <>Lighthouse lokal {report.pageSpeed.lighthouseVersion || ''}, bukan hasil PageSpeed Google. Waktu pengukuran: {report.pageSpeed.measuredAt ? formatDateTimeId(report.pageSpeed.measuredAt) : formatDateTimeId(report.auditedAt)}. Hasil dipengaruhi Mac dan koneksi lokal; bukan data lapangan Core Web Vitals atau bukti kepatuhan resmi.</> : <>PageSpeed adalah uji lab, bukan data lapangan Core Web Vitals atau bukti kepatuhan resmi.</>}
-        {report.rankingReason && <span> Kelayakan peringkat: {report.rankingReason}.</span>}
-      </p>
-
-      {/* Peringatan apabila pengukuran kecepatan sedang terbatas */}
-      {report.pageSpeed.fetchWarning && (
-        <div
-          role="status"
-          className="mt-5 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200"
-        >
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            {report.pageSpeed.fetchWarning} Skor yang tidak terukur tetap —; probe HTTP tidak menggantikan Lighthouse.
-          </span>
-        </div>
-      )}
-
-      {improvementPlan.length > 0 && (
-        <aside className="next-action print-avoid-break" aria-labelledby="next-action-title">
-          <div><p className="eyebrow" id="next-action-title">Prioritas berikutnya</p>
-          <h3><HoverTip description={improvementPlan[0].recommendation}>{improvementPlan[0].area}</HoverTip></h3></div>
-          <a href="#audit-actions">Lihat langkah perbaikan ↓</a>
-        </aside>
-      )}
-
-      {/* Strip Metrik Kecepatan & Keamanan Pengunjung */}
-      <div className="mt-6 print-avoid-break">
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-          <HoverTip description="Ringkasan pengalaman pengunjung saat membuka situs Anda. Sorot masing-masing judul di bawah untuk arti angkanya.">
-            Gambaran Kecepatan &amp; Kenyamanan Pengunjung
-          </HoverTip>
-        </h3>
-
-        <div className="metric-grid mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {metrics.map((metric) => (
-            <div
-              key={metric.label}
-              className="metric-card rounded-lg border border-slate-200 p-3 dark:border-slate-800"
-            >
-              <span className="block text-xs text-slate-500 dark:text-slate-400">
-                <HoverTip description={metric.tip}>{metric.label}</HoverTip>
-              </span>
-              <span className="mt-1 block font-mono text-base font-semibold tabular-nums text-slate-900 dark:text-white">
-                {metric.value}
-              </span>
-            </div>
-          ))}
-
-          <div className="metric-card rounded-lg border border-slate-200 p-3 dark:border-slate-800">
-            <span className="block text-xs text-slate-500 dark:text-slate-400">
-              <HoverTip
-                align="right"
-                description="Hasil probe koneksi HTTPS dan waktu respon; bukan audit keamanan menyeluruh."
-              >
-                Koneksi HTTPS
-              </HoverTip>
-            </span>
-            <span className="mt-1 inline-flex items-center gap-1 font-mono text-xs font-semibold tabular-nums text-slate-900 dark:text-white">
-              {probeKnown && report.technicalSignals.httpsValid ? (
-                <ShieldCheck
-                  className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
-                  aria-hidden="true"
-                />
-              ) : (
-                <ShieldAlert
-                  className="h-3.5 w-3.5 text-red-600 dark:text-red-400"
-                  aria-hidden="true"
-                />
-              )}
-              <span>
-                {!probeKnown ? 'Belum Diverifikasi' : report.technicalSignals.httpsValid ? 'HTTPS teramati' : 'HTTPS tidak teramati'}
-                {report.technicalSignals.responseTimeMs !== null
-                  ? ` · ${Math.round(report.technicalSignals.responseTimeMs)}ms`
-                  : ''}
-              </span>
-            </span>
-          </div>
-        </div>
-
-        {/* Ringkasan Perlindungan Keamanan */}
-        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-600 dark:text-slate-400">
-          <span className="font-medium text-slate-800 dark:text-slate-200">
-            <HoverTip description="Kehadiran header keamanan HTTP yang teramati pada satu halaman; kehadiran header bukan validasi isi kebijakan atau jaminan keamanan menyeluruh.">
-              Perlindungan Browser:
-            </HoverTip>
-          </span>
-          <span>
-            <HoverTip description="Header Strict-Transport-Security (HSTS) teramati pada respons; nilai max-age dan pengalihan HTTP ke HTTPS tetap perlu diverifikasi manual.">
-              Enkripsi Paksa:
-            </HoverTip>{' '}
-            <strong className="font-medium text-slate-900 dark:text-white">
-              {!probeKnown ? 'Belum Diverifikasi' : report.technicalSignals.securityHeaders.hsts ? 'Teramati' : 'Tidak teramati'}
-            </strong>
-          </span>
-          <span>
-            <HoverTip description="Header X-Frame-Options teramati pada respons; direktif pembatasan frame tetap perlu diverifikasi manual.">
-              Anti-Penyisipan:
-            </HoverTip>{' '}
-            <strong className="font-medium text-slate-900 dark:text-white">
-              {!probeKnown ? 'Belum Diverifikasi' : report.technicalSignals.securityHeaders.xFrameOptions ? 'Teramati' : 'Tidak teramati'}
-            </strong>
-          </span>
-          <span>
-            <HoverTip description="Header X-Content-Type-Options teramati pada respons; pastikan bernilai nosniff melalui pemeriksaan manual.">
-              Proteksi Berkas:
-            </HoverTip>{' '}
-            <strong className="font-medium text-slate-900 dark:text-white">
-              {!probeKnown ? 'Belum Diverifikasi' : report.technicalSignals.securityHeaders.xContentTypeOptions ? 'Teramati' : 'Tidak teramati'}
-            </strong>
-          </span>
-          <span>
-            <HoverTip description="Header Content-Security-Policy (CSP) teramati pada respons; kehadiran header belum membuktikan direktif bebas wildcard atau efektif mencegah injeksi.">
-              Kebijakan Konten:
-            </HoverTip>{' '}
-            <strong className="font-medium text-slate-900 dark:text-white">
-              {!probeKnown ? 'Belum Diverifikasi' : report.technicalSignals.securityHeaders.csp ? 'Teramati' : 'Tidak teramati'}
-            </strong>
-          </span>
-        </div>
-        <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-          Status <strong>Teramati</strong> hanya menandakan header ada pada satu respons halaman; isi direktif, pengalihan HTTP→HTTPS, dan efektivitas proteksi tetap perlu diverifikasi manual.
-        </p>
-
-        {probeKnown && report.technicalSignals.modernWeb && (
-          <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-600 dark:text-slate-400">
-            <span className="font-medium text-slate-800 dark:text-slate-200">
-              <HoverTip description="Pemeriksaan kesesuaian HTML semantik, dukungan tema browser, dan integritas aset CDN pihak ketiga.">
-                Kepatuhan Web Modern:
-              </HoverTip>
-            </span>
-            <span>
-              <HoverTip description="Memastikan skrip dan stylesheet dari CDN pihak ketiga dilindungi atribut integrity agar tidak mudah dimodifikasi dari luar.">
-                Integritas CDN (SRI):
-              </HoverTip>{' '}
-              <strong className="font-medium text-slate-900 dark:text-white">
-                {report.technicalSignals.modernWeb.unverifiedExternalAssets === 0
-                  ? 'Terpenuhi'
-                  : `${report.technicalSignals.modernWeb.unverifiedExternalAssets} aset tanpa SRI`}
-              </strong>
-            </span>
-            <span>
-              <HoverTip description="Keberadaan atribut bahasa dokumen (<html lang>) dan penanda konten utama (<main>) untuk keterbacaan serta alat bantu.">
-                Bahasa &amp; Landmark HTML:
-              </HoverTip>{' '}
-              <strong className="font-medium text-slate-900 dark:text-white">
-                {report.technicalSignals.modernWeb.hasLangAttribute && report.technicalSignals.modernWeb.hasMainLandmark
-                  ? 'Lengkap'
-                  : report.technicalSignals.modernWeb.hasLangAttribute || report.technicalSignals.modernWeb.hasMainLandmark
-                    ? 'Sebagian'
-                    : 'Belum teramati'}
-              </strong>
-            </span>
-            <span>
-              <HoverTip description="Deklarasi color-scheme agar latar belakang awal, scrollbar, dan kontrol formulir browser menyesuaikan tema terang/gelap.">
-                Skema Tema Browser:
-              </HoverTip>{' '}
-              <strong className="font-medium text-slate-900 dark:text-white">
-                {report.technicalSignals.modernWeb.hasColorSchemeMeta ? 'Teramati' : 'Tidak teramati'}
-              </strong>
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* Hal yang Perlu Diperbaiki & Saran Langkah Perbaikan */}
-      {improvementPlan.length > 0 && (
-        <div id="audit-actions" className="audit-actions mt-8">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">
-            <HoverTip description="Daftar hal yang paling berdampak pada pengalaman pengunjung beserta saran langkah perbaikannya.">
-              Hal yang Perlu Diperbaiki &amp; Saran Praktis
-            </HoverTip>
-          </h3>
-          <ul className="priority-list">
-            {improvementPlan.map(item => <li key={item.id}>
-              <HelpAction domain={report.domain} area={item.area} severity={item.severity}
-                source={item.source} issue={item.issue} recommendation={item.recommendation} verification={item.verification} />
-            </li>)}
-          </ul>
-        </div>
-      )}
-
-      {/* Rincian Skor Per Aspek & Indikator */}
-      <div className="mt-8 space-y-5">
-        <h3 className="text-base font-bold text-slate-900 dark:text-white">
-          <HoverTip description="Bukti yang ditemukan otomatis terbatas pada satu halaman. Isi dokumen, periode, dan pemenuhan seluruh indikator tetap perlu diperiksa manusia.">
-            {report.checklistVersion ? 'Checklist otomatis & verifikasi' : 'Checklist pemeriksaan manual'}
-          </HoverTip>
-        </h3>
-        {report.checklistVersion && <div className="checklist-summary text-xs text-slate-600 dark:text-slate-400">
-          <code>{report.checklistVersion}</code>
-          {report.checklistSummary && <p>{report.checklistSummary.withEvidence} / {report.checklistSummary.total} indikator memiliki bukti terbatas · {report.checklistSummary.manual} perlu pemeriksaan manual.<br />
-            Ini cakupan bukti, bukan persentase kepatuhan. Tautan kandidat belum membuktikan isi atau periode dokumen.</p>}
-        </div>}
-
-        {report.pillarScores.map((pillar) => (
-          <div
-            key={pillar.id}
-            className="manual-pillar rounded-lg border border-slate-200 dark:border-slate-800"
-          >
-            <div className="flex items-center justify-between gap-4 border-b border-slate-200 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/50">
-              <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                <HoverTip description={pillar.summary}>{pillar.name}</HoverTip>
-              </h4>
-              <div className="flex items-baseline gap-3 shrink-0">
-                <span className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
-                  Checklist · tidak diskor
-                </span>
-                <span
-                  className={`font-mono text-lg font-bold tabular-nums ${getScoreToneClass(
-                    pillar.score,
-                  )}`}
+              {onCompareWith && (
+                <button
+                  type="button"
+                  onClick={() => onCompareWith(report)}
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[11px] font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] cursor-pointer"
                 >
-                  {pillar.score === null ? '—' : pillar.score.toFixed(1)}
-                </span>
+                  <ArrowLeftRight className="h-3 w-3" aria-hidden="true" />
+                  <span className="hidden sm:inline">{t('report.compareBtn')}</span>
+                </button>
+              )}
+              {onTestAnother && (
+                <button
+                  type="button"
+                  onClick={onTestAnother}
+                  className="inline-flex h-8 items-center gap-1 rounded-lg bg-[var(--primary)] px-2.5 text-[11px] font-semibold text-[var(--on-primary)] hover:opacity-90 cursor-pointer whitespace-nowrap"
+                >
+                  <ArrowUp className="h-3 w-3" aria-hidden="true" />
+                  <span>{t('report.stickyNewAudit')}</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="report-reveal space-y-6">
+      {/* (a) Summary Card */}
+      <Tilt3DCard ref={heroCardRef} intensity={2.2} className="print-avoid-break p-6 sm:p-8">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0 flex-1 space-y-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-2)]">
+              <span>{standardLabel}</span>
+              <span aria-hidden="true">·</span>
+              <span>{deviceLabel}</span>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums">{fmtDate(report.auditedAt)}</span>
+            </div>
+
+            <div className="flex items-start gap-3.5">
+              <div
+                className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface-2)] font-mono text-xs font-semibold text-[var(--text)]"
+                aria-hidden="true"
+              >
+                <span>{monogram}</span>
+                {report.technicalSignals.httpsValid && (
+                  <span
+                    className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--good)] text-white shadow-xs"
+                    title="HTTPS Verified"
+                  >
+                    <ShieldCheck className="h-2.5 w-2.5" strokeWidth={2.5} />
+                  </span>
+                )}
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <h2
+                  id="audit-report-title"
+                  className="text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-[28px] break-words"
+                >
+                  {decodeHtmlEntities(report.siteName)}
+                </h2>
+
+                <div className="mt-1 flex flex-wrap items-center gap-2.5">
+                  {safeTargetHref ? (
+                    <a
+                      href={safeTargetHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-2)] hover:text-[var(--text)] hover:underline"
+                    >
+                      <span>{report.domain}</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <span className="font-mono text-xs text-[var(--text-2)]">
+                      {report.domain}
+                    </span>
+                  )}
+
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-2)]">
+                    <span>
+                      {report.rankingEligible
+                        ? t('report.rankedChip', { month: fmtMonth(report.auditedAt.slice(0, 7)) })
+                        : t('report.notRankedChip')}
+                    </span>
+                    {report.rankingReason && (
+                      <InfoTip label={t('report.notRankedChip')}>
+                        {report.rankingReason}
+                      </InfoTip>
+                    )}
+                  </span>
+
+                  {quota && (
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                        quota.limitReached
+                          ? 'border-[var(--avg)]/30 bg-[var(--avg-soft)] text-[var(--avg)]'
+                          : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-2)]'
+                      }`}
+                    >
+                      <Clock className="h-3 w-3" aria-hidden="true" />
+                      <span>
+                        {quota.limitReached
+                          ? `${t('quota.limitReachedBadge', { limit: quota.limit })} · ${t('quota.resetIn', { time: formatResetCountdown(quota.resetAt, locale) })}`
+                          : t('quota.usedBadge', {
+                              used: quota.used,
+                              limit: quota.limit,
+                              remaining: quota.remaining,
+                            })}
+                      </span>
+                      <InfoTip label="Quota">
+                        {t('quota.info', { limit: quota.limit, tz: quota.timeZone })}
+                      </InfoTip>
+                    </span>
+                  )}
+
+                  {report.pageSpeed.fetchWarning && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--avg-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--avg)]">
+                      <span>{t('report.warningChip')}</span>
+                      <InfoTip label={t('report.warningChip')}>
+                        {report.pageSpeed.fetchWarning}
+                      </InfoTip>
+                    </span>
+                  )}
+
+                  {report.aiStatus && report.aiStatus !== 'Tidak digunakan' && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-2)]">
+                      <span>{t('report.aiChip')}</span>
+                      <InfoTip label={t('report.aiChip')}>{report.aiStatus}</InfoTip>
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
 
-            <div className="divide-y divide-slate-200 dark:divide-slate-800">
-              {pillar.indicators.map((ind) => (
-                <div
-                  key={ind.id}
-                  className="flex items-center justify-between gap-4 px-4 py-2.5"
-                >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="text-sm font-medium text-slate-900 dark:text-slate-100">
-                        <HoverTip description={ind.note}>{ind.name}</HoverTip>
+            {/* Competitive Benchmark Context */}
+            {(benchmarkAvgDelta !== null || canChallengeTop) && (
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                {benchmarkAvgDelta !== null && (
+                  <span
+                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-medium ${
+                      benchmarkAvgDelta >= 0
+                        ? 'bg-[var(--good-soft)] text-[var(--good)]'
+                        : 'bg-[var(--surface-2)] text-[var(--text-2)]'
+                    }`}
+                  >
+                    {benchmarkAvgDelta >= 0
+                      ? t('report.benchmarkAhead', { delta: fmtNumber(benchmarkAvgDelta, 1) })
+                      : t('report.benchmarkBehind', { delta: fmtNumber(Math.abs(benchmarkAvgDelta), 1) })}
+                  </span>
+                )}
+                {benchmarkGapToTop !== null &&
+                  (monthlyBenchmark?.topDomain === report.domain ? (
+                    <span className="inline-flex items-center rounded-full border border-[var(--good)]/40 bg-[var(--good-soft)] px-2.5 py-0.5 font-semibold text-[var(--good)]">
+                      {t('report.benchmarkIsTop')}
+                    </span>
+                  ) : (
+                    benchmarkGapToTop > 0 && (
+                      <span className="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 text-[var(--text-2)]">
+                        {t('report.benchmarkGapTop', { gap: fmtNumber(benchmarkGapToTop, 1) })}
                       </span>
-                      <StatusLabel status={ind.status} />
-                      {ind.checkMode && <span className="text-xs text-slate-500 dark:text-slate-400">{ind.checkMode === 'automatic' ? 'Otomatis' : ind.checkMode === 'partial' ? 'Bukti terbatas' : 'Manual'}</span>}
-                    </div>
-                    {ind.evidence && ind.evidence.some(e => safeHttpHref(e.url)) && <>
-                      <details className="checklist-evidence print:hidden">
-                        <summary>Bukti ({ind.evidence.filter(e => safeHttpHref(e.url)).length})</summary>
-                        <ul>{ind.evidence.filter(e => safeHttpHref(e.url)).map((e, index) => <li key={`${e.url}-${index}`}>
-                          <a href={safeHttpHref(e.url)} target="_blank" rel="noopener noreferrer">{e.url}</a>
-                          <p>{e.source} · {e.detail}</p>
-                        </li>)}</ul>
-                      </details>
-                      <ul className="checklist-print-evidence hidden print:block">{ind.evidence.filter(e => safeHttpHref(e.url)).map((e, index) => <li key={index}>{e.url} — {e.source}: {e.detail}</li>)}</ul>
-                    </>}
-                    <p className="hidden print:block mt-1 text-xs text-slate-600">
-                      {ind.note}
-                    </p>
-                  </div>
-                  <div className="shrink-0 font-mono text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-300">
-                    {ind.score === null ? '—' : ind.score.toFixed(0)} / 100
-                  </div>
+                    )
+                  ))}
+                {canChallengeTop && monthlyBenchmark?.topDomain && (
+                  <button
+                    type="button"
+                    onClick={() => onCompareWithDomain!(report, monthlyBenchmark.topDomain!)}
+                    className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[var(--text)]/25 bg-[var(--surface)] px-3 text-[11px] font-semibold text-[var(--text)] transition-colors hover:bg-[var(--surface-2)] cursor-pointer"
+                  >
+                    <ArrowLeftRight className="h-3 w-3" aria-hidden="true" />
+                    <span>{t('report.challengeTop', { domain: monthlyBenchmark.topDomain })}</span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            <div className="print:hidden flex flex-wrap items-center gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--text)] transition-colors hover:bg-[var(--surface-2)] cursor-pointer"
+              >
+                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t('report.downloadPdf')}</span>
+              </button>
+
+              {onReanalyze && (
+                <button
+                  type="button"
+                  onClick={() => onReanalyze(report.url, report.category, true)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--border-strong)] cursor-pointer"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('report.reanalyze')}</span>
+                </button>
+              )}
+
+              {onCompareWith && (
+                <button
+                  type="button"
+                  onClick={() => onCompareWith(report)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--border-strong)] cursor-pointer"
+                >
+                  <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('report.compareBtn')}</span>
+                </button>
+              )}
+
+              {publicReportsEnabled && report.storage?.status === 'saved' && (
+                <button
+                  type="button"
+                  onClick={() => void copyText(shareUrl, 'share')}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--text)] transition-colors hover:bg-[var(--surface-2)] cursor-pointer"
+                >
+                  {copiedShare ? (
+                    <Check className="h-3.5 w-3.5 text-[var(--good)]" aria-hidden="true" />
+                  ) : (
+                    <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>{copiedShare ? t('report.copied') : t('report.shareLink')}</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setShowBadgeSnippet((v) => !v)}
+                aria-expanded={showBadgeSnippet}
+                className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--text)] transition-colors hover:bg-[var(--surface-2)] cursor-pointer"
+              >
+                <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t('report.badgeLabel')}</span>
+              </button>
+            </div>
+
+            {showBadgeSnippet && (
+              <div className="print:hidden mt-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 p-3 text-xs space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center font-medium text-[var(--text)]">
+                    <span>{t('report.badgeLabel')}</span>
+                    <InfoTip label={t('report.badgeLabel')}>
+                      {t('report.badgeInfo')}
+                    </InfoTip>
+                  </span>
+                  <img
+                    src={`/api/badge.svg?domain=${encodeURIComponent(report.domain)}&category=${encodeURIComponent(report.category)}`}
+                    alt={`Juru Score ${report.domain}`}
+                    height={20}
+                  />
                 </div>
-              ))}
+                <div className="flex items-center gap-2">
+                  <code className="min-w-0 flex-1 truncate rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--text-2)]">
+                    {badgeHtmlSnippet}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => void copyText(badgeHtmlSnippet, 'badge')}
+                    className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 text-[11px] font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] cursor-pointer"
+                  >
+                    {copiedBadge ? (
+                      <Check className="h-3 w-3 text-[var(--good)]" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-3 w-3" aria-hidden="true" />
+                    )}
+                    <span>{copiedBadge ? t('report.copied') : 'Copy'}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-col items-center gap-2 lg:items-end">
+            <div className="flex items-center gap-1 text-xs font-medium text-[var(--text-2)]">
+              <span>{t('report.scoreLabel')}</span>
+              <InfoTip label={t('report.scoreLabel')} align="right">
+                {t('report.scoreFormulaInfo', {
+                  version: report.methodology || 'juru-score-v2',
+                })}{' '}
+                {report.scorecard
+                  ? report.scorecard.pillars
+                      .map(
+                        (p) =>
+                          `${t(`pillar.${p.id}.name` as TranslationKey)} ${Math.round(p.weight * 100)}%`,
+                      )
+                      .join(' · ')
+                  : ''}
+              </InfoTip>
+            </div>
+            <ScoreRing score={report.totalScore} />
+          </div>
+        </div>
+      </Tilt3DCard>
+
+      {isPartialProbe && (
+        <div className="print:hidden flex flex-col gap-3 rounded-[var(--radius-card)] border border-[var(--avg)]/35 bg-[var(--avg-soft)]/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-0.5">
+            <div className="text-xs font-semibold text-[var(--text)]">
+              {t('report.partialBannerTitle')}
+            </div>
+            <div className="text-xs text-[var(--text-2)]">
+              {t('report.partialBannerDesc')}
             </div>
           </div>
-        ))}
-      </div>
-
-      {/* Halaman Publik yang Diperiksa */}
-      {report.groundingSources.length > 0 && (
-        <div className="mt-8 border-t border-slate-200 pt-5 print-avoid-break dark:border-slate-800">
-          <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Sumber Bukti Pengukuran
-          </h3>
-          <ul className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-            {report.groundingSources.filter(source => safeHttpHref(source.uri)).slice(0, 8).map((source) => (
-              <li key={source.uri} className="truncate">
-                <a
-                  href={safeHttpHref(source.uri)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex max-w-full items-center gap-1.5 text-xs text-sky-700 hover:underline dark:text-sky-400"
-                >
-                  <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{source.title || source.uri}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          {onReanalyze && (
+            <button
+              type="button"
+              onClick={() => onReanalyze(report.url, report.category, true)}
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] cursor-pointer whitespace-nowrap"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t('report.retryLighthouse')}</span>
+            </button>
+          )}
         </div>
       )}
+
+      {/* (b) Pillar Grid with staggered fill choreography */}
+      {report.scorecard && (
+        <div className="print-avoid-break space-y-3">
+          <h3 className="text-sm font-semibold text-[var(--text)]">
+            {t('report.pillarsHeading')}
+          </h3>
+          <div className="grid grid-cols-2 gap-3.5 md:grid-cols-3">
+            {report.scorecard.pillars.map((pillar, idx) => {
+              const name = t(`pillar.${pillar.id}.name` as TranslationKey);
+              const info = t(`pillar.${pillar.id}.info` as TranslationKey);
+              const color = toneColor(pillar.score);
+
+              return (
+                <Tilt3DCard key={pillar.id} intensity={3.2} className="p-4 sm:p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center text-xs font-medium text-[var(--text-2)]">
+                      <span>{name}</span>
+                      <InfoTip label={name}>{info}</InfoTip>
+                    </span>
+                    <span className="font-mono text-[11px] tabular-nums text-[var(--text-3)]">
+                      {Math.round(pillar.weight * 100)}%
+                    </span>
+                  </div>
+
+                  <div
+                    className="mt-2 font-mono text-[28px] leading-tight font-semibold tracking-tight tabular-nums"
+                    style={{ color }}
+                  >
+                    {pillar.score === null ? '—' : fmtNumber(pillar.score, 1)}
+                  </div>
+
+                  <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
+                    <div
+                      key={`${report.id}-${pillar.id}`}
+                      className="stagger-bar h-full rounded-full"
+                      style={
+                        {
+                          width:
+                            pillar.score === null
+                              ? '0%'
+                              : `${Math.max(0, Math.min(100, pillar.score))}%`,
+                          backgroundColor: color,
+                          '--stagger-delay': `${idx * 65}ms`,
+                        } as React.CSSProperties
+                      }
+                    />
+                  </div>
+                </Tilt3DCard>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* (b2) Radar Profile + Timing Waterfall */}
+      {report.scorecard && (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Tilt3DCard intensity={2.4} className="print-avoid-break p-5 sm:p-6">
+            <h3 className="inline-flex items-center text-sm font-semibold text-[var(--text)]">
+              <span>{t('report.radarHeading')}</span>
+              <InfoTip label={t('report.radarHeading')}>{t('report.radarInfo')}</InfoTip>
+            </h3>
+            <div className="mt-3">
+              <ScoreRadar pillars={report.scorecard.pillars} />
+            </div>
+          </Tilt3DCard>
+
+          <Tilt3DCard intensity={2.4} className="print-avoid-break p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <h3 className="inline-flex items-center text-sm font-semibold text-[var(--text)]">
+                <span>{t('report.waterfallHeading')}</span>
+                <InfoTip label={t('report.waterfallHeading')}>
+                  {t('report.waterfallInfo')}
+                </InfoTip>
+              </h3>
+              <div className="mt-5 space-y-4">
+                {waterfallItems.map((item, idx) => {
+                  const pct =
+                    item.ms !== null && Number.isFinite(item.ms)
+                      ? Math.max(4, Math.min(100, (item.ms / maxWaterfallMs) * 100))
+                      : 0;
+                  return (
+                    <div key={item.label} className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-[var(--text-2)]">{item.label}</span>
+                        <span className="font-mono font-semibold tabular-nums text-[var(--text)]">
+                          {item.ms !== null && Number.isFinite(item.ms)
+                            ? `${Math.round(item.ms)} ms`
+                            : '—'}
+                        </span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
+                        <div
+                          key={`${report.id}-${item.label}`}
+                          className="stagger-bar h-full rounded-full"
+                          style={
+                            {
+                              width: `${pct}%`,
+                              backgroundColor: item.color,
+                              '--stagger-delay': `${idx * 70}ms`,
+                            } as React.CSSProperties
+                          }
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="mt-5 border-t border-[var(--border)] pt-3 font-mono text-[11px] text-[var(--text-3)]">
+              {sourceLabel}
+            </div>
+          </Tilt3DCard>
+        </div>
+      )}
+
+      {/* (c) Core Lab Vitals */}
+      {!isPartialProbe && (
+        <div className="juru-card print-avoid-break p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="inline-flex items-center text-sm font-semibold text-[var(--text)]">
+              <span>{t('report.vitalsHeading')}</span>
+              <InfoTip label={t('report.vitalsHeading')}>
+                {t('report.vitalsInfo', { source: sourceLabel })}
+              </InfoTip>
+            </h3>
+            <span className="font-mono text-[11px] text-[var(--text-3)]">
+              {sourceLabel}
+            </span>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {vitals.map((v) => (
+              <div
+                key={v.id}
+                className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]/60 px-3.5 py-3"
+              >
+                <div className="flex items-center gap-1.5 text-xs text-[var(--text-2)]">
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{
+                      backgroundColor:
+                        v.dot === 'good'
+                          ? 'var(--good)'
+                          : v.dot === 'average'
+                            ? 'var(--avg)'
+                            : v.dot === 'poor'
+                              ? 'var(--poor)'
+                              : 'var(--text-3)',
+                    }}
+                    aria-hidden="true"
+                  />
+                  <span>{v.label}</span>
+                  <InfoTip label={v.label}>{v.info}</InfoTip>
+                </div>
+                <div className="mt-1.5 font-mono text-base font-semibold tabular-nums text-[var(--text)]">
+                  {v.value}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* (c2) Deep Infrastructure & Technical SEO Diagnostics */}
+      {deep && (
+        <div className="juru-card print-avoid-break p-5 sm:p-6 space-y-4">
+          <h3 className="inline-flex items-center text-sm font-semibold text-[var(--text)]">
+            <span>{t('report.deepHeading')}</span>
+            <InfoTip label={t('report.deepHeading')}>{t('report.deepInfo')}</InfoTip>
+          </h3>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]/40 p-3">
+              <div className="text-[11px] text-[var(--text-2)]">{t('report.deep.tls')}</div>
+              <div className="mt-1 font-mono text-xs font-semibold text-[var(--text)]">
+                {deep.tls
+                  ? `${deep.tls.protocol || 'TLS'} · ${deep.tls.daysRemaining !== null ? t('report.deep.tlsDays', { days: deep.tls.daysRemaining }) : '—'}`
+                  : '—'}
+              </div>
+            </div>
+
+            <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]/40 p-3">
+              <div className="text-[11px] text-[var(--text-2)]">{t('report.deep.redirect')}</div>
+              <div className="mt-1 font-mono text-xs font-semibold text-[var(--text)]">
+                {deep.httpRedirectsToHttps === null
+                  ? '—'
+                  : deep.httpRedirectsToHttps
+                    ? t('status.pass')
+                    : t('status.fail')}
+              </div>
+            </div>
+
+            <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]/40 p-3">
+              <div className="text-[11px] text-[var(--text-2)]">{t('report.deep.robots')}</div>
+              <div className="mt-1 font-mono text-xs font-semibold text-[var(--text)]">
+                {deep.robots.present
+                  ? deep.robots.allowsAll === false
+                    ? 'Disallow /'
+                    : '200 OK'
+                  : t('status.fail')}
+              </div>
+            </div>
+
+            <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]/40 p-3">
+              <div className="text-[11px] text-[var(--text-2)]">{t('report.deep.sitemap')}</div>
+              <div className="mt-1 font-mono text-xs font-semibold text-[var(--text)]">
+                {deep.sitemap.present
+                  ? `${deep.sitemap.urlCount ?? 0} URL`
+                  : t('status.fail')}
+              </div>
+            </div>
+
+            {deep.dom && (
+              <>
+                <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]/40 p-3">
+                  <div className="text-[11px] text-[var(--text-2)]">{t('report.deep.canonical')}</div>
+                  <div className="mt-1 truncate font-mono text-xs font-semibold text-[var(--text)]">
+                    {deep.dom.canonicalUrl ? t('report.present') : t('report.missing')}
+                  </div>
+                </div>
+
+                <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]/40 p-3">
+                  <div className="text-[11px] text-[var(--text-2)]">{t('report.deep.h1')} / {t('report.deep.alt')}</div>
+                  <div className="mt-1 font-mono text-xs font-semibold tabular-nums text-[var(--text)]">
+                    H1: {deep.dom.h1Count} · Alt-: {deep.dom.imagesMissingAlt}/{deep.dom.imagesTotal}
+                  </div>
+                </div>
+
+                <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]/40 p-3">
+                  <div className="text-[11px] text-[var(--text-2)]">{t('report.deep.og')} / {t('report.deep.schema')}</div>
+                  <div className="mt-1 truncate font-mono text-xs font-semibold text-[var(--text)]">
+                    OG {[deep.dom.openGraph.title, deep.dom.openGraph.description, deep.dom.openGraph.image].filter(Boolean).length}/3 ·{' '}
+                    {deep.dom.structuredDataTypes.length ? deep.dom.structuredDataTypes[0] : 'No LD'}
+                  </div>
+                </div>
+
+                <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]/40 p-3">
+                  <div className="text-[11px] text-[var(--text-2)]">{t('report.deep.assets')}</div>
+                  <div className="mt-1 truncate font-mono text-xs font-semibold tabular-nums text-[var(--text)]">
+                    {t('report.deep.assetsVal', {
+                      kb: (deep.dom.htmlBytes / 1024).toFixed(1),
+                      scripts: deep.dom.externalScripts,
+                      css: deep.dom.stylesheets,
+                    })}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {adsenseConfig && <AdSlot config={adsenseConfig} placement="report" />}
+
+      {/* (d) Detailed Checks (Tabbed) */}
+      {activePillar && tabPillars.length > 0 && (
+        <div className="juru-card overflow-hidden">
+          <div className="flex flex-col gap-3 border-b border-[var(--border)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <h3 className="text-sm font-semibold text-[var(--text)]">
+              {t('report.checksHeading')}
+            </h3>
+
+            <div
+              role="tablist"
+              aria-label={t('report.checksHeading')}
+              className="print:hidden flex flex-wrap items-center gap-1 rounded-[var(--radius-control)] bg-[var(--surface-2)] p-1"
+            >
+              {tabPillars.map((pillar) => {
+                const selected = pillar.id === activePillar.id;
+                return (
+                  <button
+                    key={pillar.id}
+                    id={`tab-${pillar.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    aria-controls={`panel-${pillar.id}`}
+                    onClick={() => setActiveTab(pillar.id)}
+                    className={`rounded-[7px] px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      selected
+                        ? 'bg-[var(--surface-active)] text-[var(--text)] shadow-xs'
+                        : 'text-[var(--text-2)] hover:text-[var(--text)]'
+                    }`}
+                  >
+                    {t(`pillar.${pillar.id}.name` as TranslationKey)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {tabPillars.map((pillar) => (
+            <ul
+              key={pillar.id}
+              id={`panel-${pillar.id}`}
+              role="tabpanel"
+              aria-labelledby={`tab-${pillar.id}`}
+              hidden={pillar.id !== activePillar.id}
+              className="divide-y divide-[var(--border)]"
+            >
+              {pillar.checks.map((check) => {
+                const checkName = t(`check.${check.id}.name` as TranslationKey);
+                const checkInfo = t(`check.${check.id}.info` as TranslationKey);
+                const safeEvidence = safeHttpHref(check.evidenceUrl);
+                const shortValuePill =
+                  typeof check.value === 'string' &&
+                  check.value.length > 0 &&
+                  check.value.length <= 32 &&
+                  !check.value.includes('<') &&
+                  !check.value.includes('>')
+                    ? check.value
+                    : null;
+
+                return (
+                  <li
+                    key={check.id}
+                    className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-[13.5px]"
+                  >
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                      <CheckStatusIcon status={check.status} />
+                      <span className="truncate font-medium text-[var(--text)]">
+                        {checkName}
+                      </span>
+                      <InfoTip label={checkName}>
+                        <div className="space-y-1.5">
+                          <p className="m-0">{checkInfo}</p>
+                          {check.value !== undefined && check.value !== null && (
+                            <p className="m-0 font-mono text-[11px] text-[var(--text)]">
+                              {typeof check.value === 'boolean'
+                                ? check.value
+                                  ? t('report.present')
+                                  : t('report.missing')
+                                : String(check.value)}
+                            </p>
+                          )}
+                          {safeEvidence && (
+                            <p className="m-0">
+                              <a
+                                href={safeEvidence}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 underline text-[var(--text)]"
+                              >
+                                <span>{t('report.evidenceLink')}</span>
+                                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                              </a>
+                            </p>
+                          )}
+                        </div>
+                      </InfoTip>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-2 font-mono text-xs font-medium tabular-nums text-[var(--text-2)]">
+                      {shortValuePill && (
+                        <span className="hidden sm:inline-flex rounded-md border border-[var(--border)] bg-[var(--surface-2)]/70 px-2 py-0.5 text-[11px] font-normal text-[var(--text-2)]">
+                          {shortValuePill}
+                        </span>
+                      )}
+                      {safeEvidence && (
+                        <a
+                          href={safeEvidence}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${checkName} — ${t('report.evidenceLink')}`}
+                          title={safeEvidence}
+                          className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text-2)] hover:text-[var(--text)] hover:border-[var(--border-strong)]"
+                        >
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      )}
+                      <span>
+                        {check.maxPoints > 0 && check.points !== null
+                          ? `${check.points}/${check.maxPoints}`
+                          : t(`status.${check.status}`)}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ))}
+        </div>
+      )}
+
+      {/* (e) Improvement Priorities + What-If Score Simulator */}
+      {(improvementPlan.length > 0 || simulatableChecks.length > 0) && (
+        <div id="audit-actions" className="space-y-4">
+          {simulatableChecks.length > 0 && (
+            <div className="print:hidden juru-card p-4 sm:p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text)]">
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--text-2)]" aria-hidden="true" />
+                  <span>{t('simulator.heading')}</span>
+                  <InfoTip label={t('simulator.heading')}>{t('simulator.info')}</InfoTip>
+                </div>
+
+                {simSelected.length > 0 && (
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--good-soft)] px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-[var(--good)]">
+                      <span>{t('simulator.projected')}:</span>
+                      {projectedTotal !== null ? (
+                        <span>
+                          {fmtNumber(projectedTotal, 1)}
+                          {projectedGrade ? ` ${projectedGrade}` : ''} (+{fmtNumber(simulatedDelta, 1)})
+                        </span>
+                      ) : (
+                        <span>+{fmtNumber(simulatedDelta, 1)}</span>
+                      )}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSimSelected([])}
+                      className="text-[11px] font-medium text-[var(--text-2)] hover:text-[var(--text)] underline underline-offset-2 cursor-pointer"
+                    >
+                      {t('simulator.reset')}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <p className="text-[11.5px] text-[var(--text-2)]">{t('simulator.emptyHint')}</p>
+
+              <div className="flex flex-wrap gap-1.5">
+                {simulatableChecks.slice(0, 8).map((item) => {
+                  const active = simSelected.includes(item.key);
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() =>
+                        setSimSelected((prev) =>
+                          prev.includes(item.key)
+                            ? prev.filter((k) => k !== item.key)
+                            : [...prev, item.key],
+                        )
+                      }
+                      className={`inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'border-[var(--good)] bg-[var(--good-soft)] text-[var(--good)]'
+                          : 'border-[var(--border)] bg-[var(--surface-2)]/70 text-[var(--text-2)] hover:text-[var(--text)] hover:border-[var(--border-strong)]'
+                      }`}
+                    >
+                      <span>{t(`check.${item.checkId}.name` as TranslationKey)}</span>
+                      <span className="font-mono font-semibold tabular-nums">
+                        +{fmtNumber(item.gainTotal, 1)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {improvementPlan.length > 0 && (
+            <>
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="inline-flex items-center text-sm font-semibold text-[var(--text)]">
+                  <span>{t('report.actionsHeading')}</span>
+                  <InfoTip label={t('report.actionsHeading')}>
+                    {t('report.actionsInfo')}
+                  </InfoTip>
+                </h3>
+                {improvementPlan.length > 5 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllActions((v) => !v)}
+                    className="print:hidden text-xs font-medium text-[var(--text-2)] hover:text-[var(--text)] underline underline-offset-4 cursor-pointer"
+                  >
+                    {showAllActions
+                      ? t('report.showTopActions')
+                      : t('report.showAllActions', { count: improvementPlan.length })}
+                  </button>
+                )}
+              </div>
+
+              <ul className="priority-list">
+                {visibleActions.map((item) => (
+                  <li key={item.id}>
+                    <HelpAction
+                      domain={report.domain}
+                      area={item.area}
+                      severity={item.severity}
+                      source={item.source}
+                      issue={item.issue}
+                      recommendation={item.recommendation}
+                      verification={item.verification}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
+      </div>
     </section>
   );
 }

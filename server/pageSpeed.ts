@@ -22,7 +22,7 @@ export async function fetchPageSpeed(url: string, strategy: AuditStrategy, fetch
   try {
     const headers: Record<string, string> = {};
     if (env.PAGESPEED_API_KEY?.trim()) headers['x-goog-api-key'] = env.PAGESPEED_API_KEY.trim();
-    const response = await fetcher(endpoint.toString(), { signal: AbortSignal.timeout(20000), redirect: 'error', headers });
+    const response = await fetcher(endpoint.toString(), { signal: AbortSignal.timeout(55000), redirect: 'error', headers });
     if (!response.ok) return missingPageSpeed(`PageSpeed tidak tersedia (HTTP ${response.status}); tidak ada skor pengganti.`);
     const data = await response.json();
     return parseLighthouseResult(url, data?.lighthouseResult);

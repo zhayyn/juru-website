@@ -122,7 +122,7 @@ try:
         time.sleep(0.05)
     check("production-only runtime starts on loopback", ready)
     status, body, _ = request("/api/health")
-    check("health remains available and correct", status == 200 and json.loads(body)["methodology"] == "technical-v1")
+    check("health remains available and correct", status == 200 and json.loads(body)["methodology"] == "juru-score-v2")
     check("HTML requires invitation", request("/")[0] == 401)
     check("API requires invitation", request("/api/audit/analyze", payload={})[0] == 401)
     status, body, headers = request("/", authorized=True)

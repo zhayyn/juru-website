@@ -43,7 +43,6 @@ export default defineConfig(() => {
               {
                 name(moduleId) {
                   if (!moduleId.includes('node_modules')) return null;
-                  if (moduleId.includes('@supabase')) return 'supabase';
                   if (moduleId.includes('lucide-react') || moduleId.includes('motion')) return 'ui-vendor';
                   return 'vendor';
                 },

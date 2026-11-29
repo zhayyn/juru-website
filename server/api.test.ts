@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
 import * as api from './api.ts';
+import { createDailyQuotaStore } from './dailyQuotaStore.ts';
+import { createMonthlyRankingStore } from './monthlyRanking.ts';
 import { assertPublicTarget } from './publicTarget.ts';
-import type { TechnicalSignals } from '../src/types/audit.ts';
+import type { AuditStreamEvent, TechnicalSignals } from '../src/types/audit.ts';
 
 const signals: TechnicalSignals = { statusCode: 200, httpsValid: true, title: 'Fixture Sintetis', hasViewportMeta: false,
   securityHeaders: { csp: false, hsts: false, xContentTypeOptions: false, xFrameOptions: false }, responseTimeMs: 30 };
@@ -32,7 +34,7 @@ test('saran AI opsional tidak pernah mengubah skor terukur dan kegagalannya tida
       const response = await fetch(base + '/api/audit/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: 'https://example.com', category: 'umum', strategy: 'MOBILE' }) });
       assert.equal(response.status, 200);
       const report = await response.json();
-      assert.equal(report.totalScore, 85);
+      assert.equal(report.totalScore, 72.5);
       assert.equal(report.findings.length, failed ? 0 : 1);
       assert.match(report.aiStatus, failed ? /tidak tersedia/i : /openrouter/);
     }, undefined, { analyze: async () => { if (failed) throw new Error('secret upstream detail'); return { provider: 'openrouter', model: 'openrouter/free', parsed: { totalScore: 100, site_name: 'FAKE', findings: [{ area: 'UI', severity: 'Tinggi', issue: 'Perlu diuji manual', recommendation: 'Uji menu' }] } }; } });
@@ -126,8 +128,8 @@ test('API mengukur sendiri, bekerja tanpa AI dan memakai cache tanpa audit ulang
       const response = await fetch(base + '/api/audit/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: 'https://example.com', category: 'umum', strategy: 'MOBILE' }) });
       assert.equal(response.status, 200);
       const report = await response.json();
-      assert.equal(report.totalScore, 85);
-      assert.equal(report.methodology, 'technical-v1');
+      assert.equal(report.totalScore, 72.5);
+      assert.equal(report.methodology, 'juru-score-v2');
       assert.equal(report.cloudSynced, false);
       assert.equal(report.findings.length, 0);
       assert.ok(report.improvementPlan.some((a: { id: string }) => a.id === 'technical-viewport'));
@@ -166,7 +168,7 @@ test('a failed database write is visible without leaking local paths or failing 
     assert.equal(response.status, 200);
     const report = await response.json();
     assert.equal(report.storage.status, 'failed');
-    assert.equal(report.totalScore, 85);
+    assert.equal(report.totalScore, 72.5);
     assert.doesNotMatch(JSON.stringify(report), /private-db-path/);
   }, undefined, { persist: async () => { throw new Error('/private-db-path'); } });
 });
@@ -175,7 +177,279 @@ test('API menolak skor dari browser sebelum probe atau provider dipanggil', asyn
   await harness(async (base, count) => {
     const response = await fetch(base + '/api/audit/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: 'https://example.com', category: 'umum', strategy: 'MOBILE', pageSpeed: measured, totalScore: 100 }) });
     assert.equal(response.status, 400);
+    assert.equal((await response.json()).code, 'invalid_input');
     assert.equal(count.probe, 0);
     assert.equal(count.measure, 0);
   });
+});
+
+test('NDJSON stream emits ordered steps resolve..save followed by report, and cached requests return cached:true', async () => {
+  const ranking = createMonthlyRankingStore(':memory:', { now: () => new Date('2026-11-28T00:00:00Z') });
+  try {
+    await harness(async (base) => {
+      const response = await fetch(base + '/api/audit/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' },
+        body: JSON.stringify({ url: 'https://example.com', category: 'umum', strategy: 'MOBILE' }),
+      });
+      assert.equal(response.status, 200);
+      assert.match(response.headers.get('content-type') || '', /application\/x-ndjson/);
+      const events = (await response.text()).trim().split('\n').map((line) => JSON.parse(line) as AuditStreamEvent);
+      const stepSequence = events
+        .filter((e): e is Extract<AuditStreamEvent, { type: 'step' }> => e.type === 'step')
+        .map((e) => `${e.step}:${e.status}`);
+      assert.deepEqual(stepSequence, [
+        'resolve:running', 'resolve:done',
+        'fetch:running', 'fetch:done',
+        'security:running', 'security:done',
+        'content:running', 'content:done',
+        'lighthouse:running', 'lighthouse:done',
+        'score:running', 'score:done',
+        'save:running', 'save:done',
+      ]);
+      const last = events.at(-1)!;
+      assert.equal(last.type, 'report');
+      if (last.type === 'report') {
+        assert.equal(last.report.scorecard?.version, 'juru-score-v2');
+      }
+
+      const cachedRes = await fetch(base + '/api/audit/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' },
+        body: JSON.stringify({ url: 'https://example.com', category: 'umum', strategy: 'MOBILE' }),
+      });
+      const cachedEvents = (await cachedRes.text()).trim().split('\n').map((line) => JSON.parse(line) as AuditStreamEvent);
+      assert.equal(cachedEvents.length, 1);
+      assert.equal(cachedEvents[0].type, 'report');
+      if (cachedEvents[0].type === 'report') {
+        assert.equal(cachedEvents[0].cached, true);
+      }
+    }, { maxPerWindow: 30 }, { ranking });
+  } finally {
+    ranking.close();
+  }
+});
+
+test('GET /api/rankings validates category and month and trustProxyHops scopes rate limits when configured', async () => {
+  const ranking = createMonthlyRankingStore(':memory:', { now: () => new Date('2026-11-28T00:00:00Z') });
+  try {
+    await harness(async (base) => {
+      const ok = await fetch(base + '/api/rankings?category=umum&month=2026-11');
+      assert.equal(ok.status, 200);
+      const data = await ok.json();
+      assert.equal(data.enabled, true);
+      assert.equal(data.month, '2026-11');
+
+      const badCat = await fetch(base + '/api/rankings?category=invalid');
+      assert.equal(badCat.status, 400);
+      assert.equal((await badCat.json()).code, 'invalid_input');
+
+      const futureMonth = await fetch(base + '/api/rankings?category=umum&month=2099-01');
+      assert.equal(futureMonth.status, 400);
+      assert.equal((await futureMonth.json()).code, 'invalid_input');
+
+      // With trustProxyHops: 1, distinct XFF client IPs get independent rate limit windows
+      const r1 = await fetch(base + '/api/audit/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '203.0.113.10' },
+        body: JSON.stringify({ url: 'https://example.com', category: 'umum', strategy: 'MOBILE' }),
+      });
+      const r2 = await fetch(base + '/api/audit/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '203.0.113.11' },
+        body: JSON.stringify({ url: 'https://example.com', category: 'umum', strategy: 'MOBILE' }),
+      });
+      const r3 = await fetch(base + '/api/audit/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '203.0.113.11' },
+        body: JSON.stringify({ url: 'https://example.com', category: 'umum', strategy: 'MOBILE' }),
+      });
+      assert.equal(r1.status, 200);
+      assert.equal(r2.status, 200);
+      assert.equal(r3.status, 429);
+      assert.equal((await r3.json()).code, 'rate_limited');
+    }, { maxPerWindow: 1, trustProxyHops: 1 }, { ranking });
+  } finally {
+    ranking.close();
+  }
+});
+
+test('GET /api/badge.svg, /api/public-config, and /api/reports/:id work safely with valid/invalid inputs', async () => {
+  const ranking = createMonthlyRankingStore(':memory:', { now: () => new Date('2026-11-28T00:00:00Z') });
+  let savedReport: import('../src/types/audit.ts').AuditReport | null = null;
+  try {
+    await harness(
+      async (base) => {
+        const cfgRes = await fetch(base + '/api/public-config');
+        assert.equal(cfgRes.status, 200);
+        const cfg = await cfgRes.json();
+        assert.equal(cfg.adsense.enabled, true);
+        assert.equal(cfg.adsense.clientId, 'ca-pub-1234567890123456');
+        assert.equal(cfg.publicReportsEnabled, true);
+
+        const analyzeRes = await fetch(base + '/api/audit/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: 'https://example.com', category: 'umum', strategy: 'MOBILE' }),
+        });
+        const report = await analyzeRes.json();
+        assert.ok(report.deepDiagnostics?.robots);
+
+        const sharedRes = await fetch(base + '/api/reports/' + report.id);
+        assert.equal(sharedRes.status, 200);
+        assert.equal((await sharedRes.json()).id, report.id);
+        assert.equal((await fetch(base + '/api/reports/not-a-uuid')).status, 400);
+
+        const badge = await fetch(base + '/api/badge.svg?domain=example.com&category=umum');
+        assert.equal(badge.status, 200);
+        assert.match(badge.headers.get('content-type') || '', /image\/svg\+xml/);
+        const svg = await badge.text();
+        assert.match(svg, /72\.5 C/);
+
+        const badBadge = await fetch(base + '/api/badge.svg?domain=localhost');
+        assert.equal(badBadge.status, 400);
+      },
+      {
+        maxPerWindow: 30,
+        publicReportsEnabled: true,
+        publicConfig: {
+          adsense: {
+            enabled: true,
+            clientId: 'ca-pub-1234567890123456',
+            autoAds: true,
+            slots: { top: '111111', report: null, ranking: null, footer: null },
+          },
+          contactEmail: 'admin@juru.ai.id',
+          publicReportsEnabled: true,
+        },
+      },
+      {
+        ranking,
+        deepInspect: async () => ({
+          tls: { protocol: 'TLSv1.3', authorized: true, issuer: 'Test CA', validTo: '2027-01-01T00:00:00.000Z', daysRemaining: 34 },
+          httpRedirectsToHttps: true,
+          robots: { status: 200, present: true, allowsAll: true, sitemapCount: 1 },
+          sitemap: { status: 200, present: true, urlCount: 12 },
+          dom: null,
+        }),
+        persist: async (r) => {
+          savedReport = structuredClone(r);
+        },
+        readSaved: async (id) => (savedReport?.id === id ? savedReport : null),
+      },
+    );
+  } finally {
+    ranking.close();
+  }
+});
+
+test('3x/day domain quota caps live audits, serves last result seamlessly on 4th attempt, supports forceRefresh and GET /api/courts', async () => {
+  let clock = Date.parse('2026-11-28T10:00:00.000Z');
+  const dailyQuota = createDailyQuotaStore(':memory:', {
+    limit: 3,
+    timeZone: 'Asia/Jakarta',
+    now: () => clock,
+  });
+  const ranking = createMonthlyRankingStore(':memory:', {
+    timeZone: 'Asia/Jakarta',
+    now: () => new Date(clock),
+  });
+  let probeCalls = 0;
+
+  try {
+    await harness(
+      async (base) => {
+        const postAudit = async (forceRefresh = true, category: 'peradilan_umum' | 'umum' = 'peradilan_umum') => {
+          const res = await fetch(base + '/api/audit/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' },
+            body: JSON.stringify({ url: 'https://pn-demo.go.id/', category, strategy: 'MOBILE', forceRefresh }),
+          });
+          assert.equal(res.status, 200);
+          const events = (await res.text())
+            .trim()
+            .split('\n')
+            .map((line) => JSON.parse(line) as AuditStreamEvent);
+          const reportEvent = events.find(
+            (e): e is Extract<AuditStreamEvent, { type: 'report' }> => e.type === 'report',
+          );
+          assert.ok(reportEvent);
+          return reportEvent;
+        };
+
+        // Run 1..3 consume quota
+        const r1 = await postAudit(true, 'peradilan_umum');
+        assert.equal(r1.quota?.used, 1);
+        assert.equal(r1.quota?.limitReached, false);
+
+        const r2 = await postAudit(true, 'peradilan_umum');
+        assert.equal(r2.quota?.used, 2);
+
+        const r3 = await postAudit(true, 'peradilan_umum');
+        assert.equal(r3.quota?.used, 3);
+        assert.equal(r3.quota?.limitReached, true);
+        assert.equal(probeCalls, 3);
+
+        // 4th attempt does NOT probe upstream and serves last result cleanly
+        const r4 = await postAudit(true, 'peradilan_umum');
+        assert.equal(probeCalls, 3);
+        assert.equal(r4.cached, true);
+        assert.equal(r4.quota?.limitReached, true);
+        assert.equal(r4.quota?.servedFromLastResult, true);
+
+        // /api/courts merges static directory with live audited monthly score
+        const courtsRes = await fetch(base + '/api/courts');
+        assert.equal(courtsRes.status, 200);
+        const courtsData = await courtsRes.json();
+        const entry = courtsData.entries.find((c: { domain: string }) => c.domain === 'pn-demo.go.id');
+        assert.ok(entry);
+        assert.equal(entry.type, 'PN');
+        assert.equal(typeof entry.score, 'number');
+      },
+      { maxPerWindow: 30, maxDailyAudits: 20, maxDailyPerDomain: 3, cacheTtlMs: 60000, cooldownMs: 0 },
+      {
+        validate: async () => undefined,
+        measure: async () => ({
+          ...measured,
+          requestedUrl: 'https://pn-demo.go.id/',
+          finalUrl: 'https://pn-demo.go.id/',
+        }),
+        probe: async () => {
+          probeCalls += 1;
+          return {
+            url: 'https://pn-demo.go.id/',
+            html: '<html><body><a href="/visi-misi">Visi Misi</a></body></html>',
+            technicalSignals: { ...signals, title: 'PN Demo Resmi' },
+          };
+        },
+        verifyContent: async () => ({
+          visi_misi: { status: 'pass', evidenceUrl: 'https://pn-demo.go.id/visi-misi', value: '200 OK · HTML' },
+          profil_struktur: { status: 'pass', evidenceUrl: 'https://pn-demo.go.id/profil', value: '200 OK · HTML' },
+          lhkpn_lhkasn: { status: 'pass', evidenceUrl: 'https://elhkpn.kpk.go.id/', value: 'Portal resmi' },
+          anggaran_dipa: { status: 'pass', evidenceUrl: 'https://pn-demo.go.id/dipa', value: '200 OK · HTML' },
+          layanan_hukum: { status: 'pass', evidenceUrl: 'https://pn-demo.go.id/posbakum', value: '200 OK · HTML' },
+          informasi_perkara: { status: 'pass', evidenceUrl: 'https://sipp.pn-demo.go.id/', value: 'Portal resmi' },
+          panjar_biaya: { status: 'pass', evidenceUrl: 'https://pn-demo.go.id/panjar', value: '200 OK · HTML' },
+          maklumat_pelayanan: { status: 'pass', evidenceUrl: 'https://pn-demo.go.id/ptsp', value: '200 OK · HTML' },
+          pengaduan_siwas: { status: 'pass', evidenceUrl: 'https://siwas.mahkamahagung.go.id/', value: 'Portal resmi' },
+          survei_skm_ipk: { status: 'pass', evidenceUrl: 'https://pn-demo.go.id/skm', value: '200 OK · HTML' },
+        }),
+        ranking,
+        dailyQuota,
+        courtsDirectory: [
+          {
+            name: 'Pengadilan Negeri Demo',
+            domain: 'pn-demo.go.id',
+            type: 'PN',
+            city: 'Demo',
+            province: 'DKI Jakarta',
+            category: 'peradilan_umum',
+          },
+        ],
+      },
+    );
+  } finally {
+    dailyQuota.close();
+    ranking.close();
+  }
 });

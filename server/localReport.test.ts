@@ -6,8 +6,8 @@ const pageSpeed: PageSpeedMetrics = { performanceScore: 40, accessibilityScore: 
 const technicalSignals: TechnicalSignals = { httpsValid: true, statusCode: 200, title: 'Synthetic test', hasViewportMeta: true, securityHeaders: { hsts: false, xFrameOptions: false, xContentTypeOptions: false, csp: false }, responseTimeMs: 10 };
 test('local lab report scores are real but in a distinct methodology, never public ranking', () => {
   const report = buildMeasuredReport({ url: 'https://example.com/', category: 'umum', strategy: 'MOBILE', pageSpeed, technicalSignals });
-  assert.equal(report.totalScore, 70);
-  assert.equal(report.methodology, 'technical-local-v1');
+  assert.equal(report.totalScore, 58);
+  assert.equal(report.methodology, 'juru-score-v2-local');
   assert.equal(report.rankingEligible, false);
   assert.match(report.rankingReason!, /lokal/i);
 });

@@ -13,7 +13,7 @@ test('metrik kosong tidak menjadi nilai 0/50/100 dan tidak masuk ranking', () =>
   const report = reports.buildMeasuredReport({ url: 'https://example.com/', category: 'umum', strategy: 'MOBILE', pageSpeed: { ...metrics, performanceScore: null }, technicalSignals: signals });
   assert.equal(report.totalScore, null);
   assert.equal(report.rankingEligible, false);
-  assert.equal(report.measurementCoverage, 75);
+  assert.equal(report.measurementCoverage, 70);
 });
 
 test('ranking hanya homepage mobile dan respons sukses; halaman lain tetap mendapat laporan', () => {
@@ -33,14 +33,24 @@ test('laporan menolak ranking dan skor total bila identitas PageSpeed hilang ata
     assert.equal(report.rankingEligible, false);
     assert.equal(report.totalScore, null);
     assert.equal(report.pageSpeed.performanceScore, null);
-    assert.equal(report.measurementCoverage, 0);
+    assert.equal(report.measurementCoverage, 20);
   }
 });
 
-test('technical-v1 hanya menilai pengukuran, bukan skor AI atau dugaan kelengkapan konten', () => {
-  const report = reports.buildMeasuredReport({ url: 'https://example.com/', category: 'peradilan_agama', strategy: 'MOBILE', pageSpeed: metrics, technicalSignals: signals });
-  assert.equal(report.methodology, 'technical-v1');
-  assert.equal(report.totalScore, 70);
+test('juru-score-v2 hanya menilai pengukuran, bukan skor AI atau dugaan kelengkapan konten', () => {
+  const html = '<body>' + Array.from({ length: 10 }, (_, idx) => `<a href="/p-${idx}">Menu ${idx}</a>`).join('') + '</body>';
+  const umum = reports.buildMeasuredReport({ url: 'https://example.com/', category: 'umum', strategy: 'MOBILE', pageSpeed: metrics, technicalSignals: signals });
+  assert.equal(umum.methodology, 'juru-score-v2');
+  assert.equal(umum.totalScore, 64);
+  assert.equal(umum.rankingEligible, true);
+  assert.equal(umum.scorecard?.version, 'juru-score-v2');
+
+  const unverifiedPa = reports.buildMeasuredReport({ url: 'https://example.com/', category: 'peradilan_agama', strategy: 'MOBILE', pageSpeed: metrics, technicalSignals: signals });
+  assert.equal(unverifiedPa.totalScore, null);
+  assert.equal(unverifiedPa.rankingEligible, false);
+
+  const report = reports.buildMeasuredReport({ url: 'https://example.com/', category: 'peradilan_agama', strategy: 'MOBILE', html, pageSpeed: metrics, technicalSignals: signals });
+  assert.equal(report.methodology, 'juru-score-v2');
   assert.equal(report.rankingEligible, true);
   const content = report.pillarScores.find((p) => p.id === 'pilar_1_konten')!;
   assert.equal(content.score, null);

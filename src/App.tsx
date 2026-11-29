@@ -1,323 +1,719 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AuditForm, type AuditStepId } from './components/AuditForm';
+import { AdSlot } from './components/AdSlot';
+import { AuditForm, type RecentAuditChip } from './components/AuditForm';
+import { AUDIT_STEP_ORDER, AuditProgress, type StepState } from './components/AuditProgress';
 import { AuditReportView } from './components/AuditReportView';
+import { CompareView } from './components/CompareView';
+import { ConsentBanner } from './components/ConsentBanner';
 import { Header } from './components/Header';
-import { HistoryModal } from './components/HistoryModal';
-import { LeaderboardSection } from './components/LeaderboardSection';
-import { QuestBoard } from './components/QuestBoard';
-import { StandardsSection } from './components/StandardsSection';
-import { SupabaseModal } from './components/SupabaseModal';
-import {
-  fetchAuditHistory,
-  fetchRankings,
-  getSupabaseClient,
-  subscribeToRankings,
-} from './lib/supabase';
+import { InfoTip } from './components/InfoTip';
+import { LegalDialog, type LegalTab } from './components/LegalDialog';
+import { MethodologyDialog } from './components/MethodologyDialog';
+import { MonthlyRanking, type MonthlyBenchmark } from './components/MonthlyRanking';
+import { SpatialBackdrop } from './components/SpatialBackdrop';
+import { COURT_DIRECTORY } from './data/courts';
+import { LocaleProvider, useI18n, type TranslationKey } from './i18n';
+import { AuditRequestError, runAuditStream } from './lib/auditStream';
+import { DEFAULT_PUBLIC_CONFIG, fetchPublicConfig } from './lib/publicConfig';
+import { COURT_SERVICE_PATTERNS, gradeLetter, isCourtCategory } from './scoring/juruScore';
 import type {
   AuditCategory,
-  AuditHistoryEntry,
+  AuditErrorCode,
   AuditReport,
+  AuditStepId,
   AuditStrategy,
-  WebsiteRanking,
+  CourtDirectoryEntry,
+  DailyQuotaStatus,
+  PublicAppConfig,
 } from './types/audit';
 import { normalizeUrl } from './utils/auditLogic';
 
 const THEME_STORAGE_KEY = 'webaudit_theme';
+const RECENT_CHECKS_KEY = 'juru_recent_checks_v1';
+const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export async function requestTechnicalAudit(url: string, category: AuditCategory, strategy: AuditStrategy): Promise<AuditReport> {
-  const response = await fetch('/api/audit/analyze', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url, category, strategy }),
-  });
-  const report = await response.json();
-  if (!response.ok) throw new Error(report?.error || 'Gagal menjalankan audit teknis.');
-  return report;
+function loadRecentChecks(): RecentAuditChip[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(RECENT_CHECKS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.slice(0, 8).filter(
+      (item): item is RecentAuditChip =>
+        Boolean(item && typeof item.domain === 'string' && typeof item.url === 'string'),
+    );
+  } catch {
+    return [];
+  }
 }
 
-interface LocalAuditState {
-  rankings: WebsiteRanking[];
-  historyMap: Record<string, AuditHistoryEntry[]>;
+function createInitialSteps(): Record<AuditStepId, StepState> {
+  return Object.fromEntries(
+    AUDIT_STEP_ORDER.map((id) => [id, { status: 'pending' as const }]),
+  ) as Record<AuditStepId, StepState>;
 }
 
-const cohortKey = (domain: string, category: AuditCategory) => `${domain}:${category}`;
-const validScore = (score: unknown): score is number =>
-  typeof score === 'number' && Number.isFinite(score) && score >= 0 && score <= 100;
-
-export function addLocalAudit(state: LocalAuditState, report: AuditReport): LocalAuditState {
-  const metrics = report.pageSpeed;
-  if (report.cloudSynced || report.methodology !== 'technical-v1' || report.strategy !== 'MOBILE' ||
-      report.rankingEligible !== true || !validScore(report.totalScore) || metrics.source !== 'pagespeed' ||
-      ![metrics.performanceScore, metrics.accessibilityScore, metrics.bestPracticesScore, metrics.seoScore].every(validScore)) return state;
-
-  const key = cohortKey(report.domain, report.category);
-  const history = state.historyMap[key] ?? [];
-  if (history.some(entry => entry.id === report.id)) return state;
-  const entry: AuditHistoryEntry = {
-    id: report.id, domain: report.domain, site_name: report.siteName, category: report.category,
-    total_score: report.totalScore, grade: report.grade, pillar_scores: report.pillarScores,
-    findings_summary: report.executiveSummary, audited_at: report.auditedAt,
-  };
-  const entries = [...history, entry].sort((a, b) => a.audited_at.localeCompare(b.audited_at));
-  const latest = entries[entries.length - 1];
-  const previous = entries[entries.length - 2];
-  const ranking: WebsiteRanking = {
-    domain: latest.domain, site_name: latest.site_name ?? latest.domain, category: latest.category,
-    total_score: latest.total_score, score_delta: previous ? latest.total_score - previous.total_score : 0,
-    grade: latest.grade, audit_count: entries.length, last_audited_at: latest.audited_at,
-    pillar_scores: latest.pillar_scores, findings_summary: latest.findings_summary,
-  };
-  return {
-    rankings: [...state.rankings.filter(item => cohortKey(item.domain, item.category) !== key), ranking]
-      .sort((a, b) => b.total_score - a.total_score || cohortKey(a.domain, a.category).localeCompare(cohortKey(b.domain, b.category))),
-    historyMap: { ...state.historyMap, [key]: entries },
-  };
-}
-
-export default function App() {
+function AppContent() {
+  const { t } = useI18n();
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     if (typeof window === 'undefined') return 'light';
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (saved === 'dark' || saved === 'light') return saved;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'dark'
-      : 'light';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
 
-  // State konfigurasi & papan peringkat Supabase
-  const [isSupabaseConnected, setIsSupabaseConnected] = useState<boolean>(() =>
-    Boolean(getSupabaseClient()),
-  );
-  const [isRealtimeActive, setIsRealtimeActive] = useState(false);
-  const [isSupabaseModalOpen, setIsSupabaseModalOpen] = useState(false);
-  const [rankings, setRankings] = useState<WebsiteRanking[]>([]);
-  const [localAudits, setLocalAudits] = useState<LocalAuditState>({ rankings: [], historyMap: {} });
-  const [isLoadingRankings, setIsLoadingRankings] = useState(false);
-  const [rankingsError, setRankingsError] = useState<string | null>(null);
+  const [publicConfig, setPublicConfig] = useState<PublicAppConfig>(DEFAULT_PUBLIC_CONFIG);
+  const [courts, setCourts] = useState<CourtDirectoryEntry[]>(COURT_DIRECTORY);
+  const [recentChecks, setRecentChecks] = useState<RecentAuditChip[]>(loadRecentChecks);
+  const [benchmarks, setBenchmarks] = useState<Partial<Record<AuditCategory, MonthlyBenchmark>>>({});
 
-  // State formulir & proses audit
+  const [mode, setMode] = useState<'single' | 'compare'>('single');
   const [urlInput, setUrlInput] = useState('');
-  const [category, setCategory] = useState<AuditCategory>('peradilan_agama');
+  const [compareUrlInput, setCompareUrlInput] = useState('');
+  const [category, setCategory] = useState<AuditCategory>('umum');
   const [strategy, setStrategy] = useState<AuditStrategy>('MOBILE');
-  const [isAuditing, setIsAuditing] = useState(false);
-  const [auditStep, setAuditStep] = useState<AuditStepId>('idle');
-  const [auditError, setAuditError] = useState<string | null>(null);
+  const [phase, setPhase] = useState<'idle' | 'running' | 'complete'>('idle');
+  const [steps, setSteps] = useState<Record<AuditStepId, StepState>>(createInitialSteps);
+  const [isCached, setIsCached] = useState(false);
+  const [lastQuota, setLastQuota] = useState<DailyQuotaStatus | null>(null);
   const [currentReport, setCurrentReport] = useState<AuditReport | null>(null);
+  const [comparePair, setComparePair] = useState<[AuditReport, AuditReport] | null>(null);
+  const [errorCode, setErrorCode] = useState<AuditErrorCode | 'network' | null>(null);
+  const [errorOverride, setErrorOverride] = useState<string | null>(null);
+  const [rankingRefreshKey, setRankingRefreshKey] = useState(0);
+  const [isMethodologyOpen, setIsMethodologyOpen] = useState(false);
+  const [legalTab, setLegalTab] = useState<LegalTab>('about');
+  const [isLegalOpen, setIsLegalOpen] = useState(false);
+  const [isConsentOpen, setIsConsentOpen] = useState(false);
 
-  // State modal riwayat
-  const [historyTarget, setHistoryTarget] = useState<WebsiteRanking | null>(null);
-  const [historyEntries, setHistoryEntries] = useState<AuditHistoryEntry[]>([]);
-  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
-  const [historyError, setHistoryError] = useState<string | null>(null);
-
+  const abortRef = useRef<AbortController | null>(null);
   const reportRef = useRef<HTMLDivElement | null>(null);
+  const replayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Sinkronisasi class .dark pada <html>
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
 
-  const loadCloudRankings = useCallback(async () => {
-    const client = getSupabaseClient();
-    setIsSupabaseConnected(Boolean(client));
-
-    if (!client) {
-      setIsRealtimeActive(false);
-      setRankings([]);
-      setRankingsError(null);
-      return;
-    }
-
-    setIsLoadingRankings(true);
-    setRankingsError(null);
-    try {
-      const data = await fetchRankings();
-      setRankings(data);
-      setIsSupabaseConnected(true);
-    } catch (err) {
-      setRankingsError(
-        err instanceof Error ? err.message : 'Gagal memuat papan peringkat cloud.',
-      );
-    } finally {
-      setIsLoadingRankings(false);
-    }
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      const input = document.getElementById('audit-url-input') as HTMLInputElement | null;
+      input?.focus();
+      input?.select();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   useEffect(() => {
-    void loadCloudRankings();
+    const controller = new AbortController();
+    void fetchPublicConfig(controller.signal).then((cfg) => setPublicConfig(cfg));
 
-    const client = getSupabaseClient();
-    if (!client) {
-      setIsRealtimeActive(false);
-      return;
+    fetch('/api/courts', { signal: controller.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((payload: { entries?: CourtDirectoryEntry[] } | null) => {
+        if (payload?.entries && Array.isArray(payload.entries) && payload.entries.length > 0) {
+          setCourts(payload.entries);
+        }
+      })
+      .catch(() => {});
+
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const reportId = params.get('report')?.trim();
+      if (reportId && UUID_V4_RE.test(reportId)) {
+        fetch(`/api/reports/${encodeURIComponent(reportId)}`, { signal: controller.signal })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((loaded: AuditReport | null) => {
+            if (loaded && loaded.id) {
+              setCurrentReport(loaded);
+              setUrlInput(loaded.url);
+              setCategory(loaded.category);
+              setStrategy(loaded.strategy);
+            }
+          })
+          .catch(() => {});
+      }
+      const pageParam = params.get('page');
+      if (pageParam === 'about' || pageParam === 'privacy' || pageParam === 'terms' || pageParam === 'contact') {
+        setLegalTab(pageParam);
+        setIsLegalOpen(true);
+      }
     }
 
-    const unsubscribe = subscribeToRankings(() => {
-      void loadCloudRankings();
-    }, setIsRealtimeActive);
-
     return () => {
-      unsubscribe();
-      setIsRealtimeActive(false);
+      controller.abort();
+      abortRef.current?.abort();
+      if (replayTimerRef.current) clearTimeout(replayTimerRef.current);
     };
-  }, [loadCloudRankings, isSupabaseConnected]);
+  }, []);
 
-  const handleSupabaseConfigUpdated = () => {
-    const connected = Boolean(getSupabaseClient());
-    setIsSupabaseConnected(connected);
-    if (connected) {
-      void loadCloudRankings();
-    } else {
-      setRankings([]);
+  const recordRecentCheck = (report: AuditReport) => {
+    const chip: RecentAuditChip = {
+      domain: report.domain,
+      url: report.url,
+      category: report.category,
+      score: report.totalScore,
+      grade: report.scorecard?.grade ?? gradeLetter(report.totalScore),
+      auditedAt: report.auditedAt,
+    };
+    setRecentChecks((prev) => {
+      const next = [
+        chip,
+        ...prev.filter((item) => !(item.domain === chip.domain && item.category === chip.category)),
+      ].slice(0, 8);
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.setItem(RECENT_CHECKS_KEY, JSON.stringify(next));
+        } catch {
+          // ignore quota error
+        }
+      }
+      return next;
+    });
+  };
+
+  const clearRecentChecks = () => {
+    setRecentChecks([]);
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem(RECENT_CHECKS_KEY);
+      } catch {
+        // ignore storage error
+      }
     }
   };
 
-  const runAudit = async (overrideUrl?: string, overrideCategory?: AuditCategory) => {
+  const buildStepData = (report: AuditReport): Record<AuditStepId, Record<string, unknown>> => ({
+    resolve: { host: report.domain },
+    fetch: { status: report.technicalSignals.statusCode, ms: report.technicalSignals.responseTimeMs },
+    security: {
+      score: report.scorecard?.pillars.find((p) => p.id === 'security')?.score ?? null,
+    },
+    content: isCourtCategory(report.category)
+      ? {
+          found:
+            report.scorecard?.pillars
+              .find((p) => p.id === 'publicService')
+              ?.checks.filter((c) => c.status === 'pass').length ?? 0,
+          total: COURT_SERVICE_PATTERNS.length,
+          verifiable:
+            report.scorecard?.pillars.find((p) => p.id === 'publicService')?.score !== null,
+        }
+      : {
+          title: Boolean(report.technicalSignals.title),
+          description: Boolean(report.technicalSignals.metaDescription),
+          lang: Boolean(report.technicalSignals.modernWeb?.hasLangAttribute),
+          viewport: Boolean(report.technicalSignals.hasViewportMeta),
+        },
+    lighthouse: {
+      performance: report.pageSpeed.performanceScore,
+      accessibility: report.pageSpeed.accessibilityScore,
+      bestPractices: report.pageSpeed.bestPracticesScore,
+      seo: report.pageSpeed.seoScore,
+    },
+    score: {
+      total: report.totalScore,
+      grade: report.scorecard?.grade ?? null,
+    },
+    save: { ranked: Boolean(report.rankingEligible) },
+  });
+
+  const buildDoneSteps = (report: AuditReport): Record<AuditStepId, StepState> => {
+    const stepData = buildStepData(report);
+    const now = Date.now();
+    return Object.fromEntries(
+      AUDIT_STEP_ORDER.map((id) => [
+        id,
+        {
+          status: (id === 'lighthouse' && report.pageSpeed.source === 'server_probe'
+            ? 'failed'
+            : 'done') as StepState['status'],
+          data: stepData[id],
+          endedAt: now,
+        },
+      ]),
+    ) as Record<AuditStepId, StepState>;
+  };
+
+  const replayCachedSteps = (report: AuditReport, quota?: DailyQuotaStatus) => {
+    let idx = 0;
+    const stepData = buildStepData(report);
+
+    const advance = () => {
+      if (idx >= AUDIT_STEP_ORDER.length) {
+        setPhase('complete');
+        setLastQuota(quota ?? null);
+        setCurrentReport(report);
+        setComparePair(null);
+        recordRecentCheck(report);
+        if (report.rankingEligible) {
+          setRankingRefreshKey((k) => k + 1);
+        }
+        setTimeout(() => {
+          reportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 650);
+        return;
+      }
+      const id = AUDIT_STEP_ORDER[idx];
+      idx += 1;
+      setSteps((prev) => ({
+        ...prev,
+        [id]: { status: 'done', data: stepData[id], endedAt: Date.now() },
+      }));
+      replayTimerRef.current = setTimeout(advance, 120);
+    };
+    advance();
+  };
+
+  const executeSingleStream = async (
+    normalizedUrl: string,
+    targetCategory: AuditCategory,
+    controller: AbortController,
+    trackSteps: boolean,
+    forceRefresh?: boolean,
+  ): Promise<{
+    report: AuditReport;
+    cached: boolean;
+    hadStepEvents: boolean;
+    quota?: DailyQuotaStatus;
+  }> => {
+    let resultReport: AuditReport | null = null;
+    let wasCached = false;
+    let hadStepEvents = false;
+    let resultQuota: DailyQuotaStatus | undefined;
+
+    await runAuditStream({
+      url: normalizedUrl,
+      category: targetCategory,
+      strategy,
+      forceRefresh,
+      signal: controller.signal,
+      onEvent: (event) => {
+        if (event.type === 'step') {
+          hadStepEvents = true;
+          if (trackSteps) {
+            const now = Date.now();
+            setSteps((prev) => ({
+              ...prev,
+              [event.step]: {
+                status: event.status,
+                data: event.data ?? prev[event.step]?.data,
+                startedAt: event.status === 'running' ? now : prev[event.step]?.startedAt,
+                endedAt: event.status !== 'running' ? now : undefined,
+              },
+            }));
+          }
+        } else if (event.type === 'report') {
+          resultReport = event.report;
+          wasCached = Boolean(event.cached);
+          resultQuota = event.quota;
+        } else if (event.type === 'error') {
+          throw new AuditRequestError(event.error, event.code);
+        }
+      },
+    });
+
+    if (!resultReport) {
+      throw new AuditRequestError('Laporan tidak lengkap.', 'server_error');
+    }
+    return { report: resultReport, cached: wasCached, hadStepEvents, quota: resultQuota };
+  };
+
+  const runAudit = async (
+    overrideUrl?: string,
+    overrideCategory?: AuditCategory,
+    overrideCompareUrl?: string,
+    forceRefresh?: boolean,
+  ) => {
     const targetInput = overrideUrl ?? urlInput;
     const targetCategory = overrideCategory ?? category;
 
-    setAuditError(null);
+    setErrorCode(null);
+    setErrorOverride(null);
 
-    let normalizedUrl: string;
+    let normalizedA: string;
     try {
-      normalizedUrl = normalizeUrl(targetInput);
+      normalizedA = normalizeUrl(targetInput);
     } catch (err) {
-      setAuditError(err instanceof Error ? err.message : 'Format URL tidak valid.');
+      setErrorCode('invalid_input');
+      setErrorOverride(err instanceof Error ? err.message : null);
       return;
     }
 
-    setIsAuditing(true);
-    setAuditStep('pagespeed');
-    try {
-      const baseReport = await requestTechnicalAudit(normalizedUrl, targetCategory, strategy);
-      setAuditStep('sync');
-      if (baseReport.cloudSynced) await loadCloudRankings();
-      else setLocalAudits(previous => addLocalAudit(previous, baseReport));
+    let normalizedB: string | null = null;
+    const compareTarget = overrideCompareUrl ?? (mode === 'compare' && !overrideUrl ? compareUrlInput : null);
+    if (compareTarget !== null) {
+      try {
+        normalizedB = normalizeUrl(compareTarget);
+      } catch (err) {
+        setErrorCode('invalid_input');
+        setErrorOverride(err instanceof Error ? err.message : null);
+        return;
+      }
+    }
 
-      setCurrentReport(baseReport);
-      setTimeout(() => {
-        reportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 100);
-    } catch (err) {
-      setAuditError(
-        err instanceof Error
-          ? err.message
-          : 'Terjadi kesalahan saat memproses audit website.',
+    abortRef.current?.abort();
+    if (replayTimerRef.current) clearTimeout(replayTimerRef.current);
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    setPhase('running');
+    setIsCached(false);
+    setLastQuota(null);
+    setSteps(createInitialSteps());
+
+    try {
+      if (normalizedB) {
+        const resA = await executeSingleStream(normalizedA, targetCategory, controller, true, forceRefresh);
+        if (controller.signal.aborted) return;
+        setSteps(createInitialSteps());
+        const resB = await executeSingleStream(normalizedB, targetCategory, controller, true, forceRefresh);
+        if (controller.signal.aborted) return;
+
+        if (resB.cached || !resB.hadStepEvents) {
+          setSteps(buildDoneSteps(resB.report));
+        }
+        setIsCached(Boolean(resA.cached && resB.cached));
+        setLastQuota(resB.quota ?? resA.quota ?? null);
+        setPhase('complete');
+        setComparePair([resA.report, resB.report]);
+        setCurrentReport(null);
+        recordRecentCheck(resA.report);
+        recordRecentCheck(resB.report);
+        if (resA.report.rankingEligible || resB.report.rankingEligible) {
+          setRankingRefreshKey((k) => k + 1);
+        }
+        setTimeout(() => {
+          reportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 650);
+        return;
+      }
+
+      const { report, cached, hadStepEvents, quota } = await executeSingleStream(
+        normalizedA,
+        targetCategory,
+        controller,
+        true,
+        forceRefresh,
       );
-    } finally {
-      setIsAuditing(false);
-      setAuditStep('idle');
+      if (controller.signal.aborted) return;
+      if (cached) {
+        setIsCached(true);
+        replayCachedSteps(report, quota);
+      } else {
+        if (!hadStepEvents) {
+          setSteps(buildDoneSteps(report));
+        }
+        setLastQuota(quota ?? null);
+        setPhase('complete');
+        setCurrentReport(report);
+        setComparePair(null);
+        recordRecentCheck(report);
+        if (report.rankingEligible) {
+          setRankingRefreshKey((k) => k + 1);
+        }
+        setTimeout(() => {
+          reportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 650);
+      }
+    } catch (err) {
+      if (controller.signal.aborted) {
+        setPhase('idle');
+        return;
+      }
+      if (err instanceof AuditRequestError) {
+        setErrorCode(err.code);
+      } else {
+        setErrorCode('network');
+      }
+      setPhase('idle');
     }
   };
 
-  const handleReaudit = (domain: string, itemCategory: AuditCategory) => {
-    const targetUrl = `https://${domain}`;
+  const handleCancel = () => {
+    abortRef.current?.abort();
+    if (replayTimerRef.current) clearTimeout(replayTimerRef.current);
+    setPhase('idle');
+  };
+
+  const handleReanalyze = (targetUrl: string, targetCategory: AuditCategory, forceRefresh = true) => {
+    setMode('single');
     setUrlInput(targetUrl);
-    setCategory(itemCategory);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    void runAudit(targetUrl, itemCategory);
+    setCategory(targetCategory);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    void runAudit(targetUrl, targetCategory, undefined, forceRefresh);
   };
 
-  const handleViewHistory = async (ranking: WebsiteRanking) => {
-    setHistoryTarget(ranking);
-    setHistoryError(null);
+  const handleCompareWith = (report: AuditReport) => {
+    setMode('compare');
+    setUrlInput(report.url);
+    setCategory(report.category);
+    setCompareUrlInput('');
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('audit-compare-input')?.focus();
+    }
+  };
 
-    const client = getSupabaseClient();
-    if (!client) {
-      const localEntries = localAudits.historyMap[cohortKey(ranking.domain, ranking.category)] ?? [];
-      setHistoryEntries(localEntries);
+  const handleCompareWithDomain = (report: AuditReport, targetDomain: string) => {
+    const targetUrl = `https://${targetDomain}`;
+    setMode('compare');
+    setUrlInput(report.url);
+    setCompareUrlInput(targetUrl);
+    setCategory(report.category);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    void runAudit(report.url, report.category, targetUrl);
+  };
+
+  const handleQuickCompare = (targetUrl: string, targetCategory: AuditCategory) => {
+    if (currentReport) {
+      const cat = currentReport.category;
+      setMode('compare');
+      setUrlInput(currentReport.url);
+      setCompareUrlInput(targetUrl);
+      setCategory(cat);
+      void runAudit(currentReport.url, cat, targetUrl);
       return;
     }
+    setMode('compare');
+    setCompareUrlInput(targetUrl);
+    setCategory(targetCategory);
+    document.getElementById('audit-url-input')?.focus();
+  };
 
-    setIsLoadingHistory(true);
-    try {
-      const rows = await fetchAuditHistory(ranking.domain, ranking.category);
-      setHistoryEntries(rows);
-    } catch (err) {
-      setHistoryError(
-        err instanceof Error ? err.message : 'Gagal memuat riwayat dari Supabase.',
-      );
-      setHistoryEntries([]);
-    } finally {
-      setIsLoadingHistory(false);
+  const handleTestAnother = () => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const input = document.getElementById('audit-url-input') as HTMLInputElement | null;
+      input?.focus();
+      input?.select();
     }
   };
+
+  const handleBenchmarkChange = useCallback((bm: MonthlyBenchmark) => {
+    setBenchmarks((prev) => ({ ...prev, [bm.category]: bm }));
+  }, []);
+
+  const handleAuditFromRanking = (domain: string, targetCategory: AuditCategory) => {
+    const targetUrl = `https://${domain}`;
+    setMode('single');
+    setUrlInput(targetUrl);
+    setCategory(targetCategory);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    void runAudit(targetUrl, targetCategory);
+  };
+
+  const openLegal = (tab: LegalTab) => {
+    setLegalTab(tab);
+    setIsLegalOpen(true);
+  };
+
+  const resolvedError = errorOverride
+    ? errorOverride
+    : errorCode
+      ? t(`errors.${errorCode}` as TranslationKey)
+      : null;
+
+  const activeBenchmark = benchmarks[currentReport?.category ?? category] ?? null;
 
   return (
-    <div id="top" className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div id="top" className="relative min-h-screen overflow-x-clip text-[var(--text)]">
+      <SpatialBackdrop theme={theme} isAuditing={phase === 'running'} />
       <Header
         theme={theme}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-        isSupabaseConnected={isSupabaseConnected}
-        onOpenSupabaseModal={() => setIsSupabaseModalOpen(true)}
+        onOpenMethodology={() => setIsMethodologyOpen(true)}
       />
 
-      <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-        <QuestBoard />
-        <AuditForm
-          url={urlInput}
-          onUrlChange={setUrlInput}
-          category={category}
-          onCategoryChange={setCategory}
-          strategy={strategy}
-          onStrategyChange={setStrategy}
-          isAuditing={isAuditing}
-          currentStep={auditStep}
-          errorMessage={auditError}
-          onSubmit={() => void runAudit()}
-        />
+      <main className="relative z-10 juru-container py-10 sm:py-16 space-y-16 sm:space-y-24">
+        <div>
+          <AuditForm
+            mode={mode}
+            onModeChange={setMode}
+            url={urlInput}
+            onUrlChange={setUrlInput}
+            compareUrl={compareUrlInput}
+            onCompareUrlChange={setCompareUrlInput}
+            category={category}
+            onCategoryChange={setCategory}
+            strategy={strategy}
+            onStrategyChange={setStrategy}
+            isAuditing={phase === 'running'}
+            errorMessage={resolvedError}
+            onSubmit={(oUrl, oCat) => void runAudit(oUrl, oCat)}
+            onCancel={handleCancel}
+            courts={courts}
+            recentChecks={recentChecks}
+            onClearRecentChecks={clearRecentChecks}
+            onQuickCompare={handleQuickCompare}
+            topRankedDomain={benchmarks[category]?.topDomain ?? null}
+          />
 
-        {currentReport && (
+          {phase !== 'idle' && (
+            <AuditProgress
+              category={category}
+              steps={steps}
+              isRunning={phase === 'running'}
+              isComplete={phase === 'complete'}
+              cached={isCached}
+              quota={lastQuota}
+            />
+          )}
+        </div>
+
+        <AdSlot config={publicConfig.adsense} placement="top" />
+
+        {comparePair ? (
           <div ref={reportRef}>
-            <AuditReportView
-              report={currentReport}
-              onOpenSupabaseModal={() => setIsSupabaseModalOpen(true)}
+            <CompareView
+              reportA={comparePair[0]}
+              reportB={comparePair[1]}
+              onClose={() => {
+                setCurrentReport(comparePair[0]);
+                setComparePair(null);
+              }}
             />
           </div>
+        ) : (
+          currentReport && (
+            <div ref={reportRef}>
+              <AuditReportView
+                report={currentReport}
+                quota={lastQuota}
+                monthlyBenchmark={activeBenchmark}
+                onReanalyze={handleReanalyze}
+                onCompareWith={handleCompareWith}
+                onCompareWithDomain={handleCompareWithDomain}
+                onTestAnother={handleTestAnother}
+                adsenseConfig={publicConfig.adsense}
+                publicReportsEnabled={publicConfig.publicReportsEnabled}
+              />
+            </div>
+          )
         )}
 
-        <details className="secondary-panel" id="ranking-panel"><summary>Peringkat teknis <span>opsional</span></summary>
-        <LeaderboardSection
-          rankings={isSupabaseConnected ? rankings : localAudits.rankings}
-          isLoading={isLoadingRankings}
-          isSupabaseConnected={isSupabaseConnected}
-          isRealtimeActive={isRealtimeActive}
-          errorMessage={rankingsError}
-          onReaudit={handleReaudit}
-          onViewHistory={(item) => void handleViewHistory(item)}
-          onOpenSupabaseModal={() => setIsSupabaseModalOpen(true)}
+        {(currentReport || comparePair) && (
+          <AdSlot config={publicConfig.adsense} placement="ranking" />
+        )}
+
+        <MonthlyRanking
+          refreshKey={rankingRefreshKey}
+          activeCategory={category}
+          onBenchmarkChange={handleBenchmarkChange}
+          onAuditDomain={handleAuditFromRanking}
         />
 
-        </details>
-        <details className="secondary-panel" id="methodology-panel"><summary>Metode &amp; standar</summary><StandardsSection /></details>
+        <AdSlot config={publicConfig.adsense} placement="footer" format="auto" />
       </main>
 
-      <footer className="print:hidden border-t border-slate-200 bg-white py-6 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <span>
-            Juru Website · Pemeriksaan teknis &amp; checklist pendamping
-          </span>
-          <span>
-            Bukan audit resmi, sertifikasi keamanan, atau jaminan kepatuhan.
-          </span>
+      <footer className="print:hidden relative z-10 border-t border-[var(--border)] bg-[var(--bg)]/85 py-8 text-xs text-[var(--text-3)]">
+        <div className="juru-container flex flex-wrap items-center justify-between gap-4">
+          <span>{t('footer.copy')}</span>
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={() => openLegal('about')}
+              className="text-[var(--text-2)] hover:text-[var(--text)] cursor-pointer"
+            >
+              {t('footer.about')}
+            </button>
+            <button
+              type="button"
+              onClick={() => openLegal('privacy')}
+              className="text-[var(--text-2)] hover:text-[var(--text)] cursor-pointer"
+            >
+              {t('footer.privacy')}
+            </button>
+            <button
+              type="button"
+              onClick={() => openLegal('terms')}
+              className="text-[var(--text-2)] hover:text-[var(--text)] cursor-pointer"
+            >
+              {t('footer.terms')}
+            </button>
+            <button
+              type="button"
+              onClick={() => openLegal('contact')}
+              className="text-[var(--text-2)] hover:text-[var(--text)] cursor-pointer"
+            >
+              {t('footer.contact')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsConsentOpen(true)}
+              className="text-[var(--text-2)] hover:text-[var(--text)] cursor-pointer"
+            >
+              {t('footer.cookies')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsMethodologyOpen(true)}
+              className="text-[var(--text-2)] hover:text-[var(--text)] cursor-pointer"
+            >
+              {t('nav.methodology')}
+            </button>
+            <span className="inline-flex items-center text-[var(--text-2)]">
+              <span>{t('footer.disclaimerLabel')}</span>
+              <InfoTip label={t('footer.disclaimerLabel')} align="right">
+                {t('footer.disclaimerInfo')}
+              </InfoTip>
+            </span>
+          </div>
         </div>
       </footer>
 
-      <SupabaseModal
-        isOpen={isSupabaseModalOpen}
-        onClose={() => setIsSupabaseModalOpen(false)}
-        onConfigUpdated={handleSupabaseConfigUpdated}
+      <MethodologyDialog
+        open={isMethodologyOpen}
+        onClose={() => setIsMethodologyOpen(false)}
       />
 
-      <HistoryModal
-        ranking={historyTarget}
-        history={historyEntries}
-        isLoading={isLoadingHistory}
-        errorMessage={historyError}
-        onClose={() => setHistoryTarget(null)}
+      <LegalDialog
+        open={isLegalOpen}
+        activeTab={legalTab}
+        onTabChange={setLegalTab}
+        onClose={() => setIsLegalOpen(false)}
+        contactEmail={publicConfig.contactEmail}
+      />
+
+      <ConsentBanner
+        forceOpen={isConsentOpen}
+        onResolved={() => setIsConsentOpen(false)}
+        onOpenPrivacy={() => {
+          setIsConsentOpen(false);
+          openLegal('privacy');
+        }}
       />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <LocaleProvider>
+      <AppContent />
+    </LocaleProvider>
   );
 }

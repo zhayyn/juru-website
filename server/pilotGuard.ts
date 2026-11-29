@@ -3,15 +3,35 @@ import type { RequestHandler } from 'express';
 
 type PilotConfig = { accessToken: string | null; allowedTargets: string[] };
 
-export function createPilotGate(config: PilotConfig): RequestHandler {
+const PRODUCTION_CSP =
+  "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+
+const ADSENSE_CSP =
+  "default-src 'self'; " +
+  "img-src 'self' data: https:; " +
+  "style-src 'self' 'unsafe-inline'; " +
+  "script-src 'self' https://pagead2.googlesyndication.com https://partner.googleadservices.com https://tpc.googlesyndication.com https://www.googletagservices.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://fundingchoicesmessages.google.com; " +
+  "frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.google.com https://fundingchoicesmessages.google.com; " +
+  "connect-src 'self' https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://fundingchoicesmessages.google.com; " +
+  "font-src 'self' data: https://fonts.gstatic.com; " +
+  "object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+
+export function createPilotGate(
+  config: PilotConfig,
+  options: { isProduction?: boolean; adsenseEnabled?: boolean } = {},
+): RequestHandler {
   const expected = config.accessToken === null ? null : Buffer.from(`prakom:${config.accessToken}`, 'utf8');
   return (req, res, next) => {
-    res.set({
+    const headers: Record<string, string> = {
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
       'X-Frame-Options': 'DENY',
-    });
+    };
+    if (options.isProduction) {
+      headers['Content-Security-Policy'] = options.adsenseEnabled ? ADSENSE_CSP : PRODUCTION_CSP;
+    }
+    res.set(headers);
     if (expected === null || (req.method === 'GET' && req.originalUrl.split('?')[0] === '/api/health')) {
       next();
       return;
@@ -55,6 +75,17 @@ function isDomain(host: string): boolean {
 }
 
 export function parsePilotConfig(env: NodeJS.ProcessEnv): PilotConfig {
+  const host = env.HOST || '127.0.0.1';
+  const explicitHosts = (env.ALLOWED_HOSTS || '').split(',').map(value => value.trim()).filter(Boolean);
+  const isLoopback = ['127.0.0.1', 'localhost', '::1'].includes(host);
+
+  if (env.PUBLIC_MODE === 'true') {
+    if (!isLoopback && !explicitHosts.length) {
+      throw new Error('Non-loopback public binding requires explicit ALLOWED_HOSTS.');
+    }
+    return { accessToken: null, allowedTargets: [] };
+  }
+
   const accessToken = env.PILOT_ACCESS_TOKEN || null;
   if (accessToken !== null && (accessToken.length < 24 || !accessToken.trim() || /[:\x00-\x1f\x7f]/.test(accessToken))) {
     throw new Error('Invalid pilot access token configuration.');
@@ -64,10 +95,7 @@ export function parsePilotConfig(env: NodeJS.ProcessEnv): PilotConfig {
   const targets = rawTargets ? rawTargets.split(',').map(value => value.trim().toLowerCase()) : [];
   if (targets.some(value => !isDomain(value))) throw new Error('Invalid pilot target configuration.');
   const allowedTargets = [...new Set(targets)];
-  const host = env.HOST || '127.0.0.1';
-  const explicitHosts = (env.ALLOWED_HOSTS || '').split(',').map(value => value.trim()).filter(Boolean);
-  if (!['127.0.0.1', 'localhost', '::1'].includes(host)
-    && (!accessToken || !explicitHosts.length || !allowedTargets.length)) {
+  if (!isLoopback && (!accessToken || !explicitHosts.length || !allowedTargets.length)) {
     throw new Error('Non-loopback pilot binding requires explicit access and host/target allowlists.');
   }
   return { accessToken, allowedTargets };

@@ -142,3 +142,42 @@ test('real SQLite report survives close and reopen with full nulls and metadata'
   assert.equal(readFileSync(path).subarray(0,16).toString(),'SQLite format 3\0');
   const db=new DatabaseSync(path); assert.equal(db.prepare('SELECT COUNT(*) AS n FROM audits').get()?.n,1); db.close();
 });
+
+test('deepDiagnostics and scorecard persist cleanly in SQLite without false rejection', () => {
+  const path = databasePath();
+  const base = fixture(10);
+  const full = buildMeasuredReport({
+    url: base.url,
+    category: 'umum',
+    strategy: 'MOBILE',
+    html: '<html><head><link rel="canonical" href="https://court.example/"></head><body><h1>Court</h1></body></html>',
+    pageSpeed: base.pageSpeed,
+    technicalSignals: base.technicalSignals,
+    deepDiagnostics: {
+      tls: { protocol: 'TLSv1.3', authorized: true, issuer: 'Test CA', validTo: '2027-01-01T00:00:00.000Z', daysRemaining: 40 },
+      httpRedirectsToHttps: true,
+      robots: { status: 200, present: true, allowsAll: true, sitemapCount: 1 },
+      sitemap: { status: 200, present: true, urlCount: 5 },
+      dom: {
+        htmlBytes: 120,
+        canonicalUrl: 'https://court.example/',
+        h1Count: 1,
+        imagesTotal: 2,
+        imagesMissingAlt: 0,
+        externalScripts: 0,
+        stylesheets: 1,
+        openGraph: { title: true, description: true, image: true, url: true },
+        twitterCard: true,
+        structuredDataTypes: ['WebSite'],
+        faviconPresent: true,
+      },
+    },
+  });
+  const store = storeModule.createAuditStore(path);
+  try {
+    assert.equal(store.save(full).status, 'saved');
+    assert.deepEqual(store.get(full.id)?.deepDiagnostics, full.deepDiagnostics);
+  } finally {
+    store.close();
+  }
+});

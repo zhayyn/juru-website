@@ -32,8 +32,8 @@ function validTimestamp(value: unknown): boolean {
 }
 
 function validReport(report: RankingPublishReport): boolean {
-  if (!report || report.rankingEligible !== true || !score(report.totalScore) || report.strategy !== 'MOBILE' || report.methodology !== 'technical-v1') return false;
-  if (typeof report.domain !== 'string' || !DOMAIN.test(report.domain) || !['umum', 'peradilan_agama'].includes(report.category) || !validTimestamp(report.auditedAt)) return false;
+  if (!report || report.rankingEligible !== true || !score(report.totalScore) || report.strategy !== 'MOBILE' || report.methodology !== 'juru-score-v2') return false;
+  if (typeof report.domain !== 'string' || !DOMAIN.test(report.domain) || !['umum', 'peradilan_agama', 'peradilan_umum'].includes(report.category) || !validTimestamp(report.auditedAt)) return false;
   if (!text(report.siteName, 300) || !text(report.grade, 32) || !text(report.executiveSummary, 10000)) return false;
   if (!Array.isArray(report.pillarScores) || report.pillarScores.length < 1 || report.pillarScores.length > 64) return false;
   const ids = new Set<string>();

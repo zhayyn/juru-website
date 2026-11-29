@@ -270,10 +270,28 @@ export function extractJsonFromGeminiText(rawText: string): Record<string, unkno
   throw new Error('Gagal mengurai struktur JSON dari hasil analisis AI.');
 }
 
+export function decodeHtmlEntities(value: string): string {
+  const named: Record<string, string> = {
+    amp: '&',
+    lt: '<',
+    gt: '>',
+    quot: '"',
+    apos: "'",
+    nbsp: ' ',
+    ndash: '–',
+    mdash: '—',
+  };
+  return value.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|ndash|mdash);/gi, (entity, key: string) => {
+    if (!key.startsWith('#')) return named[key.toLowerCase()] ?? entity;
+    const num = key[1].toLowerCase() === 'x' ? parseInt(key.slice(2), 16) : Number(key.slice(1));
+    return num > 0 && num <= 0x10ffff && !(num >= 0xd800 && num <= 0xdfff) ? String.fromCodePoint(num) : entity;
+  });
+}
+
 export function formatCategoryLabel(category: AuditCategory): string {
-  return category === 'peradilan_agama'
-    ? 'Peradilan Agama'
-    : 'Website Umum';
+  if (category === 'peradilan_agama') return 'Peradilan Agama';
+  if (category === 'peradilan_umum') return 'Peradilan Umum';
+  return 'Website Umum';
 }
 
 export function formatDateTimeId(isoDate: string): string {
@@ -351,5 +369,52 @@ export function buildCsvExport(rankings: WebsiteRanking[]): string {
     ...rows.map((row) => row.map(escapeCsvCell).join(',')),
   ];
 
+  return `\uFEFF${csvLines.join('\r\n')}`;
+}
+
+export interface MonthlyCsvEntry {
+  rank: number;
+  siteName: string;
+  domain: string;
+  score: number;
+  grade: string;
+  delta: number | null;
+  days: number;
+  lastAuditedAt: string;
+}
+
+export function buildMonthlyCsvExport(
+  entries: MonthlyCsvEntry[],
+  month: string,
+  category: AuditCategory,
+): string {
+  const headers = [
+    'Peringkat',
+    'Bulan (UTC)',
+    'Kategori',
+    'Nama Website',
+    'Domain',
+    'Skor Rata-rata',
+    'Predikat',
+    'Perubahan',
+    'Hari Diuji',
+    'Audit Terakhir',
+  ];
+  const rows = entries.map((item) => [
+    item.rank,
+    month,
+    formatCategoryLabel(category),
+    decodeHtmlEntities(item.siteName),
+    item.domain,
+    item.score.toFixed(1),
+    item.grade,
+    item.delta === null ? '' : item.delta,
+    item.days,
+    formatDateTimeId(item.lastAuditedAt),
+  ]);
+  const csvLines = [
+    headers.map(escapeCsvCell).join(','),
+    ...rows.map((row) => row.map(escapeCsvCell).join(',')),
+  ];
   return `\uFEFF${csvLines.join('\r\n')}`;
 }

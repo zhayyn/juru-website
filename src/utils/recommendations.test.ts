@@ -89,3 +89,79 @@ test('sinyal web modern yang belum terpenuhi menghasilkan saran deterministik ya
   }
   assert.equal(result.find((item) => item.id === 'modern-sri')!.severity, 'Sedang');
 });
+
+test('english locale and scorecard-driven actions translate cleanly without duplicates', () => {
+  const result = recommendations.buildImprovementPlan(
+    {
+      pageSpeed: { ...metrics, lcpMs: 3200 },
+      technicalSignals: { ...signals, securityHeaders: { ...signals.securityHeaders, csp: false } },
+      pillarScores: [],
+      findings: [],
+      scorecard: {
+        version: 'juru-score-v2',
+        category: 'peradilan_agama',
+        total: null,
+        grade: null,
+        coverage: 50,
+        complete: false,
+        pillars: [
+          {
+            id: 'security',
+            weight: 0.15,
+            score: 70,
+            checks: [
+              { id: 'csp', status: 'warn', points: 5, maxPoints: 20 },
+              { id: 'referrerPolicy', status: 'fail', points: 0, maxPoints: 10 },
+            ],
+          },
+          {
+            id: 'publicService',
+            weight: 0.25,
+            score: 88.9,
+            checks: [
+              { id: 'informasi_perkara', status: 'fail', points: 0, maxPoints: 1 },
+            ],
+          },
+        ],
+      },
+    },
+    'en',
+  );
+  assert.ok(result.some((a) => a.id === 'header-referrer' && /Referrer Policy/i.test(a.area)));
+  assert.ok(result.some((a) => a.id === 'court-link-informasi_perkara' && a.severity === 'Tinggi'));
+  assert.match(result.find((a) => a.id === 'technical-lcp')!.issue, /Measured lab LCP/);
+});
+
+test('deepDiagnostics generates actionable recommendations for TLS, redirect, robots, alt text, and OG tags', () => {
+  const result = recommendations.buildImprovementPlan(
+    {
+      pageSpeed: metrics,
+      technicalSignals: { ...signals, hasViewportMeta: true },
+      pillarScores: [],
+      findings: [],
+      deepDiagnostics: {
+        tls: { protocol: 'TLSv1.2', authorized: false, issuer: 'Test', validTo: null, daysRemaining: 5 },
+        httpRedirectsToHttps: false,
+        robots: { status: 200, present: true, allowsAll: false, sitemapCount: 0 },
+        sitemap: { status: 404, present: false, urlCount: null },
+        dom: {
+          htmlBytes: 1000,
+          canonicalUrl: null,
+          h1Count: 0,
+          imagesTotal: 4,
+          imagesMissingAlt: 2,
+          externalScripts: 1,
+          stylesheets: 1,
+          openGraph: { title: false, description: false, image: false, url: false },
+          twitterCard: false,
+          structuredDataTypes: [],
+          faviconPresent: true,
+        },
+      },
+    },
+    'id',
+  );
+  for (const id of ['deep-tls', 'deep-http-redirect', 'deep-robots-blocked', 'deep-img-alt', 'deep-h1', 'deep-og-canonical']) {
+    assert.ok(result.some((item) => item.id === id), `Missing ${id}`);
+  }
+});

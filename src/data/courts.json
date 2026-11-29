@@ -1,0 +1,6271 @@
+{
+  "generatedAt": "2026-11-28T21:16:22.669Z",
+  "verifiedByDns": true,
+  "total": 783,
+  "entries": [
+    {
+      "name": "Mahkamah Syar'iyah Aceh",
+      "domain": "ms-aceh.go.id",
+      "type": "PTA",
+      "city": "Banda Aceh",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Banda Aceh",
+      "domain": "ms-bandaaceh.go.id",
+      "type": "MS",
+      "city": "Banda Aceh",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Bireuen",
+      "domain": "ms-bireuen.go.id",
+      "type": "MS",
+      "city": "Bireuen",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Blangkejeren",
+      "domain": "ms-blangkejeren.go.id",
+      "type": "MS",
+      "city": "Blangkejeren",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Blangpidie",
+      "domain": "ms-blangpidie.go.id",
+      "type": "MS",
+      "city": "Blangpidie",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Calang",
+      "domain": "ms-calang.go.id",
+      "type": "MS",
+      "city": "Calang",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Idi",
+      "domain": "ms-idi.go.id",
+      "type": "MS",
+      "city": "Idi",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Jantho",
+      "domain": "ms-jantho.go.id",
+      "type": "MS",
+      "city": "Jantho",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Kuala Simpang",
+      "domain": "ms-kualasimpang.go.id",
+      "type": "MS",
+      "city": "Kuala Simpang",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Kutacane",
+      "domain": "ms-kutacane.go.id",
+      "type": "MS",
+      "city": "Kutacane",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Langsa",
+      "domain": "ms-langsa.go.id",
+      "type": "MS",
+      "city": "Langsa",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Lhokseumawe",
+      "domain": "ms-lhokseumawe.go.id",
+      "type": "MS",
+      "city": "Lhokseumawe",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Lhoksukon",
+      "domain": "ms-lhoksukon.go.id",
+      "type": "MS",
+      "city": "Lhoksukon",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Meulaboh",
+      "domain": "ms-meulaboh.go.id",
+      "type": "MS",
+      "city": "Meulaboh",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Sabang",
+      "domain": "ms-sabang.go.id",
+      "type": "MS",
+      "city": "Sabang",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Sigli",
+      "domain": "ms-sigli.go.id",
+      "type": "MS",
+      "city": "Sigli",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Simpang Tiga Redelong",
+      "domain": "ms-simpangtigaredelong.go.id",
+      "type": "MS",
+      "city": "Simpang Tiga Redelong",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Sinabang",
+      "domain": "ms-sinabang.go.id",
+      "type": "MS",
+      "city": "Sinabang",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Singkil",
+      "domain": "ms-singkil.go.id",
+      "type": "MS",
+      "city": "Singkil",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Suka Makmue",
+      "domain": "ms-sukamakmue.go.id",
+      "type": "MS",
+      "city": "Suka Makmue",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Takengon",
+      "domain": "ms-takengon.go.id",
+      "type": "MS",
+      "city": "Takengon",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Mahkamah Syar'iyah Tapaktuan",
+      "domain": "ms-tapaktuan.go.id",
+      "type": "MS",
+      "city": "Tapaktuan",
+      "province": "Aceh",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Ambon",
+      "domain": "pa-ambon.go.id",
+      "type": "PA",
+      "city": "Ambon",
+      "province": "Maluku",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Amuntai",
+      "domain": "pa-amuntai.go.id",
+      "type": "PA",
+      "city": "Amuntai",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Amurang",
+      "domain": "pa-amurang.go.id",
+      "type": "PA",
+      "city": "Amurang",
+      "province": "Sulawesi Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Andoolo",
+      "domain": "pa-andoolo.go.id",
+      "type": "PA",
+      "city": "Andoolo",
+      "province": "Sulawesi Tenggara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Arga Makmur",
+      "domain": "pa-argamakmur.go.id",
+      "type": "PA",
+      "city": "Arga Makmur",
+      "province": "Bengkulu",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Atambua",
+      "domain": "pa-atambua.go.id",
+      "type": "PA",
+      "city": "Atambua",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Badung",
+      "domain": "pa-badung.go.id",
+      "type": "PA",
+      "city": "Badung",
+      "province": "Bali",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bajawa",
+      "domain": "pa-bajawa.go.id",
+      "type": "PA",
+      "city": "Bajawa",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bale Bandung",
+      "domain": "pa-soreang.go.id",
+      "type": "PA",
+      "city": "Bale Bandung",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Balige",
+      "domain": "pa-balige.go.id",
+      "type": "PA",
+      "city": "Balige",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Balikpapan",
+      "domain": "pa-balikpapan.go.id",
+      "type": "PA",
+      "city": "Balikpapan",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bandar Lampung",
+      "domain": "pa-tanjungkarang.go.id",
+      "type": "PA",
+      "city": "Bandar Lampung",
+      "province": "Lampung",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bandung",
+      "domain": "pa-bandung.go.id",
+      "type": "PA",
+      "city": "Bandung",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bangil",
+      "domain": "pa-bangil.go.id",
+      "type": "PA",
+      "city": "Bangil",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bangkalan",
+      "domain": "pa-bangkalan.go.id",
+      "type": "PA",
+      "city": "Bangkalan",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bangkinang",
+      "domain": "pa-bangkinang.go.id",
+      "type": "PA",
+      "city": "Bangkinang",
+      "province": "Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bangko",
+      "domain": "pa-bangko.go.id",
+      "type": "PA",
+      "city": "Bangko",
+      "province": "Jambi",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bangli",
+      "domain": "pa-bangli.go.id",
+      "type": "PA",
+      "city": "Bangli",
+      "province": "Bali",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Banjarbaru",
+      "domain": "pa-banjarbaru.go.id",
+      "type": "PA",
+      "city": "Banjarbaru",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Banjarmasin",
+      "domain": "pa-banjarmasin.go.id",
+      "type": "PA",
+      "city": "Banjarmasin",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Banjarnegara",
+      "domain": "pa-banjarnegara.go.id",
+      "type": "PA",
+      "city": "Banjarnegara",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bantaeng",
+      "domain": "pa-bantaeng.go.id",
+      "type": "PA",
+      "city": "Bantaeng",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bantul",
+      "domain": "pa-bantul.go.id",
+      "type": "PA",
+      "city": "Bantul",
+      "province": "DI Yogyakarta",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Banyumas",
+      "domain": "pa-banyumas.go.id",
+      "type": "PA",
+      "city": "Banyumas",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Banyuwangi",
+      "domain": "pa-banyuwangi.go.id",
+      "type": "PA",
+      "city": "Banyuwangi",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Barabai",
+      "domain": "pa-barabai.go.id",
+      "type": "PA",
+      "city": "Barabai",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Barru",
+      "domain": "pa-barru.go.id",
+      "type": "PA",
+      "city": "Barru",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Batam",
+      "domain": "pa-batam.go.id",
+      "type": "PA",
+      "city": "Batam",
+      "province": "Kepulauan Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Batang",
+      "domain": "pa-batang.go.id",
+      "type": "PA",
+      "city": "Batang",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Batulicin",
+      "domain": "pa-batulicin.go.id",
+      "type": "PA",
+      "city": "Batulicin",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Baturaja",
+      "domain": "pa-baturaja.go.id",
+      "type": "PA",
+      "city": "Baturaja",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Batusangkar",
+      "domain": "pa-batusangkar.go.id",
+      "type": "PA",
+      "city": "Batusangkar",
+      "province": "Sumatera Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bau-Bau",
+      "domain": "pa-baubau.go.id",
+      "type": "PA",
+      "city": "Bau-Bau",
+      "province": "Sulawesi Tenggara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bekasi",
+      "domain": "pa-bekasi.go.id",
+      "type": "PA",
+      "city": "Bekasi",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Belopa",
+      "domain": "pa-belopa.go.id",
+      "type": "PA",
+      "city": "Belopa",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bengkalis",
+      "domain": "pa-bengkalis.go.id",
+      "type": "PA",
+      "city": "Bengkalis",
+      "province": "Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bengkayang",
+      "domain": "pa-bengkayang.go.id",
+      "type": "PA",
+      "city": "Bengkayang",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Biak",
+      "domain": "pa-biak.go.id",
+      "type": "PA",
+      "city": "Biak",
+      "province": "Papua",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bima",
+      "domain": "pa-bima.go.id",
+      "type": "PA",
+      "city": "Bima",
+      "province": "Nusa Tenggara Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Binjai",
+      "domain": "pa-binjai.go.id",
+      "type": "PA",
+      "city": "Binjai",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bintuhan",
+      "domain": "pa-bintuhan.go.id",
+      "type": "PA",
+      "city": "Bintuhan",
+      "province": "Bengkulu",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bitung",
+      "domain": "pa-bitung.go.id",
+      "type": "PA",
+      "city": "Bitung",
+      "province": "Sulawesi Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Blambangan Umpu",
+      "domain": "pa-blambanganumpu.go.id",
+      "type": "PA",
+      "city": "Blambangan Umpu",
+      "province": "Lampung",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Blitar",
+      "domain": "pa-blitar.go.id",
+      "type": "PA",
+      "city": "Blitar",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Blora",
+      "domain": "pa-blora.go.id",
+      "type": "PA",
+      "city": "Blora",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bogor",
+      "domain": "pa-bogor.go.id",
+      "type": "PA",
+      "city": "Bogor",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bojonegoro",
+      "domain": "pa-bojonegoro.go.id",
+      "type": "PA",
+      "city": "Bojonegoro",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bondowoso",
+      "domain": "pa-bondowoso.go.id",
+      "type": "PA",
+      "city": "Bondowoso",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bontang",
+      "domain": "pa-bontang.go.id",
+      "type": "PA",
+      "city": "Bontang",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Boyolali",
+      "domain": "pa-boyolali.go.id",
+      "type": "PA",
+      "city": "Boyolali",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Brebes",
+      "domain": "pa-brebes.go.id",
+      "type": "PA",
+      "city": "Brebes",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bukittinggi",
+      "domain": "pa-bukittinggi.go.id",
+      "type": "PA",
+      "city": "Bukittinggi",
+      "province": "Sumatera Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bulukumba",
+      "domain": "pa-bulukumba.go.id",
+      "type": "PA",
+      "city": "Bulukumba",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Bungku",
+      "domain": "pa-bungku.go.id",
+      "type": "PA",
+      "city": "Bungku",
+      "province": "Sulawesi Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Buntok",
+      "domain": "pa-buntok.go.id",
+      "type": "PA",
+      "city": "Buntok",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Buol",
+      "domain": "pa-buol.go.id",
+      "type": "PA",
+      "city": "Buol",
+      "province": "Sulawesi Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Ciamis",
+      "domain": "pa-ciamis.go.id",
+      "type": "PA",
+      "city": "Ciamis",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Cianjur",
+      "domain": "pa-cianjur.go.id",
+      "type": "PA",
+      "city": "Cianjur",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Cibadak",
+      "domain": "pa-cibadak.go.id",
+      "type": "PA",
+      "city": "Cibadak",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Cibinong",
+      "domain": "pa-cibinong.go.id",
+      "type": "PA",
+      "city": "Cibinong",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Cikarang",
+      "domain": "pa-cikarang.go.id",
+      "type": "PA",
+      "city": "Cikarang",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Cilacap",
+      "domain": "pa-cilacap.go.id",
+      "type": "PA",
+      "city": "Cilacap",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Cilegon",
+      "domain": "pa-cilegon.go.id",
+      "type": "PA",
+      "city": "Cilegon",
+      "province": "Banten",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Cimahi",
+      "domain": "pa-cimahi.go.id",
+      "type": "PA",
+      "city": "Cimahi",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Cirebon",
+      "domain": "pa-cirebon.go.id",
+      "type": "PA",
+      "city": "Cirebon",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Curup",
+      "domain": "pa-curup.go.id",
+      "type": "PA",
+      "city": "Curup",
+      "province": "Bengkulu",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Dabo Singkep",
+      "domain": "pa-dabosingkep.go.id",
+      "type": "PA",
+      "city": "Dabo Singkep",
+      "province": "Kepulauan Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Demak",
+      "domain": "pa-demak.go.id",
+      "type": "PA",
+      "city": "Demak",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Denpasar",
+      "domain": "pa-denpasar.go.id",
+      "type": "PA",
+      "city": "Denpasar",
+      "province": "Bali",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Depok",
+      "domain": "pa-depok.go.id",
+      "type": "PA",
+      "city": "Depok",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Dompu",
+      "domain": "pa-dompu.go.id",
+      "type": "PA",
+      "city": "Dompu",
+      "province": "Nusa Tenggara Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Donggala",
+      "domain": "pa-donggala.go.id",
+      "type": "PA",
+      "city": "Donggala",
+      "province": "Sulawesi Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Dumai",
+      "domain": "pa-dumai.go.id",
+      "type": "PA",
+      "city": "Dumai",
+      "province": "Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Ende",
+      "domain": "pa-ende.go.id",
+      "type": "PA",
+      "city": "Ende",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Enrekang",
+      "domain": "pa-enrekang.go.id",
+      "type": "PA",
+      "city": "Enrekang",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Fakfak",
+      "domain": "pa-fakfak.go.id",
+      "type": "PA",
+      "city": "Fakfak",
+      "province": "Papua Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Garut",
+      "domain": "pa-garut.go.id",
+      "type": "PA",
+      "city": "Garut",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Gedong Tataan",
+      "domain": "pa-gedongtataan.go.id",
+      "type": "PA",
+      "city": "Gedong Tataan",
+      "province": "Lampung",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Gianyar",
+      "domain": "pa-gianyar.go.id",
+      "type": "PA",
+      "city": "Gianyar",
+      "province": "Bali",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Giri Menang",
+      "domain": "pa-girimenang.go.id",
+      "type": "PA",
+      "city": "Giri Menang",
+      "province": "Nusa Tenggara Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Gorontalo",
+      "domain": "pa-gorontalo.go.id",
+      "type": "PA",
+      "city": "Gorontalo",
+      "province": "Gorontalo",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Gresik",
+      "domain": "pa-gresik.go.id",
+      "type": "PA",
+      "city": "Gresik",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Gunungsitoli",
+      "domain": "pa-gunungsitoli.go.id",
+      "type": "PA",
+      "city": "Gunungsitoli",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Indramayu",
+      "domain": "pa-indramayu.go.id",
+      "type": "PA",
+      "city": "Indramayu",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Jakarta Barat",
+      "domain": "pa-jakartabarat.go.id",
+      "type": "PA",
+      "city": "Jakarta Barat",
+      "province": "DKI Jakarta",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Jakarta Pusat",
+      "domain": "pa-jakartapusat.go.id",
+      "type": "PA",
+      "city": "Jakarta Pusat",
+      "province": "DKI Jakarta",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Jakarta Selatan",
+      "domain": "pa-jakartaselatan.go.id",
+      "type": "PA",
+      "city": "Jakarta Selatan",
+      "province": "DKI Jakarta",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Jakarta Timur",
+      "domain": "pa-jakartatimur.go.id",
+      "type": "PA",
+      "city": "Jakarta Timur",
+      "province": "DKI Jakarta",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Jakarta Utara",
+      "domain": "pa-jakartautara.go.id",
+      "type": "PA",
+      "city": "Jakarta Utara",
+      "province": "DKI Jakarta",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Jambi",
+      "domain": "pa-jambi.go.id",
+      "type": "PA",
+      "city": "Jambi",
+      "province": "Jambi",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Jayapura",
+      "domain": "pa-jayapura.go.id",
+      "type": "PA",
+      "city": "Jayapura",
+      "province": "Papua",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Jember",
+      "domain": "pa-jember.go.id",
+      "type": "PA",
+      "city": "Jember",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Jeneponto",
+      "domain": "pa-jeneponto.go.id",
+      "type": "PA",
+      "city": "Jeneponto",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Jepara",
+      "domain": "pa-jepara.go.id",
+      "type": "PA",
+      "city": "Jepara",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Jombang",
+      "domain": "pa-jombang.go.id",
+      "type": "PA",
+      "city": "Jombang",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kabanjahe",
+      "domain": "pa-kabanjahe.go.id",
+      "type": "PA",
+      "city": "Kabanjahe",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kabupaten Madiun",
+      "domain": "pa-kabmadiun.go.id",
+      "type": "PA",
+      "city": "Kabupaten Madiun",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kaimana",
+      "domain": "pa-kaimana.go.id",
+      "type": "PA",
+      "city": "Kaimana",
+      "province": "Papua Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kajen",
+      "domain": "pa-kajen.go.id",
+      "type": "PA",
+      "city": "Kajen",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kalabahi",
+      "domain": "pa-kalabahi.go.id",
+      "type": "PA",
+      "city": "Kalabahi",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kalianda",
+      "domain": "pa-kalianda.go.id",
+      "type": "PA",
+      "city": "Kalianda",
+      "province": "Lampung",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kandangan",
+      "domain": "pa-kandangan.go.id",
+      "type": "PA",
+      "city": "Kandangan",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Karanganyar",
+      "domain": "pa-karanganyar.go.id",
+      "type": "PA",
+      "city": "Karanganyar",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Karangasem",
+      "domain": "pa-karangasem.go.id",
+      "type": "PA",
+      "city": "Karangasem",
+      "province": "Bali",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Karawang",
+      "domain": "pa-karawang.go.id",
+      "type": "PA",
+      "city": "Karawang",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kasongan",
+      "domain": "pa-kasongan.go.id",
+      "type": "PA",
+      "city": "Kasongan",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kayuagung",
+      "domain": "pa-kayuagung.go.id",
+      "type": "PA",
+      "city": "Kayuagung",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kebumen",
+      "domain": "pa-kebumen.go.id",
+      "type": "PA",
+      "city": "Kebumen",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kediri",
+      "domain": "pa-kediri.go.id",
+      "type": "PA",
+      "city": "Kediri",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kefamenanu",
+      "domain": "pa-kefamenanu.go.id",
+      "type": "PA",
+      "city": "Kefamenanu",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kendal",
+      "domain": "pa-kendal.go.id",
+      "type": "PA",
+      "city": "Kendal",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kendari",
+      "domain": "pa-kendari.go.id",
+      "type": "PA",
+      "city": "Kendari",
+      "province": "Sulawesi Tenggara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kepahiang",
+      "domain": "pa-kepahiang.go.id",
+      "type": "PA",
+      "city": "Kepahiang",
+      "province": "Bengkulu",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kepanjen",
+      "domain": "pa-malangkab.go.id",
+      "type": "PA",
+      "city": "Kepanjen",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Ketapang",
+      "domain": "pa-ketapang.go.id",
+      "type": "PA",
+      "city": "Ketapang",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kisaran",
+      "domain": "pa-kisaran.go.id",
+      "type": "PA",
+      "city": "Kisaran",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Klaten",
+      "domain": "pa-klaten.go.id",
+      "type": "PA",
+      "city": "Klaten",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Klungkung",
+      "domain": "pa-klungkung.go.id",
+      "type": "PA",
+      "city": "Klungkung",
+      "province": "Bali",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kolaka",
+      "domain": "pa-kolaka.go.id",
+      "type": "PA",
+      "city": "Kolaka",
+      "province": "Sulawesi Tenggara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kota Agung",
+      "domain": "pa-tanggamus.go.id",
+      "type": "PA",
+      "city": "Kota Agung",
+      "province": "Lampung",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kota Tasikmalaya",
+      "domain": "pa-tasikmalayakota.go.id",
+      "type": "PA",
+      "city": "Kota Tasikmalaya",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kota Timika",
+      "domain": "pa-mimika.go.id",
+      "type": "PA",
+      "city": "Kota Timika",
+      "province": "Papua Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kotabaru",
+      "domain": "pa-kotabaru.go.id",
+      "type": "PA",
+      "city": "Kotabaru",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kotabumi",
+      "domain": "pa-kotabumi.go.id",
+      "type": "PA",
+      "city": "Kotabumi",
+      "province": "Lampung",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kotamobagu",
+      "domain": "pa-kotamobagu.go.id",
+      "type": "PA",
+      "city": "Kotamobagu",
+      "province": "Sulawesi Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Koto Baru",
+      "domain": "pa-kotobaru.go.id",
+      "type": "PA",
+      "city": "Koto Baru",
+      "province": "Sumatera Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kraksaan",
+      "domain": "pa-kraksaan.go.id",
+      "type": "PA",
+      "city": "Kraksaan",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Krui",
+      "domain": "pa-krui.go.id",
+      "type": "PA",
+      "city": "Krui",
+      "province": "Lampung",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kuala Kapuas",
+      "domain": "pa-kualakapuas.go.id",
+      "type": "PA",
+      "city": "Kuala Kapuas",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kuala Pembuang",
+      "domain": "pa-kualapembuang.go.id",
+      "type": "PA",
+      "city": "Kuala Pembuang",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kuala Tungkal",
+      "domain": "pa-kualatungkal.go.id",
+      "type": "PA",
+      "city": "Kuala Tungkal",
+      "province": "Jambi",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kudus",
+      "domain": "pa-kudus.go.id",
+      "type": "PA",
+      "city": "Kudus",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kuningan",
+      "domain": "pa-kuningan.go.id",
+      "type": "PA",
+      "city": "Kuningan",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Kupang",
+      "domain": "pa-kupang.go.id",
+      "type": "PA",
+      "city": "Kupang",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Labuan Bajo",
+      "domain": "pa-labuanbajo.go.id",
+      "type": "PA",
+      "city": "Labuan Bajo",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Labuha",
+      "domain": "pa-labuha.go.id",
+      "type": "PA",
+      "city": "Labuha",
+      "province": "Maluku Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Lahat",
+      "domain": "pa-lahat.go.id",
+      "type": "PA",
+      "city": "Lahat",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Lamongan",
+      "domain": "pa-lamongan.go.id",
+      "type": "PA",
+      "city": "Lamongan",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Larantuka",
+      "domain": "pa-larantuka.go.id",
+      "type": "PA",
+      "city": "Larantuka",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Limboto",
+      "domain": "pa-limboto.go.id",
+      "type": "PA",
+      "city": "Limboto",
+      "province": "Gorontalo",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Lubuk Basung",
+      "domain": "pa-lubukbasung.go.id",
+      "type": "PA",
+      "city": "Lubuk Basung",
+      "province": "Sumatera Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Lubuk Pakam",
+      "domain": "pa-lubukpakam.go.id",
+      "type": "PA",
+      "city": "Lubuk Pakam",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Lubuk Sikaping",
+      "domain": "pa-lubuksikaping.go.id",
+      "type": "PA",
+      "city": "Lubuk Sikaping",
+      "province": "Sumatera Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Lubuklinggau",
+      "domain": "pa-lubuklinggau.go.id",
+      "type": "PA",
+      "city": "Lubuklinggau",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Lumajang",
+      "domain": "pa-lumajang.go.id",
+      "type": "PA",
+      "city": "Lumajang",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Luwuk",
+      "domain": "pa-luwuk.go.id",
+      "type": "PA",
+      "city": "Luwuk",
+      "province": "Sulawesi Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Madiun",
+      "domain": "pa-madiun.go.id",
+      "type": "PA",
+      "city": "Madiun",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Magelang",
+      "domain": "pa-magelang.go.id",
+      "type": "PA",
+      "city": "Magelang",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Magetan",
+      "domain": "pa-magetan.go.id",
+      "type": "PA",
+      "city": "Magetan",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Majalengka",
+      "domain": "pa-majalengka.go.id",
+      "type": "PA",
+      "city": "Majalengka",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Majene",
+      "domain": "pa-majene.go.id",
+      "type": "PA",
+      "city": "Majene",
+      "province": "Sulawesi Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Makassar",
+      "domain": "pa-makassar.go.id",
+      "type": "PA",
+      "city": "Makassar",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Malang",
+      "domain": "pa-malangkota.go.id",
+      "type": "PA",
+      "city": "Malang",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Mamuju",
+      "domain": "pa-mamuju.go.id",
+      "type": "PA",
+      "city": "Mamuju",
+      "province": "Sulawesi Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Manado",
+      "domain": "pa-manado.go.id",
+      "type": "PA",
+      "city": "Manado",
+      "province": "Sulawesi Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Manna",
+      "domain": "pa-manna.go.id",
+      "type": "PA",
+      "city": "Manna",
+      "province": "Bengkulu",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Manokwari",
+      "domain": "pa-manokwari.go.id",
+      "type": "PA",
+      "city": "Manokwari",
+      "province": "Papua Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Marabahan",
+      "domain": "pa-marabahan.go.id",
+      "type": "PA",
+      "city": "Marabahan",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Marisa",
+      "domain": "pa-marisa.go.id",
+      "type": "PA",
+      "city": "Marisa",
+      "province": "Gorontalo",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Maros",
+      "domain": "pa-maros.go.id",
+      "type": "PA",
+      "city": "Maros",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Martapura OKUT",
+      "domain": "pa-martapura.go.id",
+      "type": "PA",
+      "city": "Martapura OKUT",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Masamba",
+      "domain": "pa-masamba.go.id",
+      "type": "PA",
+      "city": "Masamba",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Masohi",
+      "domain": "pa-masohi.go.id",
+      "type": "PA",
+      "city": "Masohi",
+      "province": "Maluku",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Mataram",
+      "domain": "pa-mataram.go.id",
+      "type": "PA",
+      "city": "Mataram",
+      "province": "Nusa Tenggara Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Maumere",
+      "domain": "pa-maumere.go.id",
+      "type": "PA",
+      "city": "Maumere",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Medan",
+      "domain": "pa-medan.go.id",
+      "type": "PA",
+      "city": "Medan",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Mempawah",
+      "domain": "pa-mempawah.go.id",
+      "type": "PA",
+      "city": "Mempawah",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Menggala",
+      "domain": "pa-tulangbawang.go.id",
+      "type": "PA",
+      "city": "Menggala",
+      "province": "Lampung",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Mentok",
+      "domain": "pa-mentok.go.id",
+      "type": "PA",
+      "city": "Mentok",
+      "province": "Kepulauan Bangka Belitung",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Merauke",
+      "domain": "pa-merauke.go.id",
+      "type": "PA",
+      "city": "Merauke",
+      "province": "Papua Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Mesuji",
+      "domain": "pa-mesuji.go.id",
+      "type": "PA",
+      "city": "Mesuji",
+      "province": "Lampung",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Metro",
+      "domain": "pa-metro.go.id",
+      "type": "PA",
+      "city": "Metro",
+      "province": "Lampung",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Mojokerto",
+      "domain": "pa-mojokerto.go.id",
+      "type": "PA",
+      "city": "Mojokerto",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Muara Bulian",
+      "domain": "pa-muarabulian.go.id",
+      "type": "PA",
+      "city": "Muara Bulian",
+      "province": "Jambi",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Muara Bungo",
+      "domain": "pa-muarabungo.go.id",
+      "type": "PA",
+      "city": "Muara Bungo",
+      "province": "Jambi",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Muara Enim",
+      "domain": "pa-muaraenim.go.id",
+      "type": "PA",
+      "city": "Muara Enim",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Muara Labuh",
+      "domain": "pa-muaralabuh.go.id",
+      "type": "PA",
+      "city": "Muara Labuh",
+      "province": "Sumatera Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Muara Sabak",
+      "domain": "pa-muarasabak.go.id",
+      "type": "PA",
+      "city": "Muara Sabak",
+      "province": "Jambi",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Muara Tebo",
+      "domain": "pa-muaratebo.go.id",
+      "type": "PA",
+      "city": "Muara Tebo",
+      "province": "Jambi",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Muara Teweh",
+      "domain": "pa-muarateweh.go.id",
+      "type": "PA",
+      "city": "Muara Teweh",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Mukomuko",
+      "domain": "pa-mukomuko.go.id",
+      "type": "PA",
+      "city": "Mukomuko",
+      "province": "Bengkulu",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Mungkid",
+      "domain": "pa-mungkid.go.id",
+      "type": "PA",
+      "city": "Mungkid",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Nabire",
+      "domain": "pa-nabire.go.id",
+      "type": "PA",
+      "city": "Nabire",
+      "province": "Papua Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Namlea",
+      "domain": "pa-namlea.go.id",
+      "type": "PA",
+      "city": "Namlea",
+      "province": "Maluku",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Natuna",
+      "domain": "pa-natuna.go.id",
+      "type": "PA",
+      "city": "Natuna",
+      "province": "Kepulauan Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Negara",
+      "domain": "pa-negara.go.id",
+      "type": "PA",
+      "city": "Negara",
+      "province": "Bali",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Ngamprah",
+      "domain": "pa-ngamprah.go.id",
+      "type": "PA",
+      "city": "Ngamprah",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Nganjuk",
+      "domain": "pa-nganjuk.go.id",
+      "type": "PA",
+      "city": "Nganjuk",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Ngawi",
+      "domain": "pa-ngawi.go.id",
+      "type": "PA",
+      "city": "Ngawi",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Nunukan",
+      "domain": "pa-nunukan.go.id",
+      "type": "PA",
+      "city": "Nunukan",
+      "province": "Kalimantan Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pacitan",
+      "domain": "pa-pacitan.go.id",
+      "type": "PA",
+      "city": "Pacitan",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Padang",
+      "domain": "pa-padang.go.id",
+      "type": "PA",
+      "city": "Padang",
+      "province": "Sumatera Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Padang Panjang",
+      "domain": "pa-padangpanjang.go.id",
+      "type": "PA",
+      "city": "Padang Panjang",
+      "province": "Sumatera Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pagar Alam",
+      "domain": "pa-pagaralam.go.id",
+      "type": "PA",
+      "city": "Pagar Alam",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Painan",
+      "domain": "pa-painan.go.id",
+      "type": "PA",
+      "city": "Painan",
+      "province": "Sumatera Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Palangka Raya",
+      "domain": "pa-palangkaraya.go.id",
+      "type": "PA",
+      "city": "Palangka Raya",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Palembang",
+      "domain": "pa-palembang.go.id",
+      "type": "PA",
+      "city": "Palembang",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Palopo",
+      "domain": "pa-palopo.go.id",
+      "type": "PA",
+      "city": "Palopo",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pamekasan",
+      "domain": "pa-pamekasan.go.id",
+      "type": "PA",
+      "city": "Pamekasan",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pandan",
+      "domain": "pa-pandan.go.id",
+      "type": "PA",
+      "city": "Pandan",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pandeglang",
+      "domain": "pa-pandeglang.go.id",
+      "type": "PA",
+      "city": "Pandeglang",
+      "province": "Banten",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pangkajene",
+      "domain": "pa-pangkajene.go.id",
+      "type": "PA",
+      "city": "Pangkajene",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pangkalan Balai",
+      "domain": "pa-pangkalanbalai.go.id",
+      "type": "PA",
+      "city": "Pangkalan Balai",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pangkalan Bun",
+      "domain": "pa-pangkalanbun.go.id",
+      "type": "PA",
+      "city": "Pangkalan Bun",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pangkalan Kerinci",
+      "domain": "pa-pangkalankerinci.go.id",
+      "type": "PA",
+      "city": "Pangkalan Kerinci",
+      "province": "Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pangkalpinang",
+      "domain": "pa-pangkalpinang.go.id",
+      "type": "PA",
+      "city": "Pangkalpinang",
+      "province": "Kepulauan Bangka Belitung",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Panyabungan",
+      "domain": "pa-panyabungan.go.id",
+      "type": "PA",
+      "city": "Panyabungan",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Parepare",
+      "domain": "pa-parepare.go.id",
+      "type": "PA",
+      "city": "Parepare",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pariaman",
+      "domain": "pa-pariaman.go.id",
+      "type": "PA",
+      "city": "Pariaman",
+      "province": "Sumatera Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Parigi",
+      "domain": "pa-parigi.go.id",
+      "type": "PA",
+      "city": "Parigi",
+      "province": "Sulawesi Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pasangkayu",
+      "domain": "pa-pasangkayu.go.id",
+      "type": "PA",
+      "city": "Pasangkayu",
+      "province": "Sulawesi Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pasarwajo",
+      "domain": "pa-pasarwajo.go.id",
+      "type": "PA",
+      "city": "Pasarwajo",
+      "province": "Sulawesi Tenggara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pasir Pengaraian",
+      "domain": "pa-pasirpengaraian.go.id",
+      "type": "PA",
+      "city": "Pasir Pengaraian",
+      "province": "Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pasuruan",
+      "domain": "pa-pasuruan.go.id",
+      "type": "PA",
+      "city": "Pasuruan",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pati",
+      "domain": "pa-pati.go.id",
+      "type": "PA",
+      "city": "Pati",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Payakumbuh",
+      "domain": "pa-payakumbuh.go.id",
+      "type": "PA",
+      "city": "Payakumbuh",
+      "province": "Sumatera Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pekanbaru",
+      "domain": "pa-pekanbaru.go.id",
+      "type": "PA",
+      "city": "Pekanbaru",
+      "province": "Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pelaihari",
+      "domain": "pa-pelaihari.go.id",
+      "type": "PA",
+      "city": "Pelaihari",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pemalang",
+      "domain": "pa-pemalang.go.id",
+      "type": "PA",
+      "city": "Pemalang",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pematang Siantar",
+      "domain": "pa-pematangsiantar.go.id",
+      "type": "PA",
+      "city": "Pematang Siantar",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Penajam",
+      "domain": "pa-penajam.go.id",
+      "type": "PA",
+      "city": "Penajam",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pinrang",
+      "domain": "pa-pinrang.go.id",
+      "type": "PA",
+      "city": "Pinrang",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Polewali",
+      "domain": "pa-polewali.go.id",
+      "type": "PA",
+      "city": "Polewali",
+      "province": "Sulawesi Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Ponorogo",
+      "domain": "pa-ponorogo.go.id",
+      "type": "PA",
+      "city": "Ponorogo",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pontianak",
+      "domain": "pa-pontianak.go.id",
+      "type": "PA",
+      "city": "Pontianak",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Poso",
+      "domain": "pa-poso.go.id",
+      "type": "PA",
+      "city": "Poso",
+      "province": "Sulawesi Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Prabumulih",
+      "domain": "pa-prabumulih.go.id",
+      "type": "PA",
+      "city": "Prabumulih",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Praya",
+      "domain": "pa-praya.go.id",
+      "type": "PA",
+      "city": "Praya",
+      "province": "Nusa Tenggara Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pringsewu",
+      "domain": "pa-pringsewu.go.id",
+      "type": "PA",
+      "city": "Pringsewu",
+      "province": "Lampung",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Probolinggo",
+      "domain": "pa-probolinggo.go.id",
+      "type": "PA",
+      "city": "Probolinggo",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pulang Pisau",
+      "domain": "pa-pulangpisau.go.id",
+      "type": "PA",
+      "city": "Pulang Pisau",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Pulau Punjung",
+      "domain": "pa-pulaupunjung.go.id",
+      "type": "PA",
+      "city": "Pulau Punjung",
+      "province": "Sumatera Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Purbalingga",
+      "domain": "pa-purbalingga.go.id",
+      "type": "PA",
+      "city": "Purbalingga",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Purwakarta",
+      "domain": "pa-purwakarta.go.id",
+      "type": "PA",
+      "city": "Purwakarta",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Purwodadi",
+      "domain": "pa-purwodadi.go.id",
+      "type": "PA",
+      "city": "Purwodadi",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Purwokerto",
+      "domain": "pa-purwokerto.go.id",
+      "type": "PA",
+      "city": "Purwokerto",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Purworejo",
+      "domain": "pa-purworejo.go.id",
+      "type": "PA",
+      "city": "Purworejo",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Putussibau",
+      "domain": "pa-putussibau.go.id",
+      "type": "PA",
+      "city": "Putussibau",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Raha",
+      "domain": "pa-raha.go.id",
+      "type": "PA",
+      "city": "Raha",
+      "province": "Sulawesi Tenggara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Rangkasbitung",
+      "domain": "pa-rangkasbitung.go.id",
+      "type": "PA",
+      "city": "Rangkasbitung",
+      "province": "Banten",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Rantau",
+      "domain": "pa-rantau.go.id",
+      "type": "PA",
+      "city": "Rantau",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Rantauprapat",
+      "domain": "pa-rantauprapat.go.id",
+      "type": "PA",
+      "city": "Rantauprapat",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Rembang",
+      "domain": "pa-rembang.go.id",
+      "type": "PA",
+      "city": "Rembang",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Rengat",
+      "domain": "pa-rengat.go.id",
+      "type": "PA",
+      "city": "Rengat",
+      "province": "Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Ruteng",
+      "domain": "pa-ruteng.go.id",
+      "type": "PA",
+      "city": "Ruteng",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Salatiga",
+      "domain": "pa-salatiga.go.id",
+      "type": "PA",
+      "city": "Salatiga",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Samarinda",
+      "domain": "pa-samarinda.go.id",
+      "type": "PA",
+      "city": "Samarinda",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sambas",
+      "domain": "pa-sambas.go.id",
+      "type": "PA",
+      "city": "Sambas",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sampang",
+      "domain": "pa-sampang.go.id",
+      "type": "PA",
+      "city": "Sampang",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sampit",
+      "domain": "pa-sampit.go.id",
+      "type": "PA",
+      "city": "Sampit",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sangatta",
+      "domain": "pa-sangatta.go.id",
+      "type": "PA",
+      "city": "Sangatta",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sanggau",
+      "domain": "pa-sanggau.go.id",
+      "type": "PA",
+      "city": "Sanggau",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sarolangun",
+      "domain": "pa-sarolangun.go.id",
+      "type": "PA",
+      "city": "Sarolangun",
+      "province": "Jambi",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sawahlunto",
+      "domain": "pa-sawahlunto.go.id",
+      "type": "PA",
+      "city": "Sawahlunto",
+      "province": "Sumatera Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sei Rampah",
+      "domain": "pa-seirampah.go.id",
+      "type": "PA",
+      "city": "Sei Rampah",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sekayu",
+      "domain": "pa-sekayu.go.id",
+      "type": "PA",
+      "city": "Sekayu",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Selatpanjang",
+      "domain": "pa-selatpanjang.go.id",
+      "type": "PA",
+      "city": "Selatpanjang",
+      "province": "Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Selayar",
+      "domain": "pa-selayar.go.id",
+      "type": "PA",
+      "city": "Selayar",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Selong",
+      "domain": "pa-selong.go.id",
+      "type": "PA",
+      "city": "Selong",
+      "province": "Nusa Tenggara Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Semarang",
+      "domain": "pa-semarang.go.id",
+      "type": "PA",
+      "city": "Semarang",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sendawar",
+      "domain": "pa-sendawar.go.id",
+      "type": "PA",
+      "city": "Sendawar",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sengeti",
+      "domain": "pa-sengeti.go.id",
+      "type": "PA",
+      "city": "Sengeti",
+      "province": "Jambi",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sengkang",
+      "domain": "pa-sengkang.go.id",
+      "type": "PA",
+      "city": "Sengkang",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sentani",
+      "domain": "pa-sentani.go.id",
+      "type": "PA",
+      "city": "Sentani",
+      "province": "Papua",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Serang",
+      "domain": "pa-serang.go.id",
+      "type": "PA",
+      "city": "Serang",
+      "province": "Banten",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Serui",
+      "domain": "pa-serui.go.id",
+      "type": "PA",
+      "city": "Serui",
+      "province": "Papua",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Siak Sri Indrapura",
+      "domain": "pa-siak.go.id",
+      "type": "PA",
+      "city": "Siak Sri Indrapura",
+      "province": "Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sibolga",
+      "domain": "pa-sibolga.go.id",
+      "type": "PA",
+      "city": "Sibolga",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sibuhuan",
+      "domain": "pa-sibuhuan.go.id",
+      "type": "PA",
+      "city": "Sibuhuan",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sidenreng Rappang",
+      "domain": "pa-sidrap.go.id",
+      "type": "PA",
+      "city": "Sidenreng Rappang",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sidikalang",
+      "domain": "pa-sidikalang.go.id",
+      "type": "PA",
+      "city": "Sidikalang",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sidoarjo",
+      "domain": "pa-sidoarjo.go.id",
+      "type": "PA",
+      "city": "Sidoarjo",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sijunjung",
+      "domain": "pa-sijunjung.go.id",
+      "type": "PA",
+      "city": "Sijunjung",
+      "province": "Sumatera Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Simalungun",
+      "domain": "pa-simalungun.go.id",
+      "type": "PA",
+      "city": "Simalungun",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Simpang Empat",
+      "domain": "pa-talu.go.id",
+      "type": "PA",
+      "city": "Simpang Empat",
+      "province": "Sumatera Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Singaraja",
+      "domain": "pa-singaraja.go.id",
+      "type": "PA",
+      "city": "Singaraja",
+      "province": "Bali",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Singkawang",
+      "domain": "pa-singkawang.go.id",
+      "type": "PA",
+      "city": "Singkawang",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sinjai",
+      "domain": "pa-sinjai.go.id",
+      "type": "PA",
+      "city": "Sinjai",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sintang",
+      "domain": "pa-sintang.go.id",
+      "type": "PA",
+      "city": "Sintang",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Situbondo",
+      "domain": "pa-situbondo.go.id",
+      "type": "PA",
+      "city": "Situbondo",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Slawi",
+      "domain": "pa-slawi.go.id",
+      "type": "PA",
+      "city": "Slawi",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Soasio",
+      "domain": "pa-soasio.go.id",
+      "type": "PA",
+      "city": "Soasio",
+      "province": "Maluku Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Soe",
+      "domain": "pa-soe.go.id",
+      "type": "PA",
+      "city": "Soe",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Solok",
+      "domain": "pa-solok.go.id",
+      "type": "PA",
+      "city": "Solok",
+      "province": "Sumatera Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sorong",
+      "domain": "pa-sorong.go.id",
+      "type": "PA",
+      "city": "Sorong",
+      "province": "Papua Barat Daya",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sragen",
+      "domain": "pa-sragen.go.id",
+      "type": "PA",
+      "city": "Sragen",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Subang",
+      "domain": "pa-subang.go.id",
+      "type": "PA",
+      "city": "Subang",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sukabumi",
+      "domain": "pa-sukabumi.go.id",
+      "type": "PA",
+      "city": "Sukabumi",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sukadana",
+      "domain": "pa-sukadana.go.id",
+      "type": "PA",
+      "city": "Sukadana",
+      "province": "Lampung",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sukoharjo",
+      "domain": "pa-sukoharjo.go.id",
+      "type": "PA",
+      "city": "Sukoharjo",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sumbawa Besar",
+      "domain": "pa-sumbawabesar.go.id",
+      "type": "PA",
+      "city": "Sumbawa Besar",
+      "province": "Nusa Tenggara Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sumber",
+      "domain": "pa-sumber.go.id",
+      "type": "PA",
+      "city": "Sumber",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sumedang",
+      "domain": "pa-sumedang.go.id",
+      "type": "PA",
+      "city": "Sumedang",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sumenep",
+      "domain": "pa-sumenep.go.id",
+      "type": "PA",
+      "city": "Sumenep",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sungai Penuh",
+      "domain": "pa-sungaipenuh.go.id",
+      "type": "PA",
+      "city": "Sungai Penuh",
+      "province": "Jambi",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sungai Raya",
+      "domain": "pa-sungairaya.go.id",
+      "type": "PA",
+      "city": "Sungai Raya",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sungailiat",
+      "domain": "pa-sungailiat.go.id",
+      "type": "PA",
+      "city": "Sungailiat",
+      "province": "Kepulauan Bangka Belitung",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Sungguminasa",
+      "domain": "pa-sungguminasa.go.id",
+      "type": "PA",
+      "city": "Sungguminasa",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Surabaya",
+      "domain": "pa-surabaya.go.id",
+      "type": "PA",
+      "city": "Surabaya",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Surakarta",
+      "domain": "pa-surakarta.go.id",
+      "type": "PA",
+      "city": "Surakarta",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Suwawa",
+      "domain": "pa-suwawa.go.id",
+      "type": "PA",
+      "city": "Suwawa",
+      "province": "Gorontalo",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tabanan",
+      "domain": "pa-tabanan.go.id",
+      "type": "PA",
+      "city": "Tabanan",
+      "province": "Bali",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tahuna",
+      "domain": "pa-tahuna.go.id",
+      "type": "PA",
+      "city": "Tahuna",
+      "province": "Sulawesi Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tais",
+      "domain": "pa-tais.go.id",
+      "type": "PA",
+      "city": "Tais",
+      "province": "Bengkulu",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Takalar",
+      "domain": "pa-takalar.go.id",
+      "type": "PA",
+      "city": "Takalar",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Taliwang",
+      "domain": "pa-taliwang.go.id",
+      "type": "PA",
+      "city": "Taliwang",
+      "province": "Nusa Tenggara Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tamiang Layang",
+      "domain": "pa-tamianglayang.go.id",
+      "type": "PA",
+      "city": "Tamiang Layang",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tanah Grogot",
+      "domain": "pa-tanahgrogot.go.id",
+      "type": "PA",
+      "city": "Tanah Grogot",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tanjung",
+      "domain": "pa-tanjung.go.id",
+      "type": "PA",
+      "city": "Tanjung",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tanjung Balai",
+      "domain": "pa-tanjungbalai.go.id",
+      "type": "PA",
+      "city": "Tanjung Balai",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tanjung Pati",
+      "domain": "pa-tanjungpati.go.id",
+      "type": "PA",
+      "city": "Tanjung Pati",
+      "province": "Sumatera Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tanjung Redeb",
+      "domain": "pa-tanjungredeb.go.id",
+      "type": "PA",
+      "city": "Tanjung Redeb",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tanjung Selor",
+      "domain": "pa-tanjungselor.go.id",
+      "type": "PA",
+      "city": "Tanjung Selor",
+      "province": "Kalimantan Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tanjungpandan",
+      "domain": "pa-tanjungpandan.go.id",
+      "type": "PA",
+      "city": "Tanjungpandan",
+      "province": "Kepulauan Bangka Belitung",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tanjungpinang",
+      "domain": "pa-tanjungpinang.go.id",
+      "type": "PA",
+      "city": "Tanjungpinang",
+      "province": "Kepulauan Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tarakan",
+      "domain": "pa-tarakan.go.id",
+      "type": "PA",
+      "city": "Tarakan",
+      "province": "Kalimantan Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tarempa",
+      "domain": "pa-tarempa.go.id",
+      "type": "PA",
+      "city": "Tarempa",
+      "province": "Kepulauan Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tarutung",
+      "domain": "pa-tarutung.go.id",
+      "type": "PA",
+      "city": "Tarutung",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tasikmalaya",
+      "domain": "pa-tasikmalaya.go.id",
+      "type": "PA",
+      "city": "Tasikmalaya",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tebing Tinggi",
+      "domain": "pa-tebingtinggi.go.id",
+      "type": "PA",
+      "city": "Tebing Tinggi",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tegal",
+      "domain": "pa-tegal.go.id",
+      "type": "PA",
+      "city": "Tegal",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Teluk Kuantan",
+      "domain": "pa-telukkuantan.go.id",
+      "type": "PA",
+      "city": "Teluk Kuantan",
+      "province": "Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Temanggung",
+      "domain": "pa-temanggung.go.id",
+      "type": "PA",
+      "city": "Temanggung",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tembilahan",
+      "domain": "pa-tembilahan.go.id",
+      "type": "PA",
+      "city": "Tembilahan",
+      "province": "Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tenggarong",
+      "domain": "pa-tenggarong.go.id",
+      "type": "PA",
+      "city": "Tenggarong",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Ternate",
+      "domain": "pa-ternate.go.id",
+      "type": "PA",
+      "city": "Ternate",
+      "province": "Maluku Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tigaraksa",
+      "domain": "pa-tigaraksa.go.id",
+      "type": "PA",
+      "city": "Tigaraksa",
+      "province": "Banten",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tolitoli",
+      "domain": "pa-tolitoli.go.id",
+      "type": "PA",
+      "city": "Tolitoli",
+      "province": "Sulawesi Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tondano",
+      "domain": "pa-tondano.go.id",
+      "type": "PA",
+      "city": "Tondano",
+      "province": "Sulawesi Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Trenggalek",
+      "domain": "pa-trenggalek.go.id",
+      "type": "PA",
+      "city": "Trenggalek",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tual",
+      "domain": "pa-tual.go.id",
+      "type": "PA",
+      "city": "Tual",
+      "province": "Maluku",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tuban",
+      "domain": "pa-tuban.go.id",
+      "type": "PA",
+      "city": "Tuban",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Tulungagung",
+      "domain": "pa-tulungagung.go.id",
+      "type": "PA",
+      "city": "Tulungagung",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Ujung Tanjung",
+      "domain": "pa-ujungtanjung.go.id",
+      "type": "PA",
+      "city": "Ujung Tanjung",
+      "province": "Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Unaaha",
+      "domain": "pa-unaaha.go.id",
+      "type": "PA",
+      "city": "Unaaha",
+      "province": "Sulawesi Tenggara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Waikabubak",
+      "domain": "pa-waikabubak.go.id",
+      "type": "PA",
+      "city": "Waikabubak",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Waingapu",
+      "domain": "pa-waingapu.go.id",
+      "type": "PA",
+      "city": "Waingapu",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Wamena",
+      "domain": "pa-wamena.go.id",
+      "type": "PA",
+      "city": "Wamena",
+      "province": "Papua Pegunungan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Watampone",
+      "domain": "pa-watampone.go.id",
+      "type": "PA",
+      "city": "Watampone",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Watansoppeng",
+      "domain": "pa-watansoppeng.go.id",
+      "type": "PA",
+      "city": "Watansoppeng",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Wates",
+      "domain": "pa-wates.go.id",
+      "type": "PA",
+      "city": "Wates",
+      "province": "DI Yogyakarta",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Wonogiri",
+      "domain": "pa-wonogiri.go.id",
+      "type": "PA",
+      "city": "Wonogiri",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Wonosari",
+      "domain": "pa-wonosari.go.id",
+      "type": "PA",
+      "city": "Wonosari",
+      "province": "DI Yogyakarta",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Wonosobo",
+      "domain": "pa-wonosobo.go.id",
+      "type": "PA",
+      "city": "Wonosobo",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Agama Yogyakarta",
+      "domain": "pa-yogyakarta.go.id",
+      "type": "PA",
+      "city": "Yogyakarta",
+      "province": "DI Yogyakarta",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Negeri Ambon",
+      "domain": "pn-ambon.go.id",
+      "type": "PN",
+      "city": "Ambon",
+      "province": "Maluku",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Amuntai",
+      "domain": "pn-amuntai.go.id",
+      "type": "PN",
+      "city": "Amuntai",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Amurang",
+      "domain": "pn-amurang.go.id",
+      "type": "PN",
+      "city": "Amurang",
+      "province": "Sulawesi Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Andoolo",
+      "domain": "pn-andoolo.go.id",
+      "type": "PN",
+      "city": "Andoolo",
+      "province": "Sulawesi Tenggara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Arga Makmur",
+      "domain": "pn-argamakmur.go.id",
+      "type": "PN",
+      "city": "Arga Makmur",
+      "province": "Bengkulu",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Atambua",
+      "domain": "pn-atambua.go.id",
+      "type": "PN",
+      "city": "Atambua",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bajawa",
+      "domain": "pn-bajawa.go.id",
+      "type": "PN",
+      "city": "Bajawa",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bale Bandung",
+      "domain": "pn-balebandung.go.id",
+      "type": "PN",
+      "city": "Bale Bandung",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Balige",
+      "domain": "pn-balige.go.id",
+      "type": "PN",
+      "city": "Balige",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Balikpapan",
+      "domain": "pn-balikpapan.go.id",
+      "type": "PN",
+      "city": "Balikpapan",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Banda Aceh",
+      "domain": "pn-bandaaceh.go.id",
+      "type": "PN",
+      "city": "Banda Aceh",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bandar Lampung",
+      "domain": "pn-tanjungkarang.go.id",
+      "type": "PN",
+      "city": "Bandar Lampung",
+      "province": "Lampung",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bandung",
+      "domain": "pn-bandung.go.id",
+      "type": "PN",
+      "city": "Bandung",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bangil",
+      "domain": "pn-bangil.go.id",
+      "type": "PN",
+      "city": "Bangil",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bangkalan",
+      "domain": "pn-bangkalan.go.id",
+      "type": "PN",
+      "city": "Bangkalan",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bangkinang",
+      "domain": "pn-bangkinang.go.id",
+      "type": "PN",
+      "city": "Bangkinang",
+      "province": "Riau",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bangko",
+      "domain": "pn-bangko.go.id",
+      "type": "PN",
+      "city": "Bangko",
+      "province": "Jambi",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bangli",
+      "domain": "pn-bangli.go.id",
+      "type": "PN",
+      "city": "Bangli",
+      "province": "Bali",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Banjar",
+      "domain": "pn-banjar.go.id",
+      "type": "PN",
+      "city": "Banjar",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Banjarbaru",
+      "domain": "pn-banjarbaru.go.id",
+      "type": "PN",
+      "city": "Banjarbaru",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Banjarmasin",
+      "domain": "pn-banjarmasin.go.id",
+      "type": "PN",
+      "city": "Banjarmasin",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Banjarnegara",
+      "domain": "pn-banjarnegara.go.id",
+      "type": "PN",
+      "city": "Banjarnegara",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bantaeng",
+      "domain": "pn-bantaeng.go.id",
+      "type": "PN",
+      "city": "Bantaeng",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bantul",
+      "domain": "pn-bantul.go.id",
+      "type": "PN",
+      "city": "Bantul",
+      "province": "DI Yogyakarta",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Banyumas",
+      "domain": "pn-banyumas.go.id",
+      "type": "PN",
+      "city": "Banyumas",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Banyuwangi",
+      "domain": "pn-banyuwangi.go.id",
+      "type": "PN",
+      "city": "Banyuwangi",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Barabai",
+      "domain": "pn-barabai.go.id",
+      "type": "PN",
+      "city": "Barabai",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Barru",
+      "domain": "pn-barru.go.id",
+      "type": "PN",
+      "city": "Barru",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Batam",
+      "domain": "pn-batam.go.id",
+      "type": "PN",
+      "city": "Batam",
+      "province": "Kepulauan Riau",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Batang",
+      "domain": "pn-batang.go.id",
+      "type": "PN",
+      "city": "Batang",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Batulicin",
+      "domain": "pn-batulicin.go.id",
+      "type": "PN",
+      "city": "Batulicin",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Baturaja",
+      "domain": "pn-baturaja.go.id",
+      "type": "PN",
+      "city": "Baturaja",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Batusangkar",
+      "domain": "pn-batusangkar.go.id",
+      "type": "PN",
+      "city": "Batusangkar",
+      "province": "Sumatera Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Belopa",
+      "domain": "pn-belopa.go.id",
+      "type": "PN",
+      "city": "Belopa",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bengkalis",
+      "domain": "pn-bengkalis.go.id",
+      "type": "PN",
+      "city": "Bengkalis",
+      "province": "Riau",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bengkayang",
+      "domain": "pn-bengkayang.go.id",
+      "type": "PN",
+      "city": "Bengkayang",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bengkulu",
+      "domain": "pn-bengkulu.go.id",
+      "type": "PN",
+      "city": "Bengkulu",
+      "province": "Bengkulu",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Biak",
+      "domain": "pn-biak.go.id",
+      "type": "PN",
+      "city": "Biak",
+      "province": "Papua",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bima",
+      "domain": "pn-bima.go.id",
+      "type": "PN",
+      "city": "Bima",
+      "province": "Nusa Tenggara Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Binjai",
+      "domain": "pn-binjai.go.id",
+      "type": "PN",
+      "city": "Binjai",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bintuhan",
+      "domain": "pn-bintuhan.go.id",
+      "type": "PN",
+      "city": "Bintuhan",
+      "province": "Bengkulu",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bireuen",
+      "domain": "pn-bireuen.go.id",
+      "type": "PN",
+      "city": "Bireuen",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bitung",
+      "domain": "pn-bitung.go.id",
+      "type": "PN",
+      "city": "Bitung",
+      "province": "Sulawesi Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Blambangan Umpu",
+      "domain": "pn-blambanganumpu.go.id",
+      "type": "PN",
+      "city": "Blambangan Umpu",
+      "province": "Lampung",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Blangkejeren",
+      "domain": "pn-blangkejeren.go.id",
+      "type": "PN",
+      "city": "Blangkejeren",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Blangpidie",
+      "domain": "pn-blangpidie.go.id",
+      "type": "PN",
+      "city": "Blangpidie",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Blitar",
+      "domain": "pn-blitar.go.id",
+      "type": "PN",
+      "city": "Blitar",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Blora",
+      "domain": "pn-blora.go.id",
+      "type": "PN",
+      "city": "Blora",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bogor",
+      "domain": "pn-bogor.go.id",
+      "type": "PN",
+      "city": "Bogor",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bojonegoro",
+      "domain": "pn-bojonegoro.go.id",
+      "type": "PN",
+      "city": "Bojonegoro",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bondowoso",
+      "domain": "pn-bondowoso.go.id",
+      "type": "PN",
+      "city": "Bondowoso",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bontang",
+      "domain": "pn-bontang.go.id",
+      "type": "PN",
+      "city": "Bontang",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Boyolali",
+      "domain": "pn-boyolali.go.id",
+      "type": "PN",
+      "city": "Boyolali",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Brebes",
+      "domain": "pn-brebes.go.id",
+      "type": "PN",
+      "city": "Brebes",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bukittinggi",
+      "domain": "pn-bukittinggi.go.id",
+      "type": "PN",
+      "city": "Bukittinggi",
+      "province": "Sumatera Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Bulukumba",
+      "domain": "pn-bulukumba.go.id",
+      "type": "PN",
+      "city": "Bulukumba",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Buntok",
+      "domain": "pn-buntok.go.id",
+      "type": "PN",
+      "city": "Buntok",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Buol",
+      "domain": "pn-buol.go.id",
+      "type": "PN",
+      "city": "Buol",
+      "province": "Sulawesi Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Calang",
+      "domain": "pn-calang.go.id",
+      "type": "PN",
+      "city": "Calang",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Ciamis",
+      "domain": "pn-ciamis.go.id",
+      "type": "PN",
+      "city": "Ciamis",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Cianjur",
+      "domain": "pn-cianjur.go.id",
+      "type": "PN",
+      "city": "Cianjur",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Cibadak",
+      "domain": "pn-cibadak.go.id",
+      "type": "PN",
+      "city": "Cibadak",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Cibinong",
+      "domain": "pn-cibinong.go.id",
+      "type": "PN",
+      "city": "Cibinong",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Cikarang",
+      "domain": "pn-cikarang.go.id",
+      "type": "PN",
+      "city": "Cikarang",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Cilacap",
+      "domain": "pn-cilacap.go.id",
+      "type": "PN",
+      "city": "Cilacap",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Curup",
+      "domain": "pn-curup.go.id",
+      "type": "PN",
+      "city": "Curup",
+      "province": "Bengkulu",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Demak",
+      "domain": "pn-demak.go.id",
+      "type": "PN",
+      "city": "Demak",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Denpasar",
+      "domain": "pn-denpasar.go.id",
+      "type": "PN",
+      "city": "Denpasar",
+      "province": "Bali",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Depok",
+      "domain": "pn-depok.go.id",
+      "type": "PN",
+      "city": "Depok",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Dompu",
+      "domain": "pn-dompu.go.id",
+      "type": "PN",
+      "city": "Dompu",
+      "province": "Nusa Tenggara Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Donggala",
+      "domain": "pn-donggala.go.id",
+      "type": "PN",
+      "city": "Donggala",
+      "province": "Sulawesi Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Dumai",
+      "domain": "pn-dumai.go.id",
+      "type": "PN",
+      "city": "Dumai",
+      "province": "Riau",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Ende",
+      "domain": "pn-ende.go.id",
+      "type": "PN",
+      "city": "Ende",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Enrekang",
+      "domain": "pn-enrekang.go.id",
+      "type": "PN",
+      "city": "Enrekang",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Fakfak",
+      "domain": "pn-fakfak.go.id",
+      "type": "PN",
+      "city": "Fakfak",
+      "province": "Papua Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Garut",
+      "domain": "pn-garut.go.id",
+      "type": "PN",
+      "city": "Garut",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Gedong Tataan",
+      "domain": "pn-gedongtataan.go.id",
+      "type": "PN",
+      "city": "Gedong Tataan",
+      "province": "Lampung",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Gianyar",
+      "domain": "pn-gianyar.go.id",
+      "type": "PN",
+      "city": "Gianyar",
+      "province": "Bali",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Gorontalo",
+      "domain": "pn-gorontalo.go.id",
+      "type": "PN",
+      "city": "Gorontalo",
+      "province": "Gorontalo",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Gresik",
+      "domain": "pn-gresik.go.id",
+      "type": "PN",
+      "city": "Gresik",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Gunung Sugih",
+      "domain": "pn-gunungsugih.go.id",
+      "type": "PN",
+      "city": "Gunung Sugih",
+      "province": "Lampung",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Gunungsitoli",
+      "domain": "pn-gunungsitoli.go.id",
+      "type": "PN",
+      "city": "Gunungsitoli",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Idi",
+      "domain": "pn-idi.go.id",
+      "type": "PN",
+      "city": "Idi",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Indramayu",
+      "domain": "pn-indramayu.go.id",
+      "type": "PN",
+      "city": "Indramayu",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Jakarta Barat",
+      "domain": "pn-jakartabarat.go.id",
+      "type": "PN",
+      "city": "Jakarta Barat",
+      "province": "DKI Jakarta",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Jakarta Pusat",
+      "domain": "pn-jakartapusat.go.id",
+      "type": "PN",
+      "city": "Jakarta Pusat",
+      "province": "DKI Jakarta",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Jakarta Selatan",
+      "domain": "pn-jakartaselatan.go.id",
+      "type": "PN",
+      "city": "Jakarta Selatan",
+      "province": "DKI Jakarta",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Jakarta Timur",
+      "domain": "pn-jakartatimur.go.id",
+      "type": "PN",
+      "city": "Jakarta Timur",
+      "province": "DKI Jakarta",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Jakarta Utara",
+      "domain": "pn-jakartautara.go.id",
+      "type": "PN",
+      "city": "Jakarta Utara",
+      "province": "DKI Jakarta",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Jambi",
+      "domain": "pn-jambi.go.id",
+      "type": "PN",
+      "city": "Jambi",
+      "province": "Jambi",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Jantho",
+      "domain": "pn-jantho.go.id",
+      "type": "PN",
+      "city": "Jantho",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Jayapura",
+      "domain": "pn-jayapura.go.id",
+      "type": "PN",
+      "city": "Jayapura",
+      "province": "Papua",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Jember",
+      "domain": "pn-jember.go.id",
+      "type": "PN",
+      "city": "Jember",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Jeneponto",
+      "domain": "pn-jeneponto.go.id",
+      "type": "PN",
+      "city": "Jeneponto",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Jepara",
+      "domain": "pn-jepara.go.id",
+      "type": "PN",
+      "city": "Jepara",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Jombang",
+      "domain": "pn-jombang.go.id",
+      "type": "PN",
+      "city": "Jombang",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kabanjahe",
+      "domain": "pn-kabanjahe.go.id",
+      "type": "PN",
+      "city": "Kabanjahe",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kabupaten Madiun",
+      "domain": "pn-kabmadiun.go.id",
+      "type": "PN",
+      "city": "Kabupaten Madiun",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kaimana",
+      "domain": "pn-kaimana.go.id",
+      "type": "PN",
+      "city": "Kaimana",
+      "province": "Papua Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kalabahi",
+      "domain": "pn-kalabahi.go.id",
+      "type": "PN",
+      "city": "Kalabahi",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kalianda",
+      "domain": "pn-kalianda.go.id",
+      "type": "PN",
+      "city": "Kalianda",
+      "province": "Lampung",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kandangan",
+      "domain": "pn-kandangan.go.id",
+      "type": "PN",
+      "city": "Kandangan",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Karanganyar",
+      "domain": "pn-karanganyar.go.id",
+      "type": "PN",
+      "city": "Karanganyar",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Karangasem",
+      "domain": "pn-amlapura.go.id",
+      "type": "PN",
+      "city": "Karangasem",
+      "province": "Bali",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Karawang",
+      "domain": "pn-karawang.go.id",
+      "type": "PN",
+      "city": "Karawang",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kasongan",
+      "domain": "pn-kasongan.go.id",
+      "type": "PN",
+      "city": "Kasongan",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kayuagung",
+      "domain": "pn-kayuagung.go.id",
+      "type": "PN",
+      "city": "Kayuagung",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kebumen",
+      "domain": "pn-kebumen.go.id",
+      "type": "PN",
+      "city": "Kebumen",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kediri",
+      "domain": "pn-kediri.go.id",
+      "type": "PN",
+      "city": "Kediri",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kefamenanu",
+      "domain": "pn-kefamenanu.go.id",
+      "type": "PN",
+      "city": "Kefamenanu",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kendal",
+      "domain": "pn-kendal.go.id",
+      "type": "PN",
+      "city": "Kendal",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kendari",
+      "domain": "pn-kendari.go.id",
+      "type": "PN",
+      "city": "Kendari",
+      "province": "Sulawesi Tenggara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kepahiang",
+      "domain": "pn-kepahiang.go.id",
+      "type": "PN",
+      "city": "Kepahiang",
+      "province": "Bengkulu",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kepanjen",
+      "domain": "pn-kepanjen.go.id",
+      "type": "PN",
+      "city": "Kepanjen",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Ketapang",
+      "domain": "pn-ketapang.go.id",
+      "type": "PN",
+      "city": "Ketapang",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kisaran",
+      "domain": "pn-kisaran.go.id",
+      "type": "PN",
+      "city": "Kisaran",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Klaten",
+      "domain": "pn-klaten.go.id",
+      "type": "PN",
+      "city": "Klaten",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Klungkung",
+      "domain": "pn-semarapura.go.id",
+      "type": "PN",
+      "city": "Klungkung",
+      "province": "Bali",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Koba",
+      "domain": "pn-koba.go.id",
+      "type": "PN",
+      "city": "Koba",
+      "province": "Kepulauan Bangka Belitung",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kolaka",
+      "domain": "pn-kolaka.go.id",
+      "type": "PN",
+      "city": "Kolaka",
+      "province": "Sulawesi Tenggara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kota Agung",
+      "domain": "pn-kotaagung.go.id",
+      "type": "PN",
+      "city": "Kota Agung",
+      "province": "Lampung",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kotabaru",
+      "domain": "pn-kotabaru.go.id",
+      "type": "PN",
+      "city": "Kotabaru",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kotabumi",
+      "domain": "pn-kotabumi.go.id",
+      "type": "PN",
+      "city": "Kotabumi",
+      "province": "Lampung",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kotamobagu",
+      "domain": "pn-kotamobagu.go.id",
+      "type": "PN",
+      "city": "Kotamobagu",
+      "province": "Sulawesi Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Koto Baru",
+      "domain": "pn-kotobaru.go.id",
+      "type": "PN",
+      "city": "Koto Baru",
+      "province": "Sumatera Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kraksaan",
+      "domain": "pn-kraksaan.go.id",
+      "type": "PN",
+      "city": "Kraksaan",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kuala Kapuas",
+      "domain": "pn-kualakapuas.go.id",
+      "type": "PN",
+      "city": "Kuala Kapuas",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kuala Simpang",
+      "domain": "pn-kualasimpang.go.id",
+      "type": "PN",
+      "city": "Kuala Simpang",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kuala Tungkal",
+      "domain": "pn-kualatungkal.go.id",
+      "type": "PN",
+      "city": "Kuala Tungkal",
+      "province": "Jambi",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kudus",
+      "domain": "pn-kudus.go.id",
+      "type": "PN",
+      "city": "Kudus",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kuningan",
+      "domain": "pn-kuningan.go.id",
+      "type": "PN",
+      "city": "Kuningan",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kupang",
+      "domain": "pn-kupang.go.id",
+      "type": "PN",
+      "city": "Kupang",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Kutacane",
+      "domain": "pn-kutacane.go.id",
+      "type": "PN",
+      "city": "Kutacane",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Labuan Bajo",
+      "domain": "pn-labuanbajo.go.id",
+      "type": "PN",
+      "city": "Labuan Bajo",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Labuha",
+      "domain": "pn-labuha.go.id",
+      "type": "PN",
+      "city": "Labuha",
+      "province": "Maluku Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Lahat",
+      "domain": "pn-lahat.go.id",
+      "type": "PN",
+      "city": "Lahat",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Lamongan",
+      "domain": "pn-lamongan.go.id",
+      "type": "PN",
+      "city": "Lamongan",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Langsa",
+      "domain": "pn-langsa.go.id",
+      "type": "PN",
+      "city": "Langsa",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Larantuka",
+      "domain": "pn-larantuka.go.id",
+      "type": "PN",
+      "city": "Larantuka",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Lhokseumawe",
+      "domain": "pn-lhokseumawe.go.id",
+      "type": "PN",
+      "city": "Lhokseumawe",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Lhoksukon",
+      "domain": "pn-lhoksukon.go.id",
+      "type": "PN",
+      "city": "Lhoksukon",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Limboto",
+      "domain": "pn-limboto.go.id",
+      "type": "PN",
+      "city": "Limboto",
+      "province": "Gorontalo",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Liwa",
+      "domain": "pn-liwa.go.id",
+      "type": "PN",
+      "city": "Liwa",
+      "province": "Lampung",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Lubuk Basung",
+      "domain": "pn-lubukbasung.go.id",
+      "type": "PN",
+      "city": "Lubuk Basung",
+      "province": "Sumatera Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Lubuk Pakam",
+      "domain": "pn-lubukpakam.go.id",
+      "type": "PN",
+      "city": "Lubuk Pakam",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Lubuk Sikaping",
+      "domain": "pn-lubuksikaping.go.id",
+      "type": "PN",
+      "city": "Lubuk Sikaping",
+      "province": "Sumatera Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Lubuklinggau",
+      "domain": "pn-lubuklinggau.go.id",
+      "type": "PN",
+      "city": "Lubuklinggau",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Lumajang",
+      "domain": "pn-lumajang.go.id",
+      "type": "PN",
+      "city": "Lumajang",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Madiun",
+      "domain": "pn-madiun.go.id",
+      "type": "PN",
+      "city": "Madiun",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Magelang",
+      "domain": "pn-magelang.go.id",
+      "type": "PN",
+      "city": "Magelang",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Magetan",
+      "domain": "pn-magetan.go.id",
+      "type": "PN",
+      "city": "Magetan",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Majalengka",
+      "domain": "pn-majalengka.go.id",
+      "type": "PN",
+      "city": "Majalengka",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Majene",
+      "domain": "pn-majene.go.id",
+      "type": "PN",
+      "city": "Majene",
+      "province": "Sulawesi Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Makassar",
+      "domain": "pn-makassar.go.id",
+      "type": "PN",
+      "city": "Makassar",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Malang",
+      "domain": "pn-malang.go.id",
+      "type": "PN",
+      "city": "Malang",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Malinau",
+      "domain": "pn-malinau.go.id",
+      "type": "PN",
+      "city": "Malinau",
+      "province": "Kalimantan Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Mamuju",
+      "domain": "pn-mamuju.go.id",
+      "type": "PN",
+      "city": "Mamuju",
+      "province": "Sulawesi Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Manado",
+      "domain": "pn-manado.go.id",
+      "type": "PN",
+      "city": "Manado",
+      "province": "Sulawesi Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Manna",
+      "domain": "pn-manna.go.id",
+      "type": "PN",
+      "city": "Manna",
+      "province": "Bengkulu",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Manokwari",
+      "domain": "pn-manokwari.go.id",
+      "type": "PN",
+      "city": "Manokwari",
+      "province": "Papua Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Marabahan",
+      "domain": "pn-marabahan.go.id",
+      "type": "PN",
+      "city": "Marabahan",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Marisa",
+      "domain": "pn-marisa.go.id",
+      "type": "PN",
+      "city": "Marisa",
+      "province": "Gorontalo",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Maros",
+      "domain": "pn-maros.go.id",
+      "type": "PN",
+      "city": "Maros",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Martapura",
+      "domain": "pn-martapura.go.id",
+      "type": "PN",
+      "city": "Martapura",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Masamba",
+      "domain": "pn-masamba.go.id",
+      "type": "PN",
+      "city": "Masamba",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Masohi",
+      "domain": "pn-masohi.go.id",
+      "type": "PN",
+      "city": "Masohi",
+      "province": "Maluku",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Mataram",
+      "domain": "pn-mataram.go.id",
+      "type": "PN",
+      "city": "Mataram",
+      "province": "Nusa Tenggara Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Maumere",
+      "domain": "pn-maumere.go.id",
+      "type": "PN",
+      "city": "Maumere",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Mempawah",
+      "domain": "pn-mempawah.go.id",
+      "type": "PN",
+      "city": "Mempawah",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Menggala",
+      "domain": "pn-menggala.go.id",
+      "type": "PN",
+      "city": "Menggala",
+      "province": "Lampung",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Mentok",
+      "domain": "pn-mentok.go.id",
+      "type": "PN",
+      "city": "Mentok",
+      "province": "Kepulauan Bangka Belitung",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Merauke",
+      "domain": "pn-merauke.go.id",
+      "type": "PN",
+      "city": "Merauke",
+      "province": "Papua Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Metro",
+      "domain": "pn-metro.go.id",
+      "type": "PN",
+      "city": "Metro",
+      "province": "Lampung",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Meulaboh",
+      "domain": "pn-meulaboh.go.id",
+      "type": "PN",
+      "city": "Meulaboh",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Mojokerto",
+      "domain": "pn-mojokerto.go.id",
+      "type": "PN",
+      "city": "Mojokerto",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Muara Bulian",
+      "domain": "pn-muarabulian.go.id",
+      "type": "PN",
+      "city": "Muara Bulian",
+      "province": "Jambi",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Muara Bungo",
+      "domain": "pn-muarabungo.go.id",
+      "type": "PN",
+      "city": "Muara Bungo",
+      "province": "Jambi",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Muara Enim",
+      "domain": "pn-muaraenim.go.id",
+      "type": "PN",
+      "city": "Muara Enim",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Muara Teweh",
+      "domain": "pn-muarateweh.go.id",
+      "type": "PN",
+      "city": "Muara Teweh",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Mukomuko",
+      "domain": "pn-mukomuko.go.id",
+      "type": "PN",
+      "city": "Mukomuko",
+      "province": "Bengkulu",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Mungkid",
+      "domain": "pn-mungkid.go.id",
+      "type": "PN",
+      "city": "Mungkid",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Nabire",
+      "domain": "pn-nabire.go.id",
+      "type": "PN",
+      "city": "Nabire",
+      "province": "Papua Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Namlea",
+      "domain": "pn-namlea.go.id",
+      "type": "PN",
+      "city": "Namlea",
+      "province": "Maluku",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Natuna",
+      "domain": "pn-natuna.go.id",
+      "type": "PN",
+      "city": "Natuna",
+      "province": "Kepulauan Riau",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Negara",
+      "domain": "pn-negara.go.id",
+      "type": "PN",
+      "city": "Negara",
+      "province": "Bali",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Ngabang",
+      "domain": "pn-ngabang.go.id",
+      "type": "PN",
+      "city": "Ngabang",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Nganjuk",
+      "domain": "pn-nganjuk.go.id",
+      "type": "PN",
+      "city": "Nganjuk",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Ngawi",
+      "domain": "pn-ngawi.go.id",
+      "type": "PN",
+      "city": "Ngawi",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Nunukan",
+      "domain": "pn-nunukan.go.id",
+      "type": "PN",
+      "city": "Nunukan",
+      "province": "Kalimantan Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Oelamasi",
+      "domain": "pn-oelamasi.go.id",
+      "type": "PN",
+      "city": "Oelamasi",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pacitan",
+      "domain": "pn-pacitan.go.id",
+      "type": "PN",
+      "city": "Pacitan",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Padang",
+      "domain": "pn-padang.go.id",
+      "type": "PN",
+      "city": "Padang",
+      "province": "Sumatera Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Padang Panjang",
+      "domain": "pn-padangpanjang.go.id",
+      "type": "PN",
+      "city": "Padang Panjang",
+      "province": "Sumatera Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Padangsidimpuan",
+      "domain": "pn-padangsidimpuan.go.id",
+      "type": "PN",
+      "city": "Padangsidimpuan",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pagar Alam",
+      "domain": "pn-pagaralam.go.id",
+      "type": "PN",
+      "city": "Pagar Alam",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Painan",
+      "domain": "pn-painan.go.id",
+      "type": "PN",
+      "city": "Painan",
+      "province": "Sumatera Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Palangka Raya",
+      "domain": "pn-palangkaraya.go.id",
+      "type": "PN",
+      "city": "Palangka Raya",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Palembang",
+      "domain": "pn-palembang.go.id",
+      "type": "PN",
+      "city": "Palembang",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Palopo",
+      "domain": "pn-palopo.go.id",
+      "type": "PN",
+      "city": "Palopo",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Palu",
+      "domain": "pn-palu.go.id",
+      "type": "PN",
+      "city": "Palu",
+      "province": "Sulawesi Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pamekasan",
+      "domain": "pn-pamekasan.go.id",
+      "type": "PN",
+      "city": "Pamekasan",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pandeglang",
+      "domain": "pn-pandeglang.go.id",
+      "type": "PN",
+      "city": "Pandeglang",
+      "province": "Banten",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pangkajene",
+      "domain": "pn-pangkajene.go.id",
+      "type": "PN",
+      "city": "Pangkajene",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pangkalan Balai",
+      "domain": "pn-pangkalanbalai.go.id",
+      "type": "PN",
+      "city": "Pangkalan Balai",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pangkalan Bun",
+      "domain": "pn-pangkalanbun.go.id",
+      "type": "PN",
+      "city": "Pangkalan Bun",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pangkalan Kerinci",
+      "domain": "pn-pelalawan.go.id",
+      "type": "PN",
+      "city": "Pangkalan Kerinci",
+      "province": "Riau",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pangkalpinang",
+      "domain": "pn-pangkalpinang.go.id",
+      "type": "PN",
+      "city": "Pangkalpinang",
+      "province": "Kepulauan Bangka Belitung",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Panyabungan",
+      "domain": "pn-mandailingnatal.go.id",
+      "type": "PN",
+      "city": "Panyabungan",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Parepare",
+      "domain": "pn-parepare.go.id",
+      "type": "PN",
+      "city": "Parepare",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pariaman",
+      "domain": "pn-pariaman.go.id",
+      "type": "PN",
+      "city": "Pariaman",
+      "province": "Sumatera Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Parigi",
+      "domain": "pn-parigi.go.id",
+      "type": "PN",
+      "city": "Parigi",
+      "province": "Sulawesi Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pasangkayu",
+      "domain": "pn-pasangkayu.go.id",
+      "type": "PN",
+      "city": "Pasangkayu",
+      "province": "Sulawesi Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pasarwajo",
+      "domain": "pn-pasarwajo.go.id",
+      "type": "PN",
+      "city": "Pasarwajo",
+      "province": "Sulawesi Tenggara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pasir Pengaraian",
+      "domain": "pn-pasirpengaraian.go.id",
+      "type": "PN",
+      "city": "Pasir Pengaraian",
+      "province": "Riau",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pasuruan",
+      "domain": "pn-pasuruan.go.id",
+      "type": "PN",
+      "city": "Pasuruan",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pati",
+      "domain": "pn-pati.go.id",
+      "type": "PN",
+      "city": "Pati",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Payakumbuh",
+      "domain": "pn-payakumbuh.go.id",
+      "type": "PN",
+      "city": "Payakumbuh",
+      "province": "Sumatera Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pekalongan",
+      "domain": "pn-pekalongan.go.id",
+      "type": "PN",
+      "city": "Pekalongan",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pekanbaru",
+      "domain": "pn-pekanbaru.go.id",
+      "type": "PN",
+      "city": "Pekanbaru",
+      "province": "Riau",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pelaihari",
+      "domain": "pn-pelaihari.go.id",
+      "type": "PN",
+      "city": "Pelaihari",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pemalang",
+      "domain": "pn-pemalang.go.id",
+      "type": "PN",
+      "city": "Pemalang",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Penajam",
+      "domain": "pn-penajam.go.id",
+      "type": "PN",
+      "city": "Penajam",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pinrang",
+      "domain": "pn-pinrang.go.id",
+      "type": "PN",
+      "city": "Pinrang",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Polewali",
+      "domain": "pn-polewali.go.id",
+      "type": "PN",
+      "city": "Polewali",
+      "province": "Sulawesi Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Ponorogo",
+      "domain": "pn-ponorogo.go.id",
+      "type": "PN",
+      "city": "Ponorogo",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pontianak",
+      "domain": "pn-pontianak.go.id",
+      "type": "PN",
+      "city": "Pontianak",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Poso",
+      "domain": "pn-poso.go.id",
+      "type": "PN",
+      "city": "Poso",
+      "province": "Sulawesi Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Prabumulih",
+      "domain": "pn-prabumulih.go.id",
+      "type": "PN",
+      "city": "Prabumulih",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Praya",
+      "domain": "pn-praya.go.id",
+      "type": "PN",
+      "city": "Praya",
+      "province": "Nusa Tenggara Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Probolinggo",
+      "domain": "pn-probolinggo.go.id",
+      "type": "PN",
+      "city": "Probolinggo",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pulang Pisau",
+      "domain": "pn-pulangpisau.go.id",
+      "type": "PN",
+      "city": "Pulang Pisau",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Pulau Punjung",
+      "domain": "pn-pulaupunjung.go.id",
+      "type": "PN",
+      "city": "Pulau Punjung",
+      "province": "Sumatera Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Purbalingga",
+      "domain": "pn-purbalingga.go.id",
+      "type": "PN",
+      "city": "Purbalingga",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Purwakarta",
+      "domain": "pn-purwakarta.go.id",
+      "type": "PN",
+      "city": "Purwakarta",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Purwodadi",
+      "domain": "pn-purwodadi.go.id",
+      "type": "PN",
+      "city": "Purwodadi",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Purwokerto",
+      "domain": "pn-purwokerto.go.id",
+      "type": "PN",
+      "city": "Purwokerto",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Purworejo",
+      "domain": "pn-purworejo.go.id",
+      "type": "PN",
+      "city": "Purworejo",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Putussibau",
+      "domain": "pn-putussibau.go.id",
+      "type": "PN",
+      "city": "Putussibau",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Raha",
+      "domain": "pn-raha.go.id",
+      "type": "PN",
+      "city": "Raha",
+      "province": "Sulawesi Tenggara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Rangkasbitung",
+      "domain": "pn-rangkasbitung.go.id",
+      "type": "PN",
+      "city": "Rangkasbitung",
+      "province": "Banten",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Rantau",
+      "domain": "pn-rantau.go.id",
+      "type": "PN",
+      "city": "Rantau",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Rantauprapat",
+      "domain": "pn-rantauprapat.go.id",
+      "type": "PN",
+      "city": "Rantauprapat",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Rembang",
+      "domain": "pn-rembang.go.id",
+      "type": "PN",
+      "city": "Rembang",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Rengat",
+      "domain": "pn-rengat.go.id",
+      "type": "PN",
+      "city": "Rengat",
+      "province": "Riau",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Ruteng",
+      "domain": "pn-ruteng.go.id",
+      "type": "PN",
+      "city": "Ruteng",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sabang",
+      "domain": "pn-sabang.go.id",
+      "type": "PN",
+      "city": "Sabang",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Salatiga",
+      "domain": "pn-salatiga.go.id",
+      "type": "PN",
+      "city": "Salatiga",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Samarinda",
+      "domain": "pn-samarinda.go.id",
+      "type": "PN",
+      "city": "Samarinda",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sambas",
+      "domain": "pn-sambas.go.id",
+      "type": "PN",
+      "city": "Sambas",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sampang",
+      "domain": "pn-sampang.go.id",
+      "type": "PN",
+      "city": "Sampang",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sampit",
+      "domain": "pn-sampit.go.id",
+      "type": "PN",
+      "city": "Sampit",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sangatta",
+      "domain": "pn-sangatta.go.id",
+      "type": "PN",
+      "city": "Sangatta",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sanggau",
+      "domain": "pn-sanggau.go.id",
+      "type": "PN",
+      "city": "Sanggau",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sarolangun",
+      "domain": "pn-sarolangun.go.id",
+      "type": "PN",
+      "city": "Sarolangun",
+      "province": "Jambi",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Saumlaki",
+      "domain": "pn-saumlaki.go.id",
+      "type": "PN",
+      "city": "Saumlaki",
+      "province": "Maluku",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sawahlunto",
+      "domain": "pn-sawahlunto.go.id",
+      "type": "PN",
+      "city": "Sawahlunto",
+      "province": "Sumatera Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sei Rampah",
+      "domain": "pn-seirampah.go.id",
+      "type": "PN",
+      "city": "Sei Rampah",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sekayu",
+      "domain": "pn-sekayu.go.id",
+      "type": "PN",
+      "city": "Sekayu",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Selayar",
+      "domain": "pn-selayar.go.id",
+      "type": "PN",
+      "city": "Selayar",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Selong",
+      "domain": "pn-selong.go.id",
+      "type": "PN",
+      "city": "Selong",
+      "province": "Nusa Tenggara Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Semarang",
+      "domain": "pn-semarangkota.go.id",
+      "type": "PN",
+      "city": "Semarang",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sengeti",
+      "domain": "pn-sengeti.go.id",
+      "type": "PN",
+      "city": "Sengeti",
+      "province": "Jambi",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sengkang",
+      "domain": "pn-sengkang.go.id",
+      "type": "PN",
+      "city": "Sengkang",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Serang",
+      "domain": "pn-serang.go.id",
+      "type": "PN",
+      "city": "Serang",
+      "province": "Banten",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Serui",
+      "domain": "pn-serui.go.id",
+      "type": "PN",
+      "city": "Serui",
+      "province": "Papua",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Siak Sri Indrapura",
+      "domain": "pn-siak.go.id",
+      "type": "PN",
+      "city": "Siak Sri Indrapura",
+      "province": "Riau",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sibolga",
+      "domain": "pn-sibolga.go.id",
+      "type": "PN",
+      "city": "Sibolga",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sibuhuan",
+      "domain": "pn-sibuhuan.go.id",
+      "type": "PN",
+      "city": "Sibuhuan",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sidenreng Rappang",
+      "domain": "pn-sidrap.go.id",
+      "type": "PN",
+      "city": "Sidenreng Rappang",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sidikalang",
+      "domain": "pn-sidikalang.go.id",
+      "type": "PN",
+      "city": "Sidikalang",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sidoarjo",
+      "domain": "pn-sidoarjo.go.id",
+      "type": "PN",
+      "city": "Sidoarjo",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sigli",
+      "domain": "pn-sigli.go.id",
+      "type": "PN",
+      "city": "Sigli",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sijunjung",
+      "domain": "pn-muaro.go.id",
+      "type": "PN",
+      "city": "Sijunjung",
+      "province": "Sumatera Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Simalungun",
+      "domain": "pn-simalungun.go.id",
+      "type": "PN",
+      "city": "Simalungun",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Simpang Empat",
+      "domain": "pn-pasamanbarat.go.id",
+      "type": "PN",
+      "city": "Simpang Empat",
+      "province": "Sumatera Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Simpang Tiga Redelong",
+      "domain": "pn-simpangtigaredelong.go.id",
+      "type": "PN",
+      "city": "Simpang Tiga Redelong",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sinabang",
+      "domain": "pn-sinabang.go.id",
+      "type": "PN",
+      "city": "Sinabang",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Singaraja",
+      "domain": "pn-singaraja.go.id",
+      "type": "PN",
+      "city": "Singaraja",
+      "province": "Bali",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Singkawang",
+      "domain": "pn-singkawang.go.id",
+      "type": "PN",
+      "city": "Singkawang",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Singkil",
+      "domain": "pn-singkil.go.id",
+      "type": "PN",
+      "city": "Singkil",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sinjai",
+      "domain": "pn-sinjai.go.id",
+      "type": "PN",
+      "city": "Sinjai",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sintang",
+      "domain": "pn-sintang.go.id",
+      "type": "PN",
+      "city": "Sintang",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Situbondo",
+      "domain": "pn-situbondo.go.id",
+      "type": "PN",
+      "city": "Situbondo",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Slawi",
+      "domain": "pn-slawi.go.id",
+      "type": "PN",
+      "city": "Slawi",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sleman",
+      "domain": "pn-sleman.go.id",
+      "type": "PN",
+      "city": "Sleman",
+      "province": "DI Yogyakarta",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Soasio",
+      "domain": "pn-soasio.go.id",
+      "type": "PN",
+      "city": "Soasio",
+      "province": "Maluku Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Soe",
+      "domain": "pn-soe.go.id",
+      "type": "PN",
+      "city": "Soe",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Solok",
+      "domain": "pn-solok.go.id",
+      "type": "PN",
+      "city": "Solok",
+      "province": "Sumatera Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sorong",
+      "domain": "pn-sorong.go.id",
+      "type": "PN",
+      "city": "Sorong",
+      "province": "Papua Barat Daya",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sragen",
+      "domain": "pn-sragen.go.id",
+      "type": "PN",
+      "city": "Sragen",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Stabat",
+      "domain": "pn-stabat.go.id",
+      "type": "PN",
+      "city": "Stabat",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Subang",
+      "domain": "pn-subang.go.id",
+      "type": "PN",
+      "city": "Subang",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Suka Makmue",
+      "domain": "pn-sukamakmue.go.id",
+      "type": "PN",
+      "city": "Suka Makmue",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sukabumi",
+      "domain": "pn-sukabumi.go.id",
+      "type": "PN",
+      "city": "Sukabumi",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sukadana",
+      "domain": "pn-sukadana.go.id",
+      "type": "PN",
+      "city": "Sukadana",
+      "province": "Lampung",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sukoharjo",
+      "domain": "pn-sukoharjo.go.id",
+      "type": "PN",
+      "city": "Sukoharjo",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sumbawa Besar",
+      "domain": "pn-sumbawabesar.go.id",
+      "type": "PN",
+      "city": "Sumbawa Besar",
+      "province": "Nusa Tenggara Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sumber",
+      "domain": "pn-sumber.go.id",
+      "type": "PN",
+      "city": "Sumber",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sumedang",
+      "domain": "pn-sumedang.go.id",
+      "type": "PN",
+      "city": "Sumedang",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sumenep",
+      "domain": "pn-sumenep.go.id",
+      "type": "PN",
+      "city": "Sumenep",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sungai Penuh",
+      "domain": "pn-sungaipenuh.go.id",
+      "type": "PN",
+      "city": "Sungai Penuh",
+      "province": "Jambi",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sungailiat",
+      "domain": "pn-sungailiat.go.id",
+      "type": "PN",
+      "city": "Sungailiat",
+      "province": "Kepulauan Bangka Belitung",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Sungguminasa",
+      "domain": "pn-sungguminasa.go.id",
+      "type": "PN",
+      "city": "Sungguminasa",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Surabaya",
+      "domain": "pn-surabayakota.go.id",
+      "type": "PN",
+      "city": "Surabaya",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Surakarta",
+      "domain": "pn-surakarta.go.id",
+      "type": "PN",
+      "city": "Surakarta",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tabanan",
+      "domain": "pn-tabanan.go.id",
+      "type": "PN",
+      "city": "Tabanan",
+      "province": "Bali",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tahuna",
+      "domain": "pn-tahuna.go.id",
+      "type": "PN",
+      "city": "Tahuna",
+      "province": "Sulawesi Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tais",
+      "domain": "pn-tais.go.id",
+      "type": "PN",
+      "city": "Tais",
+      "province": "Bengkulu",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Takalar",
+      "domain": "pn-takalar.go.id",
+      "type": "PN",
+      "city": "Takalar",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Takengon",
+      "domain": "pn-takengon.go.id",
+      "type": "PN",
+      "city": "Takengon",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tamiang Layang",
+      "domain": "pn-tamianglayang.go.id",
+      "type": "PN",
+      "city": "Tamiang Layang",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tanah Grogot",
+      "domain": "pn-tanahgrogot.go.id",
+      "type": "PN",
+      "city": "Tanah Grogot",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tangerang",
+      "domain": "pn-tangerang.go.id",
+      "type": "PN",
+      "city": "Tangerang",
+      "province": "Banten",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tanjung",
+      "domain": "pn-tanjung.go.id",
+      "type": "PN",
+      "city": "Tanjung",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tanjung Balai",
+      "domain": "pn-tanjungbalai.go.id",
+      "type": "PN",
+      "city": "Tanjung Balai",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tanjung Balai Karimun",
+      "domain": "pn-tanjungbalaikarimun.go.id",
+      "type": "PN",
+      "city": "Tanjung Balai Karimun",
+      "province": "Kepulauan Riau",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tanjung Pati",
+      "domain": "pn-tanjungpati.go.id",
+      "type": "PN",
+      "city": "Tanjung Pati",
+      "province": "Sumatera Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tanjung Redeb",
+      "domain": "pn-tanjungredeb.go.id",
+      "type": "PN",
+      "city": "Tanjung Redeb",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tanjung Selor",
+      "domain": "pn-tanjungselor.go.id",
+      "type": "PN",
+      "city": "Tanjung Selor",
+      "province": "Kalimantan Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tanjungpandan",
+      "domain": "pn-tanjungpandan.go.id",
+      "type": "PN",
+      "city": "Tanjungpandan",
+      "province": "Kepulauan Bangka Belitung",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tapaktuan",
+      "domain": "pn-tapaktuan.go.id",
+      "type": "PN",
+      "city": "Tapaktuan",
+      "province": "Aceh",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tarakan",
+      "domain": "pn-tarakan.go.id",
+      "type": "PN",
+      "city": "Tarakan",
+      "province": "Kalimantan Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tarutung",
+      "domain": "pn-tarutung.go.id",
+      "type": "PN",
+      "city": "Tarutung",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tasikmalaya",
+      "domain": "pn-tasikmalaya.go.id",
+      "type": "PN",
+      "city": "Tasikmalaya",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tebing Tinggi",
+      "domain": "pn-tebingtinggi.go.id",
+      "type": "PN",
+      "city": "Tebing Tinggi",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tegal",
+      "domain": "pn-tegal.go.id",
+      "type": "PN",
+      "city": "Tegal",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Teluk Kuantan",
+      "domain": "pn-telukkuantan.go.id",
+      "type": "PN",
+      "city": "Teluk Kuantan",
+      "province": "Riau",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Temanggung",
+      "domain": "pn-temanggung.go.id",
+      "type": "PN",
+      "city": "Temanggung",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tembilahan",
+      "domain": "pn-tembilahan.go.id",
+      "type": "PN",
+      "city": "Tembilahan",
+      "province": "Riau",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tenggarong",
+      "domain": "pn-tenggarong.go.id",
+      "type": "PN",
+      "city": "Tenggarong",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Ternate",
+      "domain": "pn-ternate.go.id",
+      "type": "PN",
+      "city": "Ternate",
+      "province": "Maluku Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tobelo",
+      "domain": "pn-tobelo.go.id",
+      "type": "PN",
+      "city": "Tobelo",
+      "province": "Maluku Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tolitoli",
+      "domain": "pn-tolitoli.go.id",
+      "type": "PN",
+      "city": "Tolitoli",
+      "province": "Sulawesi Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tondano",
+      "domain": "pn-tondano.go.id",
+      "type": "PN",
+      "city": "Tondano",
+      "province": "Sulawesi Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Trenggalek",
+      "domain": "pn-trenggalek.go.id",
+      "type": "PN",
+      "city": "Trenggalek",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tual",
+      "domain": "pn-tual.go.id",
+      "type": "PN",
+      "city": "Tual",
+      "province": "Maluku",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tuban",
+      "domain": "pn-tuban.go.id",
+      "type": "PN",
+      "city": "Tuban",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tubei",
+      "domain": "pn-tubei.go.id",
+      "type": "PN",
+      "city": "Tubei",
+      "province": "Bengkulu",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Tulungagung",
+      "domain": "pn-tulungagung.go.id",
+      "type": "PN",
+      "city": "Tulungagung",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Ujung Tanjung",
+      "domain": "pn-rokanhilir.go.id",
+      "type": "PN",
+      "city": "Ujung Tanjung",
+      "province": "Riau",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Unaaha",
+      "domain": "pn-unaaha.go.id",
+      "type": "PN",
+      "city": "Unaaha",
+      "province": "Sulawesi Tenggara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Ungaran",
+      "domain": "pn-ungaran.go.id",
+      "type": "PN",
+      "city": "Ungaran",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Waikabubak",
+      "domain": "pn-waikabubak.go.id",
+      "type": "PN",
+      "city": "Waikabubak",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Waingapu",
+      "domain": "pn-waingapu.go.id",
+      "type": "PN",
+      "city": "Waingapu",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Wamena",
+      "domain": "pn-wamena.go.id",
+      "type": "PN",
+      "city": "Wamena",
+      "province": "Papua Pegunungan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Watampone",
+      "domain": "pn-watampone.go.id",
+      "type": "PN",
+      "city": "Watampone",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Watansoppeng",
+      "domain": "pn-watansoppeng.go.id",
+      "type": "PN",
+      "city": "Watansoppeng",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Wates",
+      "domain": "pn-wates.go.id",
+      "type": "PN",
+      "city": "Wates",
+      "province": "DI Yogyakarta",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Wonogiri",
+      "domain": "pn-wonogiri.go.id",
+      "type": "PN",
+      "city": "Wonogiri",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Wonosari",
+      "domain": "pn-wonosari.go.id",
+      "type": "PN",
+      "city": "Wonosari",
+      "province": "DI Yogyakarta",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Negeri Wonosobo",
+      "domain": "pn-wonosobo.go.id",
+      "type": "PN",
+      "city": "Wonosobo",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Ambon",
+      "domain": "pta-ambon.go.id",
+      "type": "PTA",
+      "city": "Ambon",
+      "province": "Maluku",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Bali",
+      "domain": "pta-bali.go.id",
+      "type": "PTA",
+      "city": "Denpasar",
+      "province": "Bali",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Bandar Lampung",
+      "domain": "pta-bandarlampung.go.id",
+      "type": "PTA",
+      "city": "Bandar Lampung",
+      "province": "Lampung",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Bandung",
+      "domain": "pta-bandung.go.id",
+      "type": "PTA",
+      "city": "Bandung",
+      "province": "Jawa Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Banjarmasin",
+      "domain": "pta-banjarmasin.go.id",
+      "type": "PTA",
+      "city": "Banjarmasin",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Banten",
+      "domain": "pta-banten.go.id",
+      "type": "PTA",
+      "city": "Serang",
+      "province": "Banten",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Bengkulu",
+      "domain": "pta-bengkulu.go.id",
+      "type": "PTA",
+      "city": "Bengkulu",
+      "province": "Bengkulu",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Gorontalo",
+      "domain": "pta-gorontalo.go.id",
+      "type": "PTA",
+      "city": "Gorontalo",
+      "province": "Gorontalo",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Jakarta",
+      "domain": "pta-jakarta.go.id",
+      "type": "PTA",
+      "city": "Jakarta",
+      "province": "DKI Jakarta",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Jambi",
+      "domain": "pta-jambi.go.id",
+      "type": "PTA",
+      "city": "Jambi",
+      "province": "Jambi",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Jayapura",
+      "domain": "pta-jayapura.go.id",
+      "type": "PTA",
+      "city": "Jayapura",
+      "province": "Papua",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Kalimantan Utara",
+      "domain": "pta-kaltara.go.id",
+      "type": "PTA",
+      "city": "Tanjung Selor",
+      "province": "Kalimantan Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Kendari",
+      "domain": "pta-kendari.go.id",
+      "type": "PTA",
+      "city": "Kendari",
+      "province": "Sulawesi Tenggara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Kepulauan Bangka Belitung",
+      "domain": "pta-babel.go.id",
+      "type": "PTA",
+      "city": "Pangkalpinang",
+      "province": "Kepulauan Bangka Belitung",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Kepulauan Riau",
+      "domain": "pta-kepri.go.id",
+      "type": "PTA",
+      "city": "Tanjungpinang",
+      "province": "Kepulauan Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Kupang",
+      "domain": "pta-kupang.go.id",
+      "type": "PTA",
+      "city": "Kupang",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Makassar",
+      "domain": "pta-makassar.go.id",
+      "type": "PTA",
+      "city": "Makassar",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Maluku Utara",
+      "domain": "pta-malut.go.id",
+      "type": "PTA",
+      "city": "Sofifi",
+      "province": "Maluku Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Manado",
+      "domain": "pta-manado.go.id",
+      "type": "PTA",
+      "city": "Manado",
+      "province": "Sulawesi Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Mataram",
+      "domain": "pta-mataram.go.id",
+      "type": "PTA",
+      "city": "Mataram",
+      "province": "Nusa Tenggara Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Medan",
+      "domain": "pta-medan.go.id",
+      "type": "PTA",
+      "city": "Medan",
+      "province": "Sumatera Utara",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Padang",
+      "domain": "pta-padang.go.id",
+      "type": "PTA",
+      "city": "Padang",
+      "province": "Sumatera Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Palangkaraya",
+      "domain": "pta-palangkaraya.go.id",
+      "type": "PTA",
+      "city": "Palangka Raya",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Palembang",
+      "domain": "pta-palembang.go.id",
+      "type": "PTA",
+      "city": "Palembang",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Palu",
+      "domain": "pta-palu.go.id",
+      "type": "PTA",
+      "city": "Palu",
+      "province": "Sulawesi Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Papua Barat",
+      "domain": "pta-papuabarat.go.id",
+      "type": "PTA",
+      "city": "Manokwari",
+      "province": "Papua Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Pekanbaru",
+      "domain": "pta-pekanbaru.go.id",
+      "type": "PTA",
+      "city": "Pekanbaru",
+      "province": "Riau",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Pontianak",
+      "domain": "pta-pontianak.go.id",
+      "type": "PTA",
+      "city": "Pontianak",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Samarinda",
+      "domain": "pta-samarinda.go.id",
+      "type": "PTA",
+      "city": "Samarinda",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Semarang",
+      "domain": "pta-semarang.go.id",
+      "type": "PTA",
+      "city": "Semarang",
+      "province": "Jawa Tengah",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Surabaya",
+      "domain": "pta-surabaya.go.id",
+      "type": "PTA",
+      "city": "Surabaya",
+      "province": "Jawa Timur",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Agama Yogyakarta",
+      "domain": "pta-yogyakarta.go.id",
+      "type": "PTA",
+      "city": "Yogyakarta",
+      "province": "DI Yogyakarta",
+      "category": "peradilan_agama"
+    },
+    {
+      "name": "Pengadilan Tinggi Ambon",
+      "domain": "pt-ambon.go.id",
+      "type": "PT",
+      "city": "Ambon",
+      "province": "Maluku",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Bandung",
+      "domain": "pt-bandung.go.id",
+      "type": "PT",
+      "city": "Bandung",
+      "province": "Jawa Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Bangka Belitung",
+      "domain": "pt-babel.go.id",
+      "type": "PT",
+      "city": "Pangkalpinang",
+      "province": "Kepulauan Bangka Belitung",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Banjarmasin",
+      "domain": "pt-banjarmasin.go.id",
+      "type": "PT",
+      "city": "Banjarmasin",
+      "province": "Kalimantan Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Banten",
+      "domain": "pt-banten.go.id",
+      "type": "PT",
+      "city": "Serang",
+      "province": "Banten",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Bengkulu",
+      "domain": "pt-bengkulu.go.id",
+      "type": "PT",
+      "city": "Bengkulu",
+      "province": "Bengkulu",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Denpasar",
+      "domain": "pt-denpasar.go.id",
+      "type": "PT",
+      "city": "Denpasar",
+      "province": "Bali",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi DKI Jakarta",
+      "domain": "pt-jakarta.go.id",
+      "type": "PT",
+      "city": "Jakarta",
+      "province": "DKI Jakarta",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Gorontalo",
+      "domain": "pt-gorontalo.go.id",
+      "type": "PT",
+      "city": "Gorontalo",
+      "province": "Gorontalo",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Jambi",
+      "domain": "pt-jambi.go.id",
+      "type": "PT",
+      "city": "Jambi",
+      "province": "Jambi",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Jayapura",
+      "domain": "pt-jayapura.go.id",
+      "type": "PT",
+      "city": "Jayapura",
+      "province": "Papua",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Kalimantan Timur",
+      "domain": "pt-samarinda.go.id",
+      "type": "PT",
+      "city": "Samarinda",
+      "province": "Kalimantan Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Kalimantan Utara",
+      "domain": "pt-kaltara.go.id",
+      "type": "PT",
+      "city": "Tanjung Selor",
+      "province": "Kalimantan Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Kepulauan Riau",
+      "domain": "pt-kepri.go.id",
+      "type": "PT",
+      "city": "Tanjungpinang",
+      "province": "Kepulauan Riau",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Kupang",
+      "domain": "pt-kupang.go.id",
+      "type": "PT",
+      "city": "Kupang",
+      "province": "Nusa Tenggara Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Makassar",
+      "domain": "pt-makassar.go.id",
+      "type": "PT",
+      "city": "Makassar",
+      "province": "Sulawesi Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Maluku Utara",
+      "domain": "pt-malut.go.id",
+      "type": "PT",
+      "city": "Sofifi",
+      "province": "Maluku Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Manado",
+      "domain": "pt-manado.go.id",
+      "type": "PT",
+      "city": "Manado",
+      "province": "Sulawesi Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Mataram",
+      "domain": "pt-mataram.go.id",
+      "type": "PT",
+      "city": "Mataram",
+      "province": "Nusa Tenggara Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Medan",
+      "domain": "pt-medan.go.id",
+      "type": "PT",
+      "city": "Medan",
+      "province": "Sumatera Utara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Padang",
+      "domain": "pt-padang.go.id",
+      "type": "PT",
+      "city": "Padang",
+      "province": "Sumatera Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Palangkaraya",
+      "domain": "pt-palangkaraya.go.id",
+      "type": "PT",
+      "city": "Palangka Raya",
+      "province": "Kalimantan Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Palembang",
+      "domain": "pt-palembang.go.id",
+      "type": "PT",
+      "city": "Palembang",
+      "province": "Sumatera Selatan",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Papua Barat",
+      "domain": "pt-papuabarat.go.id",
+      "type": "PT",
+      "city": "Manokwari",
+      "province": "Papua Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Pontianak",
+      "domain": "pt-pontianak.go.id",
+      "type": "PT",
+      "city": "Pontianak",
+      "province": "Kalimantan Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Riau",
+      "domain": "pt-riau.go.id",
+      "type": "PT",
+      "city": "Pekanbaru",
+      "province": "Riau",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Semarang",
+      "domain": "pt-semarang.go.id",
+      "type": "PT",
+      "city": "Semarang",
+      "province": "Jawa Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Sulawesi Barat",
+      "domain": "pt-sulbar.go.id",
+      "type": "PT",
+      "city": "Mamuju",
+      "province": "Sulawesi Barat",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Sulawesi Tengah",
+      "domain": "pt-palu.go.id",
+      "type": "PT",
+      "city": "Palu",
+      "province": "Sulawesi Tengah",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Sulawesi Tenggara",
+      "domain": "pt-sultra.go.id",
+      "type": "PT",
+      "city": "Kendari",
+      "province": "Sulawesi Tenggara",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Surabaya",
+      "domain": "pt-surabaya.go.id",
+      "type": "PT",
+      "city": "Surabaya",
+      "province": "Jawa Timur",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Tanjungkarang",
+      "domain": "pt-tanjungkarang.go.id",
+      "type": "PT",
+      "city": "Bandar Lampung",
+      "province": "Lampung",
+      "category": "peradilan_umum"
+    },
+    {
+      "name": "Pengadilan Tinggi Yogyakarta",
+      "domain": "pt-yogyakarta.go.id",
+      "type": "PT",
+      "city": "Yogyakarta",
+      "province": "DI Yogyakarta",
+      "category": "peradilan_umum"
+    }
+  ]
+}

@@ -151,3 +151,39 @@ test('target CSV accepts only bare public-domain hostname syntax', () => {
     assert.throws(() => guard.parsePilotConfig({ PILOT_ALLOWED_TARGETS: invalid }), Error);
   }
 });
+
+test('PUBLIC_MODE=true allows unauthenticated public audits while still requiring ALLOWED_HOSTS externally', () => {
+  assert.deepEqual(
+    guard.parsePilotConfig({ PUBLIC_MODE: 'true', HOST: '0.0.0.0', ALLOWED_HOSTS: 'website.juru.ai.id' }),
+    { accessToken: null, allowedTargets: [] },
+  );
+  assert.throws(() => guard.parsePilotConfig({ PUBLIC_MODE: 'true', HOST: '0.0.0.0' }), Error);
+});
+
+test('production gate adds strict Content-Security-Policy header', async t => {
+  const app = express();
+  app.use(guard.createPilotGate({ accessToken: null, allowedTargets: [] }, { isProduction: true }));
+  app.use((_req, res) => res.send('ok'));
+  const server = app.listen(0, '127.0.0.1');
+  t.after(() => new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())));
+  await once(server, 'listening');
+  const response = await localRequest(server, '/');
+  assert.equal(response.status, 200);
+  assert.match(String(response.headers['content-security-policy']), /default-src 'self'/);
+  assert.match(String(response.headers['content-security-policy']), /frame-ancestors 'none'/);
+});
+
+test('production gate extends CSP for Google AdSense only when adsenseEnabled is true', async t => {
+  const app = express();
+  app.use(guard.createPilotGate({ accessToken: null, allowedTargets: [] }, { isProduction: true, adsenseEnabled: true }));
+  app.use((_req, res) => res.send('ok'));
+  const server = app.listen(0, '127.0.0.1');
+  t.after(() => new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())));
+  await once(server, 'listening');
+  const response = await localRequest(server, '/');
+  assert.equal(response.status, 200);
+  const csp = String(response.headers['content-security-policy']);
+  assert.match(csp, /pagead2\.googlesyndication\.com/);
+  assert.match(csp, /googleads\.g\.doubleclick\.net/);
+  assert.match(csp, /frame-ancestors 'none'/);
+});

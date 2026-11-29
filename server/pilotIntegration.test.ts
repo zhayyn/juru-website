@@ -47,7 +47,7 @@ test('production entry wires invite before HTML, assets, unknown paths and API, 
   }
   assert.ok(ready);
   const health = await fetch(base + '/api/health');
-  assert.deepEqual(await health.json(), { status: 'ok', methodology: 'technical-v1' });
+  assert.deepEqual(await health.json(), { status: 'ok', methodology: 'juru-score-v2' });
   for (const route of ['/', '/assets/not-real.js', '/not-real', '/api/not-real']) {
     const r = await fetch(base + route);
     assert.equal(r.status, 401, route);

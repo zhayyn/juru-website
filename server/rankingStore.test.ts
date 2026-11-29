@@ -5,14 +5,14 @@ import { publishRanking, type RankingPublishReport } from './rankingStore.ts';
 
 const report: RankingPublishReport = {
   domain: 'example.org', siteName: 'Example', category: 'umum',
-  strategy: 'MOBILE', methodology: 'technical-v1', rankingEligible: true,
+  strategy: 'MOBILE', methodology: 'juru-score-v2', rankingEligible: true,
   auditedAt: '2026-11-17T08:00:00.000Z', totalScore: 81, grade: 'B',
   pillarScores: [
     { id: 'performance', score: 81 }, { id: 'accessibility', score: 82 },
     { id: 'best-practices', score: 80 }, { id: 'seo', score: 81 },
     { id: 'content', score: null },
   ],
-  executiveSummary: 'Measured technical scores; content is not verified.',
+  executiveSummary: 'Measured juru-score-v2 scores; content is not verified.',
 };
 const enabled = {
   RANKING_PUBLISH_ENABLED: 'true', SUPABASE_URL: 'https://project-ref.supabase.co',
@@ -20,6 +20,7 @@ const enabled = {
 };
 const noFetch: typeof fetch = async () => { throw new Error('unexpected request'); };
 const migrationPath = new URL('../supabase/migrations/202611170001_trusted_ranking.sql', import.meta.url);
+const v2MigrationPath = new URL('../supabase/migrations/202611280001_juru_score_v2.sql', import.meta.url);
 const migration = () => readFileSync(migrationPath, 'utf8');
 
 test('SQL creates isolated constrained technical-v1 tables without promoting legacy data', () => {
@@ -202,7 +203,7 @@ test('eligible reports POST only allowlisted server fields to the service RPC', 
       assert.equal(headers.get('content-type'), 'application/json');
       assert.deepEqual(JSON.parse(String(init?.body)), {
         p_domain: report.domain, p_site_name: report.siteName, p_category: category,
-        p_strategy: 'MOBILE', p_methodology: 'technical-v1', p_total_score: 81,
+        p_strategy: 'MOBILE', p_methodology: 'juru-score-v2', p_total_score: 81,
         p_grade: 'B', p_pillar_scores: report.pillarScores,
         p_findings_summary: report.executiveSummary,
       });
@@ -211,4 +212,13 @@ test('eligible reports POST only allowlisted server fields to the service RPC', 
     assert.deepEqual(await publishRanking({ ...report, category }, enabled, fake), { cloudSynced: true });
     assert.equal(calls, 1);
   }
+});
+
+test('v2 migration accepts juru-score-v2 in tables and jw_record_audit_v1 RPC', () => {
+  assert.ok(existsSync(v2MigrationPath), 'v2 migration must exist');
+  const sql = readFileSync(v2MigrationPath, 'utf8');
+  assert.match(sql, /juru-score-v2/);
+  assert.match(sql, /CREATE OR REPLACE FUNCTION public\.jw_record_audit_v1/i);
+  assert.match(sql, /p_methodology IS DISTINCT FROM 'juru-score-v2'/i);
+  assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.jw_record_audit_v1\(text,text,text,text,text,numeric,text,jsonb,text\) TO service_role/i);
 });

@@ -48,11 +48,11 @@ function attrs(tag: string): Record<string,string> {
 /** Bounded lexical observation, not a rendering engine: uncertain markup is not compliance. */
 function observeHtml(html: string | null | undefined, accessible: boolean) {
   const links: Array<{href:string; text:string}> = [];
-  let viewport = false; let title = ''; let description = ''; let hasBase = false;
-  if (!accessible || !html || Buffer.byteLength(html,'utf8') > 1024*1024) return {links, viewport, title, description};
+  let viewport = false; let title = ''; let description = ''; let baseHref: string | null = null;
+  const empty = () => ({links: [] as Array<{href:string; text:string}>, viewport: false, title: '', description: '', baseHref: null as string | null});
+  if (!accessible || !html || Buffer.byteLength(html,'utf8') > 1024*1024) return empty();
   const stack: Array<{tag:string; hidden:boolean}> = [];
   let raw: string | null = null; let tokens = 0;
-  const empty = () => ({links: [] as Array<{href:string; text:string}>, viewport: false, title: '', description: ''});
   let anchor: {href:string; text:string} | null = null;
   for (const m of html.matchAll(/<!--[\s\S]*?(?:-->|$)|<(?:[^"'<>]|"[^"]*"|'[^']*')*>|[^<]+|</g)) {
     const token=m[0];
@@ -73,7 +73,7 @@ function observeHtml(html: string | null | undefined, accessible: boolean) {
         continue;
       }
       const a=attrs(token);
-      if(tag==='base') hasBase=true;
+      if(tag==='base' && baseHref===null) baseHref=a.href ?? '';
       const hidden=stack.some(s=>s.hidden) || ['template','svg'].includes(tag) || 'hidden' in a || a['aria-hidden']==='true' || /(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test(a.style ?? '');
       if (!hidden && tag==='a') anchor={href:a.href ?? '',text:''};
       if (!hidden && tag==='meta') {
@@ -90,7 +90,46 @@ function observeHtml(html: string | null | undefined, accessible: boolean) {
 
     }
   }
-  return {links:(hasBase ? [] : links).map(l=>({...l,text:l.text.replace(/\s+/g,' ').trim().slice(0,240)})), viewport, title:title.trim(), description};
+  return {links: links.map(l=>({...l,text:l.text.replace(/\s+/g,' ').trim().slice(0,240)})), viewport, title:title.trim(), description, baseHref};
+}
+
+export function extractPageLinks(
+  html: string | null | undefined,
+  pageUrl: string,
+): { links: Array<{ url: string; text: string }>; reliable: boolean } {
+  const observed = observeHtml(html, Boolean(html));
+  let fallbackBase: URL;
+  try {
+    fallbackBase = new URL(pageUrl);
+  } catch {
+    return { links: [], reliable: false };
+  }
+  let resolveBase = fallbackBase;
+  if (observed.baseHref) {
+    try {
+      const parsedBase = new URL(observed.baseHref, fallbackBase);
+      if (['http:', 'https:'].includes(parsedBase.protocol) && !parsedBase.username && !parsedBase.password) {
+        resolveBase = parsedBase;
+      }
+    } catch {
+      // keep fallbackBase
+    }
+  }
+
+  const links: Array<{ url: string; text: string }> = [];
+  for (const item of observed.links) {
+    if (!item.href.trim()) continue;
+    try {
+      const resolved = new URL(item.href, resolveBase);
+      if (!['http:', 'https:'].includes(resolved.protocol) || resolved.username || resolved.password) continue;
+      links.push({ url: resolved.href, text: item.text.slice(0, 240) });
+      if (links.length >= 500) break;
+    } catch {
+      // ignore invalid URLs
+    }
+  }
+  const reliable = Boolean(html) && observed.links.length > 0 && links.length >= 10;
+  return { links, reliable };
 }
 function publicLink(href: string, base: URL): URL | null {
   try {
@@ -116,6 +155,7 @@ export function evaluateAutomaticChecklist(input: ChecklistInput): AutomaticChec
   const indicators = pillarScores.flatMap(p => p.indicators);
   const accessible = input.technicalSignals.statusCode !== null && input.technicalSignals.statusCode >= 200 && input.technicalSignals.statusCode < 300;
   const observed = observeHtml(input.html, accessible);
+  const observedLinks = observed.baseHref !== null ? [] : observed.links;
   let base: URL | null = null;
   try { base = new URL(input.url); } catch { /* unverified target */ }
   if (base && ['http:', 'https:'].includes(base.protocol) && !base.username && !base.password && !base.search && !base.hash) {
@@ -123,7 +163,7 @@ export function evaluateAutomaticChecklist(input: ChecklistInput): AutomaticChec
       const rule = COURT_RULES[i.id];
       if (!rule) continue;
       const seen = new Set<string>();
-      for (const link of observed.links) {
+      for (const link of observedLinks) {
         const u = publicLink(link.href, base);
         if (!u || !link.text || !rule.test(`${decodeURIComponent(u.pathname)} ${link.text}`) || seen.has(u.href)) continue;
         seen.add(u.href);

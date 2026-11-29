@@ -1,8 +1,91 @@
-export type AuditCategory = 'peradilan_agama' | 'umum';
+export type AuditCategory = 'umum' | 'peradilan_agama' | 'peradilan_umum';
 
 export type AuditStrategy = 'MOBILE' | 'DESKTOP';
 
+export type CourtType = 'PA' | 'PTA' | 'MS' | 'PN' | 'PT';
+
+export interface CourtDirectoryEntry {
+  name: string;
+  domain: string;
+  type: CourtType;
+  city: string;
+  province: string;
+  category: 'peradilan_agama' | 'peradilan_umum';
+  score?: number | null;
+  grade?: GradeLetter | null;
+}
+
+export interface DailyQuotaStatus {
+  used: number;
+  limit: number;
+  remaining: number;
+  limitReached: boolean;
+  resetAt: string;
+  timeZone: string;
+  servedFromLastResult?: boolean;
+}
+
+export interface ContentVerificationResult {
+  status: CheckStatus;
+  evidenceUrl?: string;
+  httpStatus?: number | null;
+  discoveryLayer?: 'homepage_link' | 'sitemap' | 'fallback_path' | 'homepage_section';
+  contentKind?: 'html' | 'pdf' | 'external' | 'none';
+  textLength?: number;
+  value?: string | null;
+}
+
 export type IndicatorStatus = 'Terpenuhi' | 'Sebagian' | 'Tidak Ditemukan' | 'Belum Diverifikasi';
+
+export type PillarId = 'performance' | 'accessibility' | 'bestPractices' | 'seo' | 'security' | 'publicService';
+
+export type CheckStatus = 'pass' | 'warn' | 'fail' | 'na';
+
+export type GradeLetter = 'A' | 'B' | 'C' | 'D' | 'E';
+
+export interface ScoreCheck {
+  id: string;
+  status: CheckStatus;
+  points: number | null;
+  maxPoints: number;
+  value?: string | number | boolean | null;
+  evidenceUrl?: string;
+}
+
+export interface ScorePillar {
+  id: PillarId;
+  weight: number;
+  score: number | null;
+  checks: ScoreCheck[];
+}
+
+export interface Scorecard {
+  version: 'juru-score-v2';
+  category: AuditCategory;
+  total: number | null;
+  grade: GradeLetter | null;
+  coverage: number;
+  complete: boolean;
+  pillars: ScorePillar[];
+}
+
+export type AuditStepId = 'resolve' | 'fetch' | 'security' | 'content' | 'lighthouse' | 'score' | 'save';
+
+export type AuditErrorCode =
+  | 'invalid_input'
+  | 'rate_limited'
+  | 'busy'
+  | 'daily_quota'
+  | 'target_failed'
+  | 'host_forbidden'
+  | 'cross_origin'
+  | 'server_error';
+
+export type AuditStreamEvent =
+  | { type: 'step'; step: AuditStepId; status: 'running' | 'done' | 'skipped' | 'failed'; data?: Record<string, unknown> }
+  | { type: 'report'; report: AuditReport; cached?: boolean; quota?: DailyQuotaStatus }
+  | { type: 'error'; code: AuditErrorCode; error: string }
+  | { type: 'ping' };
 
 export interface ChecklistEvidence { source: 'html' | 'headers' | 'lighthouse'; url: string; detail: string }
 
@@ -77,6 +160,15 @@ export interface TechnicalSignals {
   };
   responseTimeMs: number | null;
   modernWeb?: ModernWebSignals;
+  headerValues?: {
+    hsts?: string;
+    csp?: string;
+    cspReportOnly?: string;
+    xContentTypeOptions?: string;
+    xFrameOptions?: string;
+    referrerPolicy?: string;
+  };
+  metaDescription?: string | null;
 }
 
 export interface AuditFinding {
@@ -96,6 +188,70 @@ export interface ImprovementAction extends AuditFinding {
 export interface GroundingSource {
   title: string;
   uri: string;
+}
+
+export interface TlsDiagnostic {
+  protocol: string | null;
+  authorized: boolean;
+  issuer: string | null;
+  validTo: string | null;
+  daysRemaining: number | null;
+}
+
+export interface RobotsDiagnostic {
+  status: number | null;
+  present: boolean;
+  allowsAll: boolean | null;
+  sitemapCount: number;
+}
+
+export interface SitemapDiagnostic {
+  status: number | null;
+  present: boolean;
+  urlCount: number | null;
+}
+
+export interface DomDiagnostics {
+  htmlBytes: number;
+  canonicalUrl: string | null;
+  h1Count: number;
+  imagesTotal: number;
+  imagesMissingAlt: number;
+  externalScripts: number;
+  stylesheets: number;
+  openGraph: {
+    title: boolean;
+    description: boolean;
+    image: boolean;
+    url: boolean;
+  };
+  twitterCard: boolean;
+  structuredDataTypes: string[];
+  faviconPresent: boolean;
+}
+
+export interface DeepDiagnostics {
+  tls: TlsDiagnostic | null;
+  httpRedirectsToHttps: boolean | null;
+  robots: RobotsDiagnostic;
+  sitemap: SitemapDiagnostic;
+  dom: DomDiagnostics | null;
+}
+
+export interface PublicAppConfig {
+  adsense: {
+    enabled: boolean;
+    clientId: string | null;
+    autoAds: boolean;
+    slots: {
+      top: string | null;
+      report: string | null;
+      ranking: string | null;
+      footer: string | null;
+    };
+  };
+  contactEmail: string | null;
+  publicReportsEnabled: boolean;
 }
 
 export interface AuditReport {
@@ -123,6 +279,8 @@ export interface AuditReport {
   cloudSyncError?: string;
   checklistVersion?: string;
   checklistSummary?: ChecklistSummary;
+  scorecard?: Scorecard;
+  deepDiagnostics?: DeepDiagnostics;
   storage?: { status: 'saved' | 'failed' | 'disabled'; backend?: 'sqlite'; message?: string };
 
 }

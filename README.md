@@ -1,66 +1,78 @@
-# Juru Website
+# Juru Website — Penilai Kualitas Website
 
-Aplikasi audit teknis situs untuk prakom. React + TypeScript, Express, pengukuran server dan saran perbaikan deterministik. **Bisa digunakan lokal; belum dipublikasikan.**
+Platform penilaian kualitas website otomatis untuk **Website Umum** (default) dan **Standar Peradilan Agama** (khusus), dilengkapi *real-time streaming* langkah pemeriksaan (NDJSON), skema penilaian deterministik `juru-score-v2`, peringkat bulanan UTC di SQLite, serta antarmuka dwibahasa (**Indonesia / English**).
 
-## Mulai lokal
+> **Catatan / Scope:** Juru Website melakukan pengukuran teknis satu halaman publik (Google Lighthouse / PageSpeed + probe HTTP/HTML server). Hasil bukan audit kepatuhan resmi, sertifikasi keamanan, atau pengganti SINOVA.
 
-Gunakan Node yang memenuhi Vite 8 (`^20.19.0 || >=22.12.0`). Snapshot ini diuji pada Node 26.9.0/npm 11.19.1 di macOS arm64.
+---
+
+## Mulai Cepat / Quick Start
+
+Gunakan Node.js `>=22.12.0` (diuji pada Node `v26.9.0`).
 
 ```sh
 npm ci
-npm run dev
-```
-
-Buka <http://127.0.0.1:3000>. Tidak perlu AI atau Supabase. Default bind loopback, AI `none`, publikasi ranking cloud `false`. Jangan memakai `vite preview` sebagai layanan aplikasi: endpoint audit berjalan di Express.
-
-Untuk menjalankan hasil build:
-
-```sh
 npm run build
 NODE_ENV=production npm start
 ```
 
-Jika port 3000 digunakan aplikasi lain:
+Buka <http://127.0.0.1:3000>. Untuk mode pengembangan:
 
 ```sh
-HOST=127.0.0.1 PORT=3097 ALLOWED_HOSTS=127.0.0.1:3097 NODE_ENV=production npm start
+npm run dev
 ```
 
-## Cara pakai
+---
 
-1. Pilih kategori Website Umum atau Peradilan Agama serta MOBILE/DESKTOP.
-2. Masukkan URL publik HTTP/HTTPS tanpa kredensial, query atau fragmen.
-3. Jalankan pemeriksaan. Baca bukti, prioritas, tindakan dan cara verifikasi pada rekomendasi.
-4. Gunakan cetak browser untuk PDF. Ranking sesi yang memenuhi syarat dapat diekspor CSV/JSON; riwayat sesi tidak bertahan setelah reload.
+## Skema Penilaian (`juru-score-v2`)
 
-Skor `technical-v1` adalah rata-rata Performance, Accessibility, Best Practices dan SEO, masing-masing 25%. Skor hilang tetap `null`, bukan nol atau pengganti dari response time. Ranking mensyaratkan beranda MOBILE, target 2xx, sumber PageSpeed dan empat skor lengkap. Checklist otomatis satu halaman (`automatic-checklist-v1`) dapat menandai `Terpenuhi`/`Tidak Ditemukan` (HTTPS pada URL diperiksa) dan `Sebagian` untuk kandidat tautan atau sinyal parsial, sementara indikator lainnya tetap `Belum Diverifikasi`; checklist tidak ikut skor dan tidak memvalidasi isi, periode, atau kepatuhan resmi. Ini bukan ranking resmi, audit kepatuhan, pentest atau sertifikasi keamanan.
+Skor total (`0–100`) hanya dihitung bila **seluruh pilar berbobot terukur**. Jika salah satu metrik tidak tersedia (misalnya kuota PageSpeed 429 atau menu dirender penuh via JavaScript dengan `<10` tautan), nilainya tetap kosong (`—`) dan tidak pernah dipaksakan menjadi `0`.
 
-## Batas dan konfigurasi
+| Pilar | Website Umum (Default) | Peradilan Agama (Khusus) |
+| --- | :---: | :---: |
+| Kinerja (Lighthouse Performance) | 30% | 20% |
+| Aksesibilitas (Lighthouse Accessibility) | 20% | 20% |
+| Praktik Terbaik (Lighthouse Best Practices) | 15% | 10% |
+| SEO (Lighthouse SEO) | 15% | 10% |
+| Keamanan Header HTTP (HTTPS 30, HSTS 20, CSP 20, `nosniff` 10, Frame 10, Referrer 10) | 20% | 15% |
+| Layanan Publik Peradilan (9 tautan layanan wajib pada beranda) | — | 25% |
 
-- PageSpeed dapat mengembalikan HTTP 429. Laporan probe dan saran tetap tersedia, tetapi skor tidak dibuat-buat dan tidak masuk ranking. `PAGESPEED_API_KEY` opsional di server; key tidak menghapus kuota atau menjamin hasil sukses.
-- `.env.example` mencantumkan konfigurasi pilot. Kunci provider/service-role tidak boleh masuk browser, `VITE_*`, URL atau Git.
-- Pilot non-loopback fail-closed tanpa token, host allowlist dan target allowlist. HTTPS tetap harus disediakan hosting/reverse proxy.
-- Kuota memori per proses: maksimal 2 audit berbeda bersamaan, 50 audit baru/hari UTC, 5 POST/menit/socket-IP. Cache 15 menit dan dedup permintaan identik. Restart menghapus state; bukan quota durable/multi-instance.
-- Supabase/AI opsional belum diaktifkan. Migrasi hanya diuji lokal; tidak ada perubahan remote, biaya provider baru atau deployment.
+---
 
-## Verifikasi
+## Peringkat Bulanan (UTC)
 
-Snapshot lokal terbaru (22 November 2026): 367 tes unit/integrasi/SSR, 1 pemeriksaan aset build (`test:build`), 4 tes blueprint pilot, 16 pemeriksaan browser, serta `npm audit --omit=dev` 0 temuan; snapshot 303 tes/21 runtime production-only dan 72 SQL native lokal sebelumnya dipertahankan sebagai bukti historis. Review dan remediasi patch lokal selesai/lulus tanpa deployment atau perubahan Supabase remote.
+- Hanya penilaian **beranda (`/`), perangkat Ponsel (`MOBILE`), status HTTP 2xx, sumber `pagespeed`**, dan **seluruh pilar lengkap** yang masuk ke peringkat bulanan (`server/monthlyRanking.ts`).
+- Dalam satu hari UTC (`YYYY-MM-DD`), pengujian ulang atas domain dan kategori yang sama hanya memperbarui entri hari tersebut (*latest daily snapshot*).
+- Nilai bulanan (`YYYY-MM`) adalah **rata-rata nilai harian** sepanjang bulan tersebut, dengan selisih (`delta`) dibandingkan rata-rata bulan sebelumnya.
+
+---
+
+## Variabel Lingkungan / Environment Variables
+
+Lihat [`.env.example`](.env.example) untuk daftar lengkap:
+
+| Variabel | Default | Keterangan |
+| --- | --- | --- |
+| `HOST` / `PORT` | `127.0.0.1` / `3000` | Alamat & port bind server Express. |
+| `ALLOWED_HOSTS` | `127.0.0.1:3000,localhost:3000` | Daftar hostname HTTP `Host` yang diizinkan (wajib eksplisit saat non-loopback). |
+| `PUBLIC_MODE` | `false` | Set `true` untuk rilis publik tanpa login Basic Auth & tanpa allowlist domain target (SSRF protection tetap aktif). |
+| `TRUST_PROXY_HOPS` | `0` | Jumlah hop reverse proxy tepercaya (set `1` di belakang Nginx/Cloudflare agar rate-limit membaca IP klien asli). |
+| `MAX_CONCURRENT_AUDITS` | `2` | Batas audit aktif bersamaan di server. |
+| `MAX_DAILY_AUDITS` | `50` | Batas kuota audit harian (UTC) di server. |
+| `PAGESPEED_API_KEY` | *(kosong)* | API Key Google PageSpeed Insights server-side (sangat disarankan untuk produksi guna mencegah kuota `429`). |
+| `ADSENSE_CLIENT_ID` | *(kosong)* | ID Publisher AdSense (`ca-pub-...`); mengaktifkan Auto Ads, `<meta>`, `/ads.txt`, dan penyesuaian CSP otomatis. |
+| `ADSENSE_SLOT_*` / `ADSENSE_DEFAULT_SLOT` | *(kosong)* | ID slot iklan responsif untuk posisi `TOP`, `REPORT`, `RANKING`, dan `FOOTER`. |
+| `CONTACT_EMAIL` | *(kosong)* | Email kontak resmi pada dialog **Kontak** & **Privasi** (untuk verifikasi AdSense). |
+| `PUBLIC_REPORTS_ENABLED` | `true` | Mengizinkan tautan berbagi laporan (`/?report=<uuid>`) dari SQLite. |
+| `AUDIT_DB_PATH` | `~/.local/share/juru-website/audits.sqlite` | Path absolut SQLite untuk laporan audit (wajib saat non-loopback). |
+| `RANKING_DB_PATH` | `rankings.sqlite` (di samping `AUDIT_DB_PATH`) | Path absolut SQLite untuk peringkat bulanan. |
+
+---
+
+## Verifikasi / Checks
 
 ```sh
 npm run lint
 npm test
-npm run build
-npm run test:build
-npm audit --omit=dev --json
-npm run test:browser
+npm run build && npm run test:build
 ```
-
-`test:browser` memakai Chrome lokal macOS secara default; pada platform lain isi `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. Tes ini mengakses example.com dan Google PageSpeed; alur ranking sukses memakai fixture berlabel, bukan skor nyata. Jangan mengulang harness SQL historis pada direktori cluster/evidence yang sama.
-
-- [Matriks fitur, source, dan bukti verifikasi](docs/FEATURE_MATRIX.md)
-- [Status akhir pengerjaan lokal dan bukti verifikasi](docs/FINAL_STATUS.md)
-- [Panduan pilot dan deployment](docs/PILOT.md)
-- [Status dependensi dan advisory build-time](docs/evidence/dependency-audit-status.md)
-- [SQL native lokal: ACL/atomicity/concurrency](docs/evidence/sql-native-20261118T154203Z/README.md)
-- Bukti browser: `docs/evidence/browser/results.json` dan screenshot/PDF di direktori yang sama.

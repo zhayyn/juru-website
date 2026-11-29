@@ -1,6 +1,6 @@
 {
-  "name": "WebAudit & Ranker Pro",
-  "description": "Platform audit performa, keamanan, aksesibilitas, dan kepatuhan website berbasis standar Peradilan Agama & Web Modern dengan Live Cloud Leaderboard.",
+  "name": "Juru Website",
+  "description": "Penilai Kualitas Website berbasis Google Lighthouse, analisis header keamanan HTTP, standar Peradilan Agama, dan peringkat bulanan otomatis.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

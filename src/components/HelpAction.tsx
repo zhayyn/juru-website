@@ -4,7 +4,7 @@ import type { AuditFinding } from '../types/audit';
 
 export function buildHelpUrl(domain: string, area: string): string {
   const clean = (text: string, limit: number) => text.replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, limit);
-  const text = `Halo, saya ingin konsultasi perbaikan website ${clean(domain, 253)}, bagian ${clean(area, 120)}. Mohon tinjau bukti audit dan informasikan ruang lingkup serta biayanya sebelum pekerjaan dimulai.`;
+  const text = `Halo, saya ingin berkonsultasi mengenai optimasi website ${clean(domain, 253)} pada bagian ${clean(area, 120)} berdasarkan hasil audit Juru Website.`;
   return `https://wa.me/6281317361689?text=${encodeURIComponent(text)}`;
 }
 
@@ -146,12 +146,10 @@ export function HelpAction({ domain, area, severity, issue, recommendation, veri
           target="_blank"
           rel="noopener noreferrer"
         >
-          {locale === 'en' ? `${t('help.consult')} ↗` : 'Minta bantuan via WhatsApp ↗'}
+          {`${t('help.consult')} ↗`}
         </a>
         <p className="help-privacy">
-          {locale === 'en'
-            ? t('help.privacy')
-            : 'Membuka draft pesan ke 0813 1736 1689; tidak mengirim otomatis. Nomor dan percakapan diproses WhatsApp setelah Anda membukanya. Biaya disepakati terpisah.'}
+          {t('help.privacy')}
         </p>
         <button
           type="button"

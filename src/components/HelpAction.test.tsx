@@ -9,7 +9,7 @@ test('contextual assistance goes only to the configured number and produces a dr
   assert.equal(target.pathname, '/6281317361689');
   assert.match(target.searchParams.get('text')!, /pa-semarang.go.id/);
   assert.match(target.searchParams.get('text')!, /Kecepatan konten utama/);
-  assert.doesNotMatch(target.searchParams.get('text')!, /jamin|pasti|400/);
+  assert.doesNotMatch(target.searchParams.get('text')!, /jamin|pasti|400|biaya/i);
 });
 
 test('print copy preserves source attribution including AI confirmation limits', () => {
@@ -27,8 +27,9 @@ test('assistance disclosure is explicit, initially hidden, escaped and safe to o
   assert.match(html, /data-priority="tinggi"/);
   assert.match(html, /Prioritas Tinggi/);
   assert.match(html, /hidden=""/);
-  assert.match(html, /Minta bantuan via WhatsApp/);
-  assert.match(html, /tidak mengirim otomatis/);
+  assert.match(html, /Konsultasi via WhatsApp/);
+  assert.match(html, /tidak dikirim otomatis/);
+  assert.doesNotMatch(html, /Biaya disepakati terpisah|0813 1736 1689|diproses WhatsApp/i);
   assert.match(html, /rel="noopener noreferrer"/);
   assert.doesNotMatch(html, /<script>|onmouseover=|window.location/);
 });

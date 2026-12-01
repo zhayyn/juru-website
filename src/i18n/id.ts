@@ -187,8 +187,8 @@ export const id = {
   'help.issue': 'Temuan',
   'help.recommendation': 'Langkah perbaikan',
   'help.verification': 'Cara verifikasi',
-  'help.consult': 'Konsultasi perbaikan via WhatsApp',
-  'help.privacy': 'Hanya mengirim nama domain dan area ini, bukan laporan lengkap.',
+  'help.consult': 'Konsultasi via WhatsApp',
+  'help.privacy': 'Butuh arahan teknis lebih lanjut? Diskusikan temuan ini bersama kami via WhatsApp — pesan tidak dikirim otomatis dan hanya memuat nama domain serta topik terkait.',
   'help.close': 'Tutup',
 
   'ranking.title': 'Peringkat Bulanan',

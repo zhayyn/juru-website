@@ -189,8 +189,8 @@ export const en: Record<keyof typeof id, string> = {
   'help.issue': 'Finding',
   'help.recommendation': 'Action',
   'help.verification': 'How to verify',
-  'help.consult': 'Consult on WhatsApp',
-  'help.privacy': 'Sends only the domain and this topic, never the full report.',
+  'help.consult': 'Consult via WhatsApp',
+  'help.privacy': 'Need technical guidance? Discuss this finding with us via WhatsApp — nothing is sent automatically, and only the domain and topic are prefilled.',
   'help.close': 'Close',
 
   'ranking.title': 'Monthly Rankings',

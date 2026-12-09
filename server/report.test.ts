@@ -57,3 +57,90 @@ test('juru-score-v2 hanya menilai pengukuran, bukan skor AI atau dugaan kelengka
   assert.ok(content.indicators.every((i) => i.status === 'Belum Diverifikasi' && i.score === null));
   assert.match(report.executiveSummary, /bukan.*kepatuhan/i);
 });
+
+test('siteName memakai domain saat judul halaman berupa tantangan WAF/error dan COMBINED desktop_only tidak masuk ranking', () => {
+  const challengeTitleReport = reports.buildMeasuredReport({
+    url: 'https://pa-talu.go.id/',
+    category: 'umum',
+    strategy: 'MOBILE',
+    pageSpeed: {
+      ...metrics,
+      requestedUrl: 'https://pa-talu.go.id/',
+      finalUrl: 'https://pa-talu.go.id/',
+    },
+    technicalSignals: {
+      ...signals,
+      title: 'Just a moment...',
+    },
+  });
+  assert.equal(challengeTitleReport.siteName, 'pa-talu.go.id');
+
+  const blockedProbeReport = reports.buildMeasuredReport({
+    url: 'https://gov.sg/',
+    category: 'umum',
+    strategy: 'MOBILE',
+    pageSpeed: {
+      ...metrics,
+      requestedUrl: 'https://gov.sg/',
+      finalUrl: 'https://gov.sg/',
+    },
+    technicalSignals: {
+      ...signals,
+      statusCode: 403,
+      title: 'ERROR: The request could not be satisfied',
+      wafProtection: {
+        detected: true,
+        provider: 'AWS WAF / CloudFront',
+        blockedProbe: true,
+        bonusPoints: 20,
+        reason: 'Blocked',
+      },
+    },
+  });
+  assert.equal(blockedProbeReport.siteName, 'gov.sg');
+
+  const baseSnap = {
+    performance: 80,
+    accessibility: 90,
+    bestPractices: 90,
+    seo: 90,
+    overall: 87.5,
+    renderTimeMs: 1200,
+    lcpMs: 1200,
+    fcpMs: 800,
+    clsNum: 0.01,
+    tbtMs: 50,
+    speedIndex: '1.5 s',
+    source: 'pagespeed' as const,
+  };
+
+  const desktopOnly = reports.buildMeasuredReport({
+    url: 'https://example.com/',
+    category: 'umum',
+    strategy: 'COMBINED',
+    pageSpeed: metrics,
+    technicalSignals: signals,
+    deviceScores: {
+      mobile: { ...baseSnap, performance: null, accessibility: null, bestPractices: null, seo: null, overall: null, source: 'server_probe' },
+      desktop: baseSnap,
+      combinedMethod: 'desktop_only',
+    },
+  });
+  assert.equal(desktopOnly.rankingEligible, false);
+  assert.match(desktopOnly.rankingReason ?? '', /Ponsel tidak tersedia/i);
+
+  const mobileOnly = reports.buildMeasuredReport({
+    url: 'https://example.com/',
+    category: 'umum',
+    strategy: 'COMBINED',
+    pageSpeed: metrics,
+    technicalSignals: signals,
+    deviceScores: {
+      mobile: baseSnap,
+      desktop: { ...baseSnap, performance: null, accessibility: null, bestPractices: null, seo: null, overall: null, source: 'server_probe' },
+      combinedMethod: 'mobile_only',
+    },
+  });
+  assert.equal(mobileOnly.rankingEligible, true);
+  assert.match(mobileOnly.rankingReason ?? '', /Ponsel/i);
+});

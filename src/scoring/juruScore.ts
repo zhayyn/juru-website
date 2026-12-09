@@ -152,7 +152,7 @@ export function computeSecurityPillar(
   // 2. HSTS (20)
   const hstsRaw = truncateValue(hv.hsts);
   const hstsMatch = hstsRaw?.match(/max-age\s*=\s*(\d+)/i);
-  const hstsMaxAge = hstsMatch ? Number(hstsMatch[1]) : signals.securityHeaders.hsts ? 15552000 : 0;
+  const hstsMaxAge = hstsMatch ? Number(hstsMatch[1]) : (!hstsRaw && signals.securityHeaders.hsts ? 15552000 : 0);
   let hstsStatus: CheckStatus = 'fail';
   let hstsPoints = 0;
   if (httpsOk && (hstsMaxAge >= 15552000 || (!hstsRaw && signals.securityHeaders.hsts))) {
@@ -289,8 +289,9 @@ export function computeSecurityPillar(
       value: waf.provider || 'Active WAF',
     });
   }
-  const rawScore = checks.reduce((sum, check) => sum + (check.points ?? 0), 0);
-  const score = roundScore(Math.max(0, Math.min(100, rawScore)));
+  const positiveScore = checks.reduce((sum, check) => sum + Math.max(0, check.points ?? 0), 0);
+  const penaltyScore = checks.reduce((sum, check) => sum + Math.min(0, check.points ?? 0), 0);
+  const score = roundScore(Math.max(0, Math.min(100, positiveScore) + penaltyScore));
   return { id: 'security', weight, score, checks };
 }
 

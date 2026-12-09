@@ -184,7 +184,8 @@ test('API menolak skor dari browser sebelum probe atau provider dipanggil', asyn
 });
 
 test('NDJSON stream emits ordered steps resolve..save followed by report, and cached requests return cached:true', async () => {
-  const ranking = createMonthlyRankingStore(':memory:', { now: () => new Date('2026-11-28T00:00:00Z') });
+  const ranking = createMonthlyRankingStore(':memory:');
+  const expectedMonth = ranking.currentMonth();
   try {
     await harness(async (base) => {
       const response = await fetch(base + '/api/audit/analyze', {
@@ -211,7 +212,7 @@ test('NDJSON stream emits ordered steps resolve..save followed by report, and ca
       assert.equal(last.type, 'report');
       if (last.type === 'report') {
         assert.equal(last.report.scorecard?.version, 'juru-score-v2');
-        assert.deepEqual(last.rankingPosition, { rank: 1, total: 1, month: '2026-11' });
+        assert.deepEqual(last.rankingPosition, { rank: 1, total: 1, month: expectedMonth });
       }
 
       const cachedRes = await fetch(base + '/api/audit/analyze', {
@@ -224,7 +225,7 @@ test('NDJSON stream emits ordered steps resolve..save followed by report, and ca
       assert.equal(cachedEvents[0].type, 'report');
       if (cachedEvents[0].type === 'report') {
         assert.equal(cachedEvents[0].cached, true);
-        assert.deepEqual(cachedEvents[0].rankingPosition, { rank: 1, total: 1, month: '2026-11' });
+        assert.deepEqual(cachedEvents[0].rankingPosition, { rank: 1, total: 1, month: expectedMonth });
       }
     }, { maxPerWindow: 30 }, { ranking });
   } finally {
@@ -277,7 +278,7 @@ test('GET /api/rankings validates category and month and trustProxyHops scopes r
 });
 
 test('GET /api/badge.svg, /api/public-config, and /api/reports/:id work safely with valid/invalid inputs', async () => {
-  const ranking = createMonthlyRankingStore(':memory:', { now: () => new Date('2026-11-28T00:00:00Z') });
+  const ranking = createMonthlyRankingStore(':memory:');
   let savedReport: import('../src/types/audit.ts').AuditReport | null = null;
   try {
     await harness(
@@ -346,7 +347,7 @@ test('GET /api/badge.svg, /api/public-config, and /api/reports/:id work safely w
 });
 
 test('3x/day domain quota caps live audits, serves last result seamlessly on 4th attempt, supports forceRefresh and GET /api/courts', async () => {
-  let clock = Date.parse('2026-11-28T10:00:00.000Z');
+  let clock = Date.now();
   const dailyQuota = createDailyQuotaStore(':memory:', {
     limit: 3,
     timeZone: 'Asia/Jakarta',
@@ -408,12 +409,34 @@ test('3x/day domain quota caps live audits, serves last result seamlessly on 4th
       assert.equal(entry.type, 'PN');
       assert.equal(typeof entry.score, 'number');
 
+      // Seed an umum domain alongside pn-demo.go.id (peradilan_umum) to verify category filtering
+      ranking.record({
+        ...r1.report,
+        domain: 'umum-only.example',
+        url: 'https://umum-only.example/',
+        category: 'umum',
+      });
+
       // Unified /api/rankings (category defaults to 'all')
       const unifiedRes = await fetch(base + '/api/rankings');
       assert.equal(unifiedRes.status, 200);
       const unified = await unifiedRes.json();
       assert.equal(unified.category, 'all');
       assert.ok(unified.entries.some((e: { domain: string }) => e.domain === 'pn-demo.go.id'));
+      assert.ok(unified.entries.some((e: { domain: string }) => e.domain === 'umum-only.example'));
+
+      // Grouped court filter /api/rankings?category=peradilan
+      const peradilanRes = await fetch(base + '/api/rankings?category=peradilan');
+      assert.equal(peradilanRes.status, 200);
+      const peradilan = await peradilanRes.json();
+      assert.equal(peradilan.category, 'peradilan');
+      const pnEntry = peradilan.entries.find((e: { domain: string }) => e.domain === 'pn-demo.go.id');
+      assert.ok(pnEntry);
+      assert.equal(pnEntry.category, 'peradilan_umum');
+      assert.equal(
+        peradilan.entries.some((e: { domain: string }) => e.domain === 'umum-only.example'),
+        false,
+      );
       },
       { maxPerWindow: 30, maxDailyAudits: 20, maxDailyPerDomain: 3, cacheTtlMs: 60000, cooldownMs: 0 },
       {

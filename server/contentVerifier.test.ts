@@ -131,3 +131,63 @@ test('verifyCourtPublicServices returns null (unverified SPA bias guard) when sp
   });
   assert.equal(res, null);
 });
+
+test('verifyCourtPublicServices marks deadline-skipped candidates as warn and HTTP 200 WAF challenge as warn', async () => {
+  const linksHtml = [
+    '<a href="/visi-misi">Visi Misi</a>',
+    '<a href="/profil">Profil Pengadilan</a>',
+    '<a href="/dipa">Anggaran DIPA</a>',
+    '<a href="/posbakum">Posbakum</a>',
+    '<a href="/panjar">Panjar Biaya</a>',
+    '<a href="/berita-1">Berita 1</a>',
+    '<a href="/berita-2">Berita 2</a>',
+    '<a href="/berita-3">Berita 3</a>',
+    '<a href="/berita-4">Berita 4</a>',
+    '<a href="/berita-5">Berita 5</a>',
+  ].join('\n');
+
+  const res = await verifyCourtPublicServices({
+    finalUrl: 'https://pa-slow.go.id/',
+    html: `<html><body>${linksHtml}</body></html>`,
+    deadlineMs: 500,
+    fetchCandidate: async (url) => {
+      if (url === 'https://pa-slow.go.id/visi-misi') {
+        return {
+          status: 200,
+          contentType: 'text/html',
+          body: '<html><title>Just a moment...</title><body>Checking your browser before accessing...</body></html>',
+          byteLength: 500,
+        };
+      }
+      await new Promise((resolve) => setTimeout(resolve, 550));
+      return {
+        status: 200,
+        contentType: 'text/html',
+        body: `<html><body><h1>Profil</h1><p>${fillerWords(60)}</p></body></html>`,
+        byteLength: 800,
+      };
+    },
+  });
+
+  assert.ok(res);
+  assert.equal(res.visi_misi.status, 'warn');
+  assert.equal(res.visi_misi.value, 'Terhalang WAF/anti-bot');
+  // 5th primary entry (batch 2) runs after batch 1 exhausted the 500ms deadline
+  assert.equal(res.panjar_biaya.status, 'warn');
+  assert.equal(res.panjar_biaya.value, 'Tautan terdeteksi');
+
+  const deferred = await verifyCourtPublicServices({
+    finalUrl: 'https://pa-slow.go.id/',
+    html: `<html><body>${linksHtml}</body></html>`,
+    maxRequests: 2,
+    fetchCandidate: async () => ({
+      status: 200,
+      contentType: 'text/html',
+      body: `<html><body><h1>OK</h1><p>${fillerWords(60)}</p></body></html>`,
+      byteLength: 800,
+    }),
+  });
+  assert.ok(deferred);
+  assert.equal(deferred.panjar_biaya.status, 'warn');
+  assert.equal(deferred.panjar_biaya.value, 'Tautan terdeteksi');
+});

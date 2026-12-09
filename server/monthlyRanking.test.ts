@@ -96,9 +96,10 @@ test('same-day upsert keeps only the latest audited_at per domain, category, and
   }
 });
 
-test('monthly average spans multiple UTC days and computes delta against previous month', () => {
+test('monthly leaderboard uses latest score in the month, tracks tested days, and computes delta against previous month latest', () => {
   const store = createMonthlyRankingStore(':memory:', { now: () => new Date('2026-11-28T00:00:00Z') });
   try {
+    store.record(makeReport({ domain: 'alpha.id', totalScore: 72, auditedAt: '2026-10-01T10:00:00.000Z' }));
     store.record(makeReport({ domain: 'alpha.id', totalScore: 80, auditedAt: '2026-10-05T10:00:00.000Z' }));
     store.record(makeReport({ domain: 'alpha.id', totalScore: 84, auditedAt: '2026-11-01T10:00:00.000Z' }));
     store.record(makeReport({ domain: 'alpha.id', totalScore: 90, auditedAt: '2026-11-02T10:00:00.000Z' }));
@@ -113,10 +114,10 @@ test('monthly average spans multiple UTC days and computes delta against previou
 
     assert.equal(res.entries[1].domain, 'alpha.id');
     assert.equal(res.entries[1].rank, 2);
-    assert.equal(res.entries[1].score, 87);
+    assert.equal(res.entries[1].score, 90);
     assert.equal(res.entries[1].days, 2);
-    assert.equal(res.entries[1].delta, 7);
-    assert.equal(res.entries[1].grade, 'B');
+    assert.equal(res.entries[1].delta, 10);
+    assert.equal(res.entries[1].grade, 'A');
     assert.deepEqual(res.months, ['2026-11', '2026-10']);
   } finally {
     store.close();
@@ -163,6 +164,129 @@ test('unified monthly("all") combines all categories and deduplicates same-day d
       month: '2026-11',
     });
     assert.equal(store.getDomainRank('unknown-site.example', '2026-11'), null);
+  } finally {
+    store.close();
+  }
+});
+
+test('latest score replaces historical drag across days and categories (wp.pa-bintuhan.go.id regression)', () => {
+  const store = createMonthlyRankingStore(':memory:', {
+    timeZone: 'Asia/Jakarta',
+    now: () => new Date('2026-12-09T17:00:00.000Z'),
+  });
+  try {
+    store.record(makeReport({
+      domain: 'wp.pa-bintuhan.go.id',
+      category: 'peradilan_agama',
+      totalScore: 64.8,
+      auditedAt: '2026-12-01T05:00:00.000Z',
+    }));
+    store.record(makeReport({
+      domain: 'wp.pa-bintuhan.go.id',
+      category: 'umum',
+      totalScore: 98.5,
+      auditedAt: '2026-12-05T05:00:00.000Z',
+    }));
+    store.record(makeReport({
+      domain: 'wp.pa-bintuhan.go.id',
+      category: 'peradilan_agama',
+      totalScore: 98.8,
+      auditedAt: '2026-12-09T16:40:04.465Z',
+    }));
+    store.record(makeReport({
+      domain: 'pa-kaimana.go.id',
+      category: 'peradilan_agama',
+      totalScore: 88.6,
+      auditedAt: '2026-12-09T16:35:46.856Z',
+    }));
+
+    const unified = store.monthly('all', '2026-12');
+    assert.equal(unified.entries[0].domain, 'wp.pa-bintuhan.go.id');
+    assert.equal(unified.entries[0].rank, 1);
+    assert.equal(unified.entries[0].score, 98.8);
+    assert.equal(unified.entries[0].days, 3);
+    assert.equal(unified.entries[1].domain, 'pa-kaimana.go.id');
+    assert.equal(unified.entries[1].rank, 2);
+
+    assert.equal(store.getDomainSummary('wp.pa-bintuhan.go.id', 'all', '2026-12')?.score, 98.8);
+    assert.equal(store.getDomainSummary('wp.pa-bintuhan.go.id', 'peradilan_agama', '2026-12')?.score, 98.8);
+    assert.equal(store.getDomainSummary('wp.pa-bintuhan.go.id', 'umum', '2026-12')?.score, 98.5);
+    assert.deepEqual(store.getDomainRank('wp.pa-bintuhan.go.id', '2026-12'), {
+      rank: 1,
+      total: 2,
+      month: '2026-12',
+    });
+
+    // Later regression in the same month updates to the new latest score as well
+    store.record(makeReport({
+      domain: 'wp.pa-bintuhan.go.id',
+      category: 'peradilan_agama',
+      totalScore: 81.2,
+      auditedAt: '2026-12-10T05:00:00.000Z',
+    }));
+    const afterDrop = store.monthly('all', '2026-12');
+    assert.equal(afterDrop.entries[0].domain, 'pa-kaimana.go.id');
+    assert.equal(afterDrop.entries[1].domain, 'wp.pa-bintuhan.go.id');
+    assert.equal(afterDrop.entries[1].score, 81.2);
+    assert.equal(afterDrop.entries[1].days, 4);
+  } finally {
+    store.close();
+  }
+});
+
+test('monthly("peradilan") combines PA and PN/PT courts, excludes umum, and returns entry.category', () => {
+  const store = createMonthlyRankingStore(':memory:', {
+    timeZone: 'Asia/Jakarta',
+    now: () => new Date('2026-12-09T12:00:00.000Z'),
+  });
+  try {
+    store.record(makeReport({
+      domain: 'pa-prev.go.id',
+      category: 'peradilan_agama',
+      totalScore: 80,
+      auditedAt: '2026-11-20T05:00:00.000Z',
+    }));
+    store.record(makeReport({
+      domain: 'pa-prev.go.id',
+      category: 'peradilan_agama',
+      totalScore: 91.2,
+      auditedAt: '2026-12-09T05:00:00.000Z',
+    }));
+    store.record(makeReport({
+      domain: 'pn-demo.go.id',
+      category: 'peradilan_umum',
+      totalScore: 86.5,
+      auditedAt: '2026-12-09T06:00:00.000Z',
+    }));
+    store.record(makeReport({
+      domain: 'portal-umum.example',
+      category: 'umum',
+      totalScore: 99.0,
+      auditedAt: '2026-12-09T07:00:00.000Z',
+    }));
+
+    const courtsOnly = store.monthly('peradilan', '2026-12');
+    assert.equal(courtsOnly.category, 'peradilan');
+    assert.equal(courtsOnly.total, 2);
+    assert.deepEqual(
+      courtsOnly.entries.map((e) => ({ domain: e.domain, category: e.category, score: e.score, delta: e.delta })),
+      [
+        { domain: 'pa-prev.go.id', category: 'peradilan_agama', score: 91.2, delta: 11.2 },
+        { domain: 'pn-demo.go.id', category: 'peradilan_umum', score: 86.5, delta: null },
+      ],
+    );
+    assert.equal(store.getDomainSummary('pa-prev.go.id', 'peradilan', '2026-12')?.score, 91.2);
+    assert.equal(store.getDomainSummary('portal-umum.example', 'peradilan', '2026-12'), null);
+
+    const unified = store.monthly('all', '2026-12');
+    assert.equal(unified.total, 3);
+    assert.equal(unified.entries[0].category, 'umum');
+    assert.equal(unified.entries[1].category, 'peradilan_agama');
+    assert.equal(unified.entries[2].category, 'peradilan_umum');
+
+    const umumOnly = store.monthly('umum', '2026-12');
+    assert.equal(umumOnly.total, 1);
+    assert.equal(umumOnly.entries[0].category, 'umum');
   } finally {
     store.close();
   }

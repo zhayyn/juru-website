@@ -118,6 +118,11 @@ export function parseLighthouseResult(url: string, raw: unknown): PageSpeedMetri
   }
   const cats = data?.categories ?? {};
   const audits = data?.audits ?? {};
+  if (audits['http-status-code']?.score === 0) {
+    return missingPageSpeed(
+      'Halaman mengembalikan status error HTTP (4xx/5xx) atau blokir anti-bot saat diuji Lighthouse; skor tidak digunakan.',
+    );
+  }
   const number = (value: unknown): number | null =>
     typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
   const percent = (value: unknown): number | null => {

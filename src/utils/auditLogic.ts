@@ -376,6 +376,7 @@ export interface MonthlyCsvEntry {
   rank: number;
   siteName: string;
   domain: string;
+  category?: AuditCategory;
   score: number;
   grade: string;
   delta: number | null;
@@ -390,11 +391,11 @@ export function buildMonthlyCsvExport(
 ): string {
   const headers = [
     'Peringkat',
-    'Bulan (UTC)',
+    'Bulan (WIB)',
     'Kategori',
     'Nama Website',
     'Domain',
-    'Skor Rata-rata',
+    'Skor Terbaru',
     'Predikat',
     'Perubahan',
     'Hari Diuji',
@@ -403,7 +404,7 @@ export function buildMonthlyCsvExport(
   const rows = entries.map((item) => [
     item.rank,
     month,
-    formatCategoryLabel(category),
+    formatCategoryLabel(item.category ?? category),
     decodeHtmlEntities(item.siteName),
     item.domain,
     item.score.toFixed(1),

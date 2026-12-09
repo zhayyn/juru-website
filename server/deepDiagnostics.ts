@@ -582,7 +582,8 @@ export async function collectDeepDiagnostics(
   let candidateSitemapUrl = new URL('/sitemap.xml', parsed.origin);
   if (robotsResult.status === 'fulfilled' && robotsResult.value) {
     const res = robotsResult.value;
-    const present = res.status >= 200 && res.status < 300;
+    const isHtml = /<!doctype\s+html|<html\b/i.test(res.body);
+    const present = res.status >= 200 && res.status < 300 && !isHtml;
     const parsedRobots = present ? parseRobotsTxt(res.body, parsed.origin) : { allowsAll: null, sitemaps: [] };
     robots = {
       status: res.status || null,

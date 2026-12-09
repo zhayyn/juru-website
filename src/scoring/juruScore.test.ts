@@ -323,3 +323,47 @@ test('Web Modern integrates all 5 deep indicators (transport, security hygiene, 
   // Core security 100 + 0 permissionsPolicy + 0 httpRedirect - 10 invalid TLS = 90
   assert.equal(weakCard.pillars.find((p) => p.id === 'security')?.score, 90);
 });
+
+test('malformed HSTS without max-age gets 0 pts and invalid TLS penalty cannot be masked by bonus overflow', () => {
+  const malformedHsts = computeSecurityPillar(
+    {
+      ...fullSecuritySignals,
+      headerValues: {
+        ...fullSecuritySignals.headerValues,
+        hsts: 'includeSubDomains; preload',
+      },
+    },
+    'https://example.com/',
+  );
+  assert.equal(malformedHsts.checks.find((c) => c.id === 'hsts')?.status, 'fail');
+  assert.equal(malformedHsts.checks.find((c) => c.id === 'hsts')?.points, 0);
+  assert.equal(malformedHsts.score, 80);
+
+  const maskedTlsPenalty = computeSecurityPillar(
+    {
+      ...fullSecuritySignals,
+      headerValues: {
+        ...fullSecuritySignals.headerValues,
+        permissionsPolicy: 'camera=()',
+      },
+      wafProtection: {
+        detected: true,
+        provider: 'Cloudflare WAF',
+        blockedProbe: true,
+        bonusPoints: 20,
+        reason: 'Active WAF',
+      },
+    },
+    'https://example.com/',
+    0.2,
+    {
+      tls: { protocol: 'TLSv1.2', authorized: false, issuer: 'Test', validTo: '2025-01-01T00:00:00Z', daysRemaining: -5 },
+      httpRedirectsToHttps: true,
+      robots: { status: 200, present: true, allowsAll: true, sitemapCount: 1 },
+      sitemap: { status: 200, present: true, urlCount: 1 },
+      dom: null,
+    },
+  );
+  // Positive points sum to 130 (capped at 100) before applying -10 invalid TLS penalty = 90
+  assert.equal(maskedTlsPenalty.score, 90);
+});

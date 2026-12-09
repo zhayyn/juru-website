@@ -9,6 +9,7 @@ export interface MonthlyRankingEntry {
   rank: number;
   domain: string;
   siteName: string;
+  category?: AuditCategory;
   score: number;
   grade: GradeLetter;
   days: number;
@@ -17,7 +18,7 @@ export interface MonthlyRankingEntry {
   pillars: Partial<Record<PillarId, number>>;
 }
 
-export type RankingFilterCategory = AuditCategory | 'all';
+export type RankingFilterCategory = AuditCategory | 'peradilan' | 'all';
 
 export interface MonthlyRankingResponse {
   month: string;
@@ -103,7 +104,9 @@ export function createMonthlyRankingStore(
     WITH latest AS (
       SELECT
         domain,
+        category,
         site_name,
+        score,
         pillars,
         ROW_NUMBER() OVER (PARTITION BY domain ORDER BY audited_at DESC, day DESC) AS rn
       FROM ranking_entries
@@ -111,7 +114,8 @@ export function createMonthlyRankingStore(
     )
     SELECT
       agg.domain AS domain,
-      agg.avg_score AS avg_score,
+      l.category AS category,
+      l.score AS latest_score,
       agg.days AS days,
       agg.last_audited_at AS last_audited_at,
       l.site_name AS site_name,
@@ -119,23 +123,29 @@ export function createMonthlyRankingStore(
     FROM (
       SELECT
         domain,
-        AVG(score) AS avg_score,
-        COUNT(*) AS days,
+        COUNT(DISTINCT day) AS days,
         MAX(audited_at) AS last_audited_at
       FROM ranking_entries
       WHERE category = ? AND month = ?
       GROUP BY domain
     ) agg
     JOIN latest l ON l.domain = agg.domain AND l.rn = 1
-    ORDER BY ROUND(agg.avg_score, 1) DESC, agg.days DESC, agg.domain ASC
+    ORDER BY ROUND(l.score, 1) DESC, agg.days DESC, agg.domain ASC
     LIMIT ?
   `);
 
-  const prevAvgStmt = db.prepare(`
-    SELECT domain, AVG(score) AS avg_score
-    FROM ranking_entries
-    WHERE category = ? AND month = ?
-    GROUP BY domain
+  const prevLatestStmt = db.prepare(`
+    WITH ranked AS (
+      SELECT
+        domain,
+        score,
+        ROW_NUMBER() OVER (PARTITION BY domain ORDER BY audited_at DESC, day DESC) AS rn
+      FROM ranking_entries
+      WHERE category = ? AND month = ?
+    )
+    SELECT domain, score AS latest_score
+    FROM ranked
+    WHERE rn = 1
   `);
 
   const totalStmt = db.prepare(`
@@ -152,40 +162,40 @@ export function createMonthlyRankingStore(
   `);
 
   const domainSummaryStmt = db.prepare(`
-    SELECT AVG(score) AS avg_score, COUNT(*) AS days
-    FROM ranking_entries
-    WHERE domain = ? AND category = ? AND month = ?
+    WITH latest AS (
+      SELECT
+        score,
+        ROW_NUMBER() OVER (ORDER BY audited_at DESC, day DESC) AS rn
+      FROM ranking_entries
+      WHERE domain = ? AND category = ? AND month = ?
+    ),
+    agg AS (
+      SELECT COUNT(DISTINCT day) AS days
+      FROM ranking_entries
+      WHERE domain = ? AND category = ? AND month = ?
+    )
+    SELECT
+      (SELECT score FROM latest WHERE rn = 1) AS latest_score,
+      agg.days AS days
+    FROM agg
   `);
 
   const monthlyAllStmt = db.prepare(`
-    WITH daily_dedup AS (
+    WITH latest AS (
       SELECT
         domain,
-        day,
+        category,
         site_name,
         score,
         pillars,
-        audited_at,
-        ROW_NUMBER() OVER (PARTITION BY domain, day ORDER BY audited_at DESC) AS rn_day
+        ROW_NUMBER() OVER (PARTITION BY domain ORDER BY audited_at DESC, day DESC) AS rn
       FROM ranking_entries
       WHERE month = ?
-    ),
-    clean_daily AS (
-      SELECT domain, day, site_name, score, pillars, audited_at
-      FROM daily_dedup
-      WHERE rn_day = 1
-    ),
-    latest AS (
-      SELECT
-        domain,
-        site_name,
-        pillars,
-        ROW_NUMBER() OVER (PARTITION BY domain ORDER BY audited_at DESC, day DESC) AS rn
-      FROM clean_daily
     )
     SELECT
       agg.domain AS domain,
-      agg.avg_score AS avg_score,
+      l.category AS category,
+      l.score AS latest_score,
       agg.days AS days,
       agg.last_audited_at AS last_audited_at,
       l.site_name AS site_name,
@@ -193,31 +203,102 @@ export function createMonthlyRankingStore(
     FROM (
       SELECT
         domain,
-        AVG(score) AS avg_score,
-        COUNT(*) AS days,
+        COUNT(DISTINCT day) AS days,
         MAX(audited_at) AS last_audited_at
-      FROM clean_daily
+      FROM ranking_entries
+      WHERE month = ?
       GROUP BY domain
     ) agg
     JOIN latest l ON l.domain = agg.domain AND l.rn = 1
-    ORDER BY ROUND(agg.avg_score, 1) DESC, agg.days DESC, agg.domain ASC
+    ORDER BY ROUND(l.score, 1) DESC, agg.days DESC, agg.domain ASC
     LIMIT ?
   `);
 
-  const prevAvgAllStmt = db.prepare(`
-    WITH daily_dedup AS (
+  const monthlyCourtStmt = db.prepare(`
+    WITH latest AS (
       SELECT
         domain,
-        day,
+        category,
+        site_name,
         score,
-        ROW_NUMBER() OVER (PARTITION BY domain, day ORDER BY audited_at DESC) AS rn_day
+        pillars,
+        ROW_NUMBER() OVER (PARTITION BY domain ORDER BY audited_at DESC, day DESC) AS rn
+      FROM ranking_entries
+      WHERE category IN ('peradilan_agama', 'peradilan_umum') AND month = ?
+    )
+    SELECT
+      agg.domain AS domain,
+      l.category AS category,
+      l.score AS latest_score,
+      agg.days AS days,
+      agg.last_audited_at AS last_audited_at,
+      l.site_name AS site_name,
+      l.pillars AS pillars
+    FROM (
+      SELECT
+        domain,
+        COUNT(DISTINCT day) AS days,
+        MAX(audited_at) AS last_audited_at
+      FROM ranking_entries
+      WHERE category IN ('peradilan_agama', 'peradilan_umum') AND month = ?
+      GROUP BY domain
+    ) agg
+    JOIN latest l ON l.domain = agg.domain AND l.rn = 1
+    ORDER BY ROUND(l.score, 1) DESC, agg.days DESC, agg.domain ASC
+    LIMIT ?
+  `);
+
+  const prevLatestCourtStmt = db.prepare(`
+    WITH ranked AS (
+      SELECT
+        domain,
+        score,
+        ROW_NUMBER() OVER (PARTITION BY domain ORDER BY audited_at DESC, day DESC) AS rn
+      FROM ranking_entries
+      WHERE category IN ('peradilan_agama', 'peradilan_umum') AND month = ?
+    )
+    SELECT domain, score AS latest_score
+    FROM ranked
+    WHERE rn = 1
+  `);
+
+  const totalCourtStmt = db.prepare(`
+    SELECT COUNT(DISTINCT domain) AS total
+    FROM ranking_entries
+    WHERE category IN ('peradilan_agama', 'peradilan_umum') AND month = ?
+  `);
+
+  const domainSummaryCourtStmt = db.prepare(`
+    WITH latest AS (
+      SELECT
+        score,
+        ROW_NUMBER() OVER (ORDER BY audited_at DESC, day DESC) AS rn
+      FROM ranking_entries
+      WHERE domain = ? AND category IN ('peradilan_agama', 'peradilan_umum') AND month = ?
+    ),
+    agg AS (
+      SELECT COUNT(DISTINCT day) AS days
+      FROM ranking_entries
+      WHERE domain = ? AND category IN ('peradilan_agama', 'peradilan_umum') AND month = ?
+    )
+    SELECT
+      (SELECT score FROM latest WHERE rn = 1) AS latest_score,
+      agg.days AS days
+    FROM agg
+  `);
+
+  const prevLatestAllStmt = db.prepare(`
+    WITH ranked AS (
+      SELECT
+        domain,
+        score,
+        ROW_NUMBER() OVER (PARTITION BY domain ORDER BY audited_at DESC, day DESC) AS rn
       FROM ranking_entries
       WHERE month = ?
     )
-    SELECT domain, AVG(score) AS avg_score
-    FROM daily_dedup
-    WHERE rn_day = 1
-    GROUP BY domain
+    SELECT domain, score AS latest_score
+    FROM ranked
+    WHERE rn = 1
   `);
 
   const totalAllStmt = db.prepare(`
@@ -227,18 +308,22 @@ export function createMonthlyRankingStore(
   `);
 
   const domainSummaryAllStmt = db.prepare(`
-    WITH daily_dedup AS (
+    WITH latest AS (
       SELECT
-        domain,
-        day,
         score,
-        ROW_NUMBER() OVER (PARTITION BY domain, day ORDER BY audited_at DESC) AS rn_day
+        ROW_NUMBER() OVER (ORDER BY audited_at DESC, day DESC) AS rn
+      FROM ranking_entries
+      WHERE domain = ? AND month = ?
+    ),
+    agg AS (
+      SELECT COUNT(DISTINCT day) AS days
       FROM ranking_entries
       WHERE domain = ? AND month = ?
     )
-    SELECT AVG(score) AS avg_score, COUNT(*) AS days
-    FROM daily_dedup
-    WHERE rn_day = 1
+    SELECT
+      (SELECT score FROM latest WHERE rn = 1) AS latest_score,
+      agg.days AS days
+    FROM agg
   `);
 
   function currentMonth(): string {
@@ -298,22 +383,30 @@ export function createMonthlyRankingStore(
     const prev = previousMonth(activeMonth);
     const safeLimit = Math.max(1, Math.min(500, Math.floor(limit)));
     const isUnified = category === 'all';
+    const isCourtGroup = category === 'peradilan';
 
     const prevMap = new Map<string, number>();
     const prevRows = (
-      isUnified ? prevAvgAllStmt.all(prev) : prevAvgStmt.all(category, prev)
-    ) as Array<{ domain: string; avg_score: number }>;
+      isUnified
+        ? prevLatestAllStmt.all(prev)
+        : isCourtGroup
+          ? prevLatestCourtStmt.all(prev)
+          : prevLatestStmt.all(category, prev)
+    ) as Array<{ domain: string; latest_score: number }>;
     for (const row of prevRows) {
-      prevMap.set(row.domain, roundScore(row.avg_score));
+      prevMap.set(row.domain, roundScore(row.latest_score));
     }
 
     const rows = (
       isUnified
-        ? monthlyAllStmt.all(activeMonth, safeLimit)
-        : monthlyStmt.all(category, activeMonth, category, activeMonth, safeLimit)
+        ? monthlyAllStmt.all(activeMonth, activeMonth, safeLimit)
+        : isCourtGroup
+          ? monthlyCourtStmt.all(activeMonth, activeMonth, safeLimit)
+          : monthlyStmt.all(category, activeMonth, category, activeMonth, safeLimit)
     ) as Array<{
       domain: string;
-      avg_score: number;
+      category: string;
+      latest_score: number;
       days: number;
       last_audited_at: string;
       site_name: string;
@@ -321,7 +414,7 @@ export function createMonthlyRankingStore(
     }>;
 
     const entries: MonthlyRankingEntry[] = rows.map((row, idx) => {
-      const score = roundScore(row.avg_score);
+      const score = roundScore(row.latest_score);
       const prevScore = prevMap.get(row.domain);
       const delta = prevScore !== undefined ? roundScore(score - prevScore) : null;
       let pillars: Partial<Record<PillarId, number>> = {};
@@ -334,6 +427,7 @@ export function createMonthlyRankingStore(
         rank: idx + 1,
         domain: row.domain,
         siteName: row.site_name,
+        category: row.category as AuditCategory,
         score,
         grade: gradeLetter(score) ?? 'E',
         days: Number(row.days),
@@ -343,7 +437,13 @@ export function createMonthlyRankingStore(
       };
     });
 
-    const totalRow = (isUnified ? totalAllStmt.get(activeMonth) : totalStmt.get(category, activeMonth)) as
+    const totalRow = (
+      isUnified
+        ? totalAllStmt.get(activeMonth)
+        : isCourtGroup
+          ? totalCourtStmt.get(activeMonth)
+          : totalStmt.get(category, activeMonth)
+    ) as
       | { total?: number }
       | undefined;
     const rawMonths = (monthsStmt.all() as Array<{ month: string }>).map((r) => r.month);
@@ -369,13 +469,15 @@ export function createMonthlyRankingStore(
     const targetMonth = month ?? currentMonth();
     const row = (
       category === 'all'
-        ? domainSummaryAllStmt.get(domain, targetMonth)
-        : domainSummaryStmt.get(domain, category, targetMonth)
-    ) as { avg_score: number | null; days: number } | undefined;
-    if (!row || row.avg_score === null || !Number.isFinite(row.avg_score) || Number(row.days) < 1) {
+        ? domainSummaryAllStmt.get(domain, targetMonth, domain, targetMonth)
+        : category === 'peradilan'
+          ? domainSummaryCourtStmt.get(domain, targetMonth, domain, targetMonth)
+          : domainSummaryStmt.get(domain, category, targetMonth, domain, category, targetMonth)
+    ) as { latest_score: number | null; days: number } | undefined;
+    if (!row || row.latest_score === null || !Number.isFinite(row.latest_score) || Number(row.days) < 1) {
       return null;
     }
-    const score = roundScore(row.avg_score);
+    const score = roundScore(row.latest_score);
     return { score, grade: gradeLetter(score) ?? 'E', days: Number(row.days) };
   }
 

@@ -88,7 +88,7 @@ function pinnedLookup(hostname: string, address: TargetAddress): LookupFunction 
 async function fetchSinglePinned(
   targetUrl: URL,
   address: TargetAddress,
-  timeoutMs = 2500,
+  timeoutMs = 3500,
   maxBytes = 64 * 1024,
 ): Promise<{ status: number; location?: string; contentType: string; body: string; byteLength: number } | null> {
   return new Promise((resolve) => {
@@ -267,6 +267,18 @@ export function evaluateCandidateResponse(
     };
   }
 
+  const wafChallengeRe =
+    /cdn-cgi\/challenge-platform|__cf_chl_|attention required!\s*\|\s*cloudflare|<title>\s*just a moment\.\.\.\s*<\/title>/i;
+  if (wafChallengeRe.test(res.body)) {
+    return {
+      status: 'warn',
+      contentKind: 'html',
+      httpStatus: res.status,
+      textLength: 0,
+      value: 'Terhalang WAF/anti-bot',
+    };
+  }
+
   const { title, h1, text } = stripVisibleText(res.body);
   const soft404Heading = /\b(?:404|halaman tidak ditemukan|page not found|not found|coming soon|under construction|sedang dalam perbaikan)\b/i;
   const soft404 =
@@ -317,7 +329,7 @@ export async function verifyCourtPublicServices(
   }
 
   const maxRequests = Math.max(1, input.maxRequests ?? 12);
-  const deadlineMs = Math.max(500, input.deadlineMs ?? 5000);
+  const deadlineMs = Math.max(500, input.deadlineMs ?? 9000);
   const startedAt = Date.now();
   const sitemapUrls = input.sitemapUrls ?? [];
   const extracted = extractPageLinks(input.html, pageUrl.href);
@@ -327,21 +339,25 @@ export async function verifyCourtPublicServices(
     input.fetchCandidate ??
     ((targetUrl: string) => defaultFetchCandidate(targetUrl, input.validateTarget));
 
+  type BoundedFetchOutcome =
+    | { skipped: true }
+    | { skipped: false; res: CandidateResponse | null };
+
   let requestsUsed = 0;
   const responseCache = new Map<string, Promise<CandidateResponse | null>>();
-  const fetchBounded = async (targetUrl: string): Promise<CandidateResponse | null> => {
+  const fetchBounded = async (targetUrl: string): Promise<BoundedFetchOutcome> => {
     const clean = sanitizeEvidenceUrl(targetUrl);
-    if (!clean) return null;
+    if (!clean) return { skipped: false, res: null };
     if (responseCache.has(clean)) {
-      return responseCache.get(clean)!;
+      return { skipped: false, res: await responseCache.get(clean)! };
     }
     if (requestsUsed >= maxRequests || Date.now() - startedAt >= deadlineMs) {
-      return null;
+      return { skipped: true };
     }
     requestsUsed += 1;
     const work = fetcher(clean).catch(() => null);
     responseCache.set(clean, work);
-    return work;
+    return { skipped: false, res: await work };
   };
 
   interface DiscoveredCandidate {
@@ -469,9 +485,9 @@ export async function verifyCourtPublicServices(
       return;
     }
 
-    const res = await fetchBounded(candidate.url);
-    if (!res && requestsUsed >= maxRequests) {
-      // Budget reached: fallback honestly to link observation without lying about failure
+    const outcome = await fetchBounded(candidate.url);
+    if (outcome.skipped) {
+      // Budget or deadline reached: fallback honestly to link observation without lying about failure
       results[id] = {
         status: 'warn',
         evidenceUrl: candidate.url,
@@ -481,7 +497,7 @@ export async function verifyCourtPublicServices(
       };
       return;
     }
-    const evaluated = evaluateCandidateResponse(res);
+    const evaluated = evaluateCandidateResponse(outcome.res);
     results[id] = {
       status: evaluated.status,
       evidenceUrl: candidate.url,
@@ -508,7 +524,9 @@ export async function verifyCourtPublicServices(
       if (requestsUsed >= maxRequests || Date.now() - startedAt >= deadlineMs) break;
       const candidateUrl = sanitizeEvidenceUrl(new URL(slug, pageUrl.origin).href);
       if (!candidateUrl) continue;
-      const res = await fetchBounded(candidateUrl);
+      const outcome = await fetchBounded(candidateUrl);
+      if (outcome.skipped) break;
+      const res = outcome.res;
       if (!res || res.status < 200 || res.status >= 300) continue;
       const evaluated = evaluateCandidateResponse(res);
       if (evaluated.status === 'pass' || evaluated.status === 'warn') {

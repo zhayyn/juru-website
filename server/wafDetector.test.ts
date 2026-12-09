@@ -29,4 +29,29 @@ test('treats generic HTTP 403/429 firewall blocks as positive security shield in
   const notFound404 = detectWafProtection(404, { server: 'nginx' }, 'Not Found');
   assert.equal(notFound404.detected, false);
   assert.equal(notFound404.bonusPoints, 0);
+
+  const generic503 = detectWafProtection(503, { server: 'nginx' }, '<html><title>Service Unavailable</title></html>');
+  assert.equal(generic503.detected, false);
+  assert.equal(generic503.blockedProbe, false);
+  assert.equal(generic503.bonusPoints, 0);
+
+  const cloudflare503 = detectWafProtection(
+    503,
+    { server: 'cloudflare', 'cf-ray': '99999-SIN' },
+    '<html><title>Just a moment...</title></html>',
+  );
+  assert.equal(cloudflare503.detected, true);
+  assert.equal(cloudflare503.blockedProbe, true);
+  assert.equal(cloudflare503.bonusPoints, 20);
+  assert.equal(cloudflare503.provider, 'Cloudflare WAF');
+
+  const cloudfront403 = detectWafProtection(
+    403,
+    { server: 'CloudFront', 'x-amz-cf-id': 'abc123' },
+    '<html><title>ERROR: The request could not be satisfied</title></html>',
+  );
+  assert.equal(cloudfront403.detected, true);
+  assert.equal(cloudfront403.blockedProbe, true);
+  assert.equal(cloudfront403.bonusPoints, 20);
+  assert.equal(cloudfront403.provider, 'AWS WAF / CloudFront');
 });

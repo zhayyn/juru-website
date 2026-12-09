@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, Search } from 'lucide-react';
 import type { MonthlyRankingEntry, RankingFilterCategory } from '../../server/monthlyRanking';
 import { useI18n, type TranslationKey } from '../i18n';
+import { isCourtCategory } from '../scoring/juruScore';
+import type { AuditCategory } from '../types/audit';
 import { buildMonthlyCsvExport, decodeHtmlEntities } from '../utils/auditLogic';
 import { InfoTip } from './InfoTip';
 import { Tilt3DCard } from './Tilt3DCard';
@@ -26,11 +28,13 @@ export interface MonthlyBenchmark {
   ranks?: Record<string, number>;
 }
 
+type RankingFilterPill = 'all' | 'umum' | 'peradilan';
+
 interface MonthlyRankingProps {
   refreshKey?: number;
   initialData?: MonthlyRankingPayload;
   onBenchmarkChange?: (benchmark: MonthlyBenchmark) => void;
-  onAuditDomain?: (domain: string) => void;
+  onAuditDomain?: (domain: string, category?: AuditCategory) => void;
 }
 
 function currentApproxMonth(): string {
@@ -52,6 +56,11 @@ export function MonthlyRanking({
 }: MonthlyRankingProps) {
   const { t, fmtNumber, fmtMonth } = useI18n();
   const [selectedMonth, setSelectedMonth] = useState<string | null>(initialData?.month ?? null);
+  const [selectedCategory, setSelectedCategory] = useState<RankingFilterPill>(() =>
+    initialData?.category === 'umum' || initialData?.category === 'peradilan'
+      ? initialData.category
+      : 'all',
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [data, setData] = useState<MonthlyRankingPayload | null>(initialData ?? null);
   const [isLoading, setIsLoading] = useState(!initialData);
@@ -59,13 +68,18 @@ export function MonthlyRanking({
   const activeMonth = selectedMonth ?? data?.month ?? currentApproxMonth();
 
   useEffect(() => {
-    if (initialData && refreshKey === 0 && (selectedMonth === null || selectedMonth === initialData.month)) {
+    if (
+      initialData &&
+      refreshKey === 0 &&
+      (selectedMonth === null || selectedMonth === initialData.month) &&
+      selectedCategory === initialData.category
+    ) {
       return;
     }
     let active = true;
     const controller = new AbortController();
     setIsLoading(true);
-    const params = new URLSearchParams({ category: 'all' });
+    const params = new URLSearchParams({ category: selectedCategory });
     if (selectedMonth) params.set('month', selectedMonth);
 
     fetch(`/api/rankings?${params.toString()}`, {
@@ -87,7 +101,7 @@ export function MonthlyRanking({
       active = false;
       controller.abort();
     };
-  }, [selectedMonth, refreshKey, initialData]);
+  }, [selectedMonth, selectedCategory, refreshKey, initialData]);
 
   const months = useMemo(() => {
     const list = data?.months?.length ? data.months : [activeMonth];
@@ -135,6 +149,7 @@ export function MonthlyRanking({
   }, [data?.entries, data?.total]);
 
   useEffect(() => {
+    if ((data?.category ?? selectedCategory) !== 'all') return;
     onBenchmarkChange?.({
       category: 'all',
       month: activeMonth,
@@ -145,15 +160,22 @@ export function MonthlyRanking({
       topSiteName: kpiStats.topSiteName,
       ...(kpiStats.ranks ? { ranks: kpiStats.ranks } : {}),
     });
-  }, [activeMonth, kpiStats, onBenchmarkChange]);
+  }, [activeMonth, kpiStats, onBenchmarkChange, data?.category, selectedCategory]);
 
   const handleExportCsv = () => {
-    const csv = buildMonthlyCsvExport(filteredEntries, activeMonth, 'umum');
+    const csv = buildMonthlyCsvExport(
+      filteredEntries,
+      activeMonth,
+      selectedCategory === 'peradilan' ? 'peradilan_agama' : 'umum',
+    );
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `juru-peringkat-${activeMonth}.csv`;
+    a.download =
+      selectedCategory === 'all'
+        ? `juru-peringkat-${activeMonth}.csv`
+        : `juru-peringkat-${activeMonth}-${selectedCategory}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -167,16 +189,43 @@ export function MonthlyRanking({
       className="print:hidden space-y-5"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
-          <h2
-            id="rankings-heading"
-            className="text-xl font-semibold tracking-tight text-[var(--text)] sm:text-2xl"
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2">
+            <h2
+              id="rankings-heading"
+              className="text-xl font-semibold tracking-tight text-[var(--text)] sm:text-2xl"
+            >
+              {t('ranking.title')}
+            </h2>
+            <InfoTip label={t('ranking.title')}>
+              {data?.enabled === false ? t('ranking.disabledInfo') : t('ranking.info')}
+            </InfoTip>
+          </div>
+
+          <div
+            role="group"
+            aria-label={t('ranking.filterLabel')}
+            className="inline-flex flex-wrap items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-2)] p-1"
           >
-            {t('ranking.title')}
-          </h2>
-          <InfoTip label={t('ranking.title')}>
-            {data?.enabled === false ? t('ranking.disabledInfo') : t('ranking.info')}
-          </InfoTip>
+            {(['all', 'umum', 'peradilan'] as const).map((pill) => {
+              const active = selectedCategory === pill;
+              return (
+                <button
+                  key={pill}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedCategory(pill)}
+                  className={`inline-flex h-7 items-center rounded-[7px] px-2.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-[var(--surface-active)] text-[var(--text)] shadow-xs'
+                      : 'text-[var(--text-2)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {t(`ranking.filter.${pill}` as TranslationKey)}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -330,8 +379,30 @@ export function MonthlyRanking({
                     <div className="font-medium text-[var(--text)]">
                       {decodeHtmlEntities(item.siteName)}
                     </div>
-                    <div className="font-mono text-xs text-[var(--text-3)]">
-                      {item.domain}
+                    <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                      <span className="font-mono text-xs text-[var(--text-3)]">
+                        {item.domain}
+                      </span>
+                      {item.category && (
+                        <span
+                          title={
+                            item.category === 'peradilan_umum'
+                              ? t('standard.pu.name')
+                              : item.category === 'peradilan_agama'
+                                ? t('standard.pa.name')
+                                : t('standard.umum.name')
+                          }
+                          className={
+                            isCourtCategory(item.category)
+                              ? 'inline-flex items-center rounded border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent)]'
+                              : 'inline-flex items-center rounded border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-2)]'
+                          }
+                        >
+                          {isCourtCategory(item.category)
+                            ? t('ranking.badge.peradilan')
+                            : t('ranking.badge.umum')}
+                        </span>
+                      )}
                     </div>
                   </td>
 
@@ -387,7 +458,7 @@ export function MonthlyRanking({
                     <td className="px-4 py-3.5 text-right whitespace-nowrap">
                       <button
                         type="button"
-                        onClick={() => onAuditDomain(item.domain)}
+                        onClick={() => onAuditDomain(item.domain, item.category)}
                         className="inline-flex h-7 items-center rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[11px] font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] cursor-pointer"
                       >
                         {t('ranking.compareBtn')}

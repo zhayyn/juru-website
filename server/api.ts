@@ -70,6 +70,14 @@ interface ApiOptions {
 
 const DOMAIN_RE = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
+function isValidRankingCategory(raw: string): raw is RankingFilterCategory {
+  return (
+    raw === 'all' ||
+    raw === 'peradilan' ||
+    VALID_AUDIT_CATEGORIES.includes(raw as AuditCategory)
+  );
+}
+
 function escapeXml(value: string): string {
   return value.replace(/[<>&'"]/g, (ch) =>
     ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[ch] ?? ch),
@@ -157,11 +165,11 @@ export function createAuditApi(deps: Dependencies, options: ApiOptions = {}) {
       typeof req.query.category === 'string' && req.query.category.trim()
         ? req.query.category.trim()
         : 'all';
-    if (rawCat !== 'all' && !VALID_AUDIT_CATEGORIES.includes(rawCat as AuditCategory)) {
+    if (!isValidRankingCategory(rawCat)) {
       sendError(res, 400, 'invalid_input', 'Kategori peringkat tidak valid.');
       return;
     }
-    const category = rawCat as RankingFilterCategory;
+    const category = rawCat;
     const currentMonth = deps.ranking?.currentMonth() ?? new Date().toISOString().slice(0, 7);
     const rawMonth = typeof req.query.month === 'string' && req.query.month.trim() ? req.query.month.trim() : currentMonth;
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(rawMonth) || rawMonth > currentMonth) {
@@ -247,7 +255,7 @@ export function createAuditApi(deps: Dependencies, options: ApiOptions = {}) {
   app.get('/api/badge.svg', (req, res) => {
     const rawDomain = typeof req.query.domain === 'string' ? req.query.domain.trim().toLowerCase().replace(/^www\./, '') : '';
     const rawCat = typeof req.query.category === 'string' && req.query.category.trim() ? req.query.category.trim() : 'all';
-    if (!DOMAIN_RE.test(rawDomain) || (rawCat !== 'all' && !VALID_AUDIT_CATEGORIES.includes(rawCat as AuditCategory))) {
+    if (!DOMAIN_RE.test(rawDomain) || !isValidRankingCategory(rawCat)) {
       res.status(400).type('image/svg+xml; charset=utf-8').send(buildBadgeSvg('invalid', null, null));
       return;
     }

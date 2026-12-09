@@ -150,14 +150,21 @@ async function startServer() {
   app.use(createAuditApi({
     validate: async url => { validateTarget(url); await assertPublicTarget(url); },
     probe: async url => {
-      try {
-        const result = await fetchPublicHtml(url, { validateTarget });
-        validateTarget(result.url);
-        const wafProtection = detectWafProtection(result.status, result.headers, result.html);
-        const title = result.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]*>/g, '').replace(/(https?:\/\/[^\s"'<>?#]+)[?#][^\s"'<>]*/gi, '$1').replace(/\s+/g, ' ').trim().slice(0, 300) || null;
-        return { url: result.url, html: result.html, technicalSignals: {
-          statusCode: result.status, httpsValid: result.url.startsWith('https://'), title,
-          hasViewportMeta: /<meta\b(?=[^>]*\bname\s*=\s*["']viewport["'])[^>]*>/i.test(result.html),
+      const result = await fetchPublicHtml(url, { validateTarget });
+      validateTarget(result.url);
+      const wafProtection = detectWafProtection(result.status, result.headers, result.html);
+      const usableHtml = !wafProtection.blockedProbe && result.status >= 200 && result.status < 300;
+      const title = usableHtml
+        ? result.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]*>/g, '').replace(/(https?:\/\/[^\s"'<>?#]+)[?#][^\s"'<>]*/gi, '$1').replace(/\s+/g, ' ').trim().slice(0, 300) || null
+        : null;
+      return {
+        url: result.url,
+        ...(usableHtml ? { html: result.html } : {}),
+        technicalSignals: {
+          statusCode: result.status,
+          httpsValid: result.url.startsWith('https://'),
+          title,
+          hasViewportMeta: usableHtml && /<meta\b(?=[^>]*\bname\s*=\s*["']viewport["'])[^>]*>/i.test(result.html),
           responseTimeMs: result.responseTimeMs,
           securityHeaders: {
             hsts: Boolean(result.headers['strict-transport-security']),
@@ -174,36 +181,15 @@ async function startServer() {
             referrerPolicy: sanitizeHeaderValue(result.headers['referrer-policy']),
             permissionsPolicy: sanitizeHeaderValue(result.headers['permissions-policy']),
           },
-          metaDescription: extractMetaDescription(result.html),
-          modernWeb: inspectModernWebSignals(result.html, result.url),
+          ...(usableHtml
+            ? {
+                metaDescription: extractMetaDescription(result.html),
+                modernWeb: inspectModernWebSignals(result.html, result.url),
+              }
+            : {}),
           wafProtection,
-        } };
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : '';
-        const isSecurityOrValidation = /(?:tidak diizinkan|tidak valid|harus HTTP|alamat IP|Batas DNS|Resolusi DNS|redirect|Pilot)/i.test(msg);
-        if (isSecurityOrValidation) throw err;
-        // Target DNS/SSRF passed validate(), but active firewall/WAF dropped bare probe or sent non-HTML challenge.
-        const hostname = new URL(url).hostname;
-        return {
-          url,
-          html: '',
-          technicalSignals: {
-            statusCode: 403,
-            httpsValid: url.startsWith('https://'),
-            title: hostname,
-            hasViewportMeta: false,
-            responseTimeMs: null,
-            securityHeaders: { hsts: false, xFrameOptions: false, xContentTypeOptions: false, csp: false },
-            wafProtection: {
-              detected: true,
-              provider: 'Firewall / Proteksi Anti-Bot',
-              blockedProbe: true,
-              bonusPoints: 20,
-              reason: 'Firewall aktif menyaring permintaan probe server; tetap diukur via Lighthouse/PageSpeed dengan poin proteksi tambahan.',
-            },
-          },
-        };
-      }
+        },
+      };
     },
     deepInspect: (url, html, opts) => collectDeepDiagnostics(url, html, { validateTarget, ...opts }),
     verifyContent: (input) => verifyCourtPublicServices({ ...input, validateTarget }),

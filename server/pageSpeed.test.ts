@@ -162,3 +162,27 @@ test('PageSpeed mengekstrak CrUX fieldMetrics INP, totalByteWeight, dan menggabu
   assert.equal(merged.combined.totalByteWeight, 1360000);
   assert.equal(merged.combined.fieldMetrics?.inpMs, 140);
 });
+
+test('PageSpeed menolak hasil Lighthouse bila status HTTP utama 4xx/5xx atau blokir anti-bot (http-status-code score 0)', async () => {
+  const result = await pageSpeed.fetchPageSpeed('https://example.com/', 'MOBILE', async () =>
+    Response.json({
+      lighthouseResult: {
+        requestedUrl: 'https://example.com/',
+        finalUrl: 'https://example.com/',
+        categories: {
+          performance: { score: 0.9 },
+          accessibility: { score: 0.95 },
+          'best-practices': { score: 0.96 },
+          seo: { score: 0.4 },
+        },
+        audits: {
+          'http-status-code': { score: 0, numericValue: 403 },
+        },
+      },
+    }),
+  );
+  assert.equal(result.source, 'server_probe');
+  assert.equal(result.performanceScore, null);
+  assert.equal(result.seoScore, null);
+  assert.match(result.fetchWarning ?? '', /4xx\/5xx|anti-bot/i);
+});

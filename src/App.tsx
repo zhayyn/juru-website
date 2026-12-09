@@ -584,9 +584,9 @@ function AppContent() {
     return 'umum';
   };
 
-  const handleAuditFromRanking = (domain: string) => {
+  const handleAuditFromRanking = (domain: string, rowCategory?: AuditCategory) => {
     const targetUrl = `https://${domain}`;
-    const targetCategory = inferCategoryFromDomain(domain);
+    const targetCategory = rowCategory ?? inferCategoryFromDomain(domain);
     setMode('single');
     setUrlInput(targetUrl);
     setCategory(targetCategory);

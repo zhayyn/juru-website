@@ -26,6 +26,9 @@ interface MeasuredInput {
   deviceScores?: DualDeviceScores;
 }
 
+const BLOCKED_OR_ERROR_TITLE_RE =
+  /^(?:just a moment\.*|attention required!?(?:\s*\|.*)?|access denied(?:\s*\|.*)?|403 forbidden|error:\s*the request could not be satisfied|one moment, please|service unavailable|bad gateway|gateway time-?out|404 not found|page not found)$/i;
+
 /** Ranking juru-score-v2 excludes AI and unverified content judgments. */
 export function buildMeasuredReport(input: MeasuredInput): AuditReport {
   const signals = input.technicalSignals;
@@ -44,15 +47,41 @@ export function buildMeasuredReport(input: MeasuredInput): AuditReport {
     deepDiagnostics: input.deepDiagnostics,
   });
   const totalScore = scorecard.total;
-  const statusOkOrWaf =
-    (signals.statusCode !== null && signals.statusCode >= 200 && signals.statusCode < 300) ||
-    Boolean(signals.wafProtection?.detected);
+  const is2xx = signals.statusCode !== null && signals.statusCode >= 200 && signals.statusCode < 300;
+  const statusOkOrWaf = is2xx || Boolean(signals.wafProtection?.detected);
+  const hasMobileMeasurement =
+    input.strategy === 'MOBILE' ||
+    (input.strategy === 'COMBINED' &&
+      input.deviceScores?.combinedMethod !== 'desktop_only' &&
+      input.deviceScores?.combinedMethod !== 'unavailable');
   const rankingEligible =
     scorecard.complete &&
     ps.source === 'pagespeed' &&
-    (input.strategy === 'COMBINED' || input.strategy === 'MOBILE') &&
+    hasMobileMeasurement &&
     new URL(input.url).pathname === '/' &&
     statusOkOrWaf;
+  const domain = normalizeDomain(input.url);
+  const rawTitle = signals.title?.trim() ?? '';
+  const usableTitle =
+    rawTitle.length > 0 &&
+    is2xx &&
+    !signals.wafProtection?.blockedProbe &&
+    !BLOCKED_OR_ERROR_TITLE_RE.test(rawTitle);
+  const siteName = usableTitle ? rawTitle : domain;
+  const desktopOnlyBlocked =
+    input.strategy === 'COMBINED' && input.deviceScores?.combinedMethod === 'desktop_only';
+  const rankingReason =
+    ps.source === 'lighthouse_local'
+      ? 'Pengukuran Lighthouse lokal; tidak dibandingkan atau disimpan ke peringkat online'
+      : desktopOnlyBlocked
+        ? 'Pengukuran Ponsel tidak tersedia (hanya Komputer); peringkat bulanan memerlukan minimal pengukuran Ponsel.'
+        : rankingEligible
+          ? scorecard.normalizedByWaf
+            ? 'Skor juru-score-v2 lengkap dengan penyesuaian bobot WAF pada beranda; memenuhi syarat peringkat bulanan.'
+            : input.deviceScores?.combinedMethod === 'mobile_only'
+              ? 'Skor juru-score-v2 lengkap (Ponsel; Komputer sementara tidak tersedia) pada beranda; memenuhi syarat peringkat bulanan.'
+              : 'Skor juru-score-v2 lengkap (Ponsel & Komputer) pada beranda; memenuhi syarat peringkat bulanan.'
+          : 'Ranking memerlukan pengukuran beranda lengkap dari PageSpeed; laporan ini tidak masuk ranking.';
   const renderTimeMs =
     ps.lcpMs ?? ps.fcpMs ?? signals.responseTimeMs ?? null;
   const auditedAt = new Date().toISOString();
@@ -64,21 +93,15 @@ export function buildMeasuredReport(input: MeasuredInput): AuditReport {
     technicalSignals: signals,
     pageSpeed: ps,
     id: randomUUID(),
-    domain: normalizeDomain(input.url),
-    siteName: signals.title || normalizeDomain(input.url),
+    domain,
+    siteName,
     auditedAt,
     totalScore,
     grade: totalScore === null ? 'Belum lengkap' : calculateGrade(totalScore),
     methodology: ps.source === 'lighthouse_local' ? 'juru-score-v2-local' : 'juru-score-v2',
     rankingEligible,
     measurementCoverage: scorecard.coverage,
-    rankingReason: ps.source === 'lighthouse_local'
-      ? 'Pengukuran Lighthouse lokal; tidak dibandingkan atau disimpan ke peringkat online'
-      : rankingEligible
-        ? scorecard.normalizedByWaf
-          ? 'Skor juru-score-v2 lengkap dengan penyesuaian bobot WAF pada beranda; memenuhi syarat peringkat bulanan.'
-          : 'Skor juru-score-v2 lengkap (Ponsel & Komputer) pada beranda; memenuhi syarat peringkat bulanan.'
-        : 'Ranking memerlukan pengukuran beranda lengkap dari PageSpeed; laporan ini tidak masuk ranking.',
+    rankingReason,
     ...checklist,
     scorecard,
     ...(input.deepDiagnostics ? { deepDiagnostics: input.deepDiagnostics } : {}),

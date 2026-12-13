@@ -64,7 +64,11 @@ export async function fetchPageSpeed(
     if (!response.ok) {
       return missingPageSpeed(`PageSpeed tidak tersedia (HTTP ${response.status}); tidak ada skor pengganti.`);
     }
-    const data = await response.json();
+    const data = (await response.json()) as {
+      lighthouseResult?: unknown;
+      loadingExperience?: { metrics?: Record<string, { percentile?: unknown; category?: unknown }> };
+      originLoadingExperience?: { metrics?: Record<string, { percentile?: unknown; category?: unknown }> };
+    } | null;
     const parsed = parseLighthouseResult(url, data?.lighthouseResult);
     if (parsed.source === 'pagespeed') {
       const fieldMetrics = parseFieldExperience(data);

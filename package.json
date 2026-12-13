@@ -13,6 +13,10 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
+    "lint:worker": "tsc -p worker/tsconfig.json --noEmit",
+    "test:worker": "node --import tsx --test worker/test/*.test.ts",
+    "cf:dev": "CLOUDFLARE_TARGET=true cf dev",
+    "cf:build": "CLOUDFLARE_TARGET=true cf build",
     "courts:sync": "node scripts/courts-directory-cli.mjs --verify-dns"
   },
   "dependencies": {
@@ -28,6 +32,7 @@
     "tsx": "4.23.15"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.3",
     "@playwright/test": "1.64.0",
     "@tailwindcss/vite": "4.3.5",
     "@types/express": "^4.17.21",
@@ -36,6 +41,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "6.3.0",
     "autoprefixer": "^10.4.21",
+    "cf": "^1.1.0",
     "esbuild": "^0.28.2",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",

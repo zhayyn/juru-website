@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { cloudflare } from '@cloudflare/vite-plugin';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'node:url';
@@ -7,10 +8,40 @@ const directory = path.dirname(fileURLToPath(import.meta.url));
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  const isCloudflare = process.env.CLOUDFLARE_TARGET === 'true';
   return {
     plugins: [
+      ...(isCloudflare ? [cloudflare()] : []),
       react(),
       tailwindcss(),
+      ...(isCloudflare
+        ? [
+            {
+              name: 'juru-website-cf-head',
+              transformIndexHtml: {
+                order: 'pre' as const,
+                handler(html: string) {
+                  let out = html;
+                  if (!out.includes('google-adsense-account')) {
+                    out = out.replace(
+                      '</head>',
+                      '    <meta name="google-adsense-account" content="ca-pub-5580181273559034" />\n' +
+                        '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5580181273559034" crossorigin="anonymous"></script>\n' +
+                        '  </head>',
+                    );
+                  }
+                  if (!out.includes('privacy-v1.js')) {
+                    out = out.replace(
+                      '</head>',
+                      '  <script defer src="/_juru/privacy-v1.js?v=ff3324c7"></script></head>',
+                    );
+                  }
+                  return out;
+                },
+              },
+            },
+          ]
+        : []),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

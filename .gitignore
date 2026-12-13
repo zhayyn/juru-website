@@ -8,3 +8,7 @@ coverage/
 !.env.example
 docs/evidence/
 bun.lock
+.cloudflare/
+.wrangler/
+.dev.vars
+.dev.vars.*

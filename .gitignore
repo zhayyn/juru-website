@@ -3,7 +3,12 @@ build/
 dist/
 coverage/
 .DS_Store
+Thumbs.db
 *.log
+*.sqlite
+*.sqlite-*
+*.db
+*.code-workspace
 .env*
 !.env.example
 docs/evidence/

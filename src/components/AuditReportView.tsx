@@ -41,6 +41,7 @@ import { InfoTip } from './InfoTip';
 import type { MonthlyBenchmark } from './MonthlyRanking';
 import { ScoreRadar } from './ScoreRadar';
 import { ScoreRing } from './ScoreRing';
+import { SecurityAuditCard } from './SecurityAuditCard';
 import { Tilt3DCard } from './Tilt3DCard';
 
 interface AuditReportViewProps {
@@ -609,6 +610,37 @@ export function AuditReportView({
                   {securityPillarScore === null ? '—' : `${fmtNumber(securityPillarScore, 1)}/100`}
                   {waf?.detected ? ` · +${waf.bonusPoints} WAF` : ''}
                 </div>
+                {report.securityAudit && (
+                  <div
+                    className={`mt-0.5 text-[11px] font-medium ${
+                      report.securityAudit.malwareStatus === 'suspicious' ||
+                      report.securityAudit.counts.critical > 0 ||
+                      report.securityAudit.counts.high > 0
+                        ? 'text-[var(--poor)]'
+                        : report.securityAudit.counts.medium > 0 || report.securityAudit.wafRestricted
+                          ? 'text-[var(--avg)]'
+                          : 'text-[var(--good)]'
+                    }`}
+                  >
+                    {report.securityAudit.malwareStatus === 'suspicious'
+                      ? t('secAudit.heroMalwareAlert')
+                      : report.securityAudit.counts.critical > 0
+                        ? t('secAudit.heroCriticalCount', {
+                            count: report.securityAudit.counts.critical,
+                          })
+                        : report.securityAudit.counts.high > 0
+                          ? t('secAudit.heroHighCount', {
+                              count: report.securityAudit.counts.high,
+                            })
+                          : report.securityAudit.counts.medium > 0
+                            ? t('secAudit.heroAttentionCount', {
+                                count: report.securityAudit.counts.medium,
+                              })
+                            : report.securityAudit.wafRestricted
+                              ? t('secAudit.heroNotInspected')
+                              : t('secAudit.heroClean')}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -810,6 +842,11 @@ export function AuditReportView({
             </button>
           )}
         </div>
+      )}
+
+      {/* Passive Security & Malware-Indicator Audit */}
+      {report.securityAudit && (
+        <SecurityAuditCard domain={report.domain} audit={report.securityAudit} />
       )}
 
       {/* 3D Obsidian–Crimson Ember Toggle for Technical / Advanced Breakdown */}

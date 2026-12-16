@@ -13,6 +13,7 @@ import type {
 } from '../src/types/audit.ts';
 import { calculateGrade, normalizeDomain } from '../src/utils/auditLogic.ts';
 import { matchesPageSpeedTarget, missingPageSpeed } from './pageSpeed.ts';
+import { runPassiveSecurityAudit } from './securityAudit.ts';
 
 interface MeasuredInput {
   url: string;
@@ -86,6 +87,12 @@ export function buildMeasuredReport(input: MeasuredInput): AuditReport {
     ps.lcpMs ?? ps.fcpMs ?? signals.responseTimeMs ?? null;
   const auditedAt = new Date().toISOString();
   const checklist = evaluateAutomaticChecklist({ ...input, pageSpeed: ps, checkedAt: auditedAt });
+  const securityAudit = runPassiveSecurityAudit({
+    url: input.url,
+    html: input.html,
+    technicalSignals: signals,
+    deepDiagnostics: input.deepDiagnostics,
+  });
   return {
     url: input.url,
     category: input.category,
@@ -104,6 +111,7 @@ export function buildMeasuredReport(input: MeasuredInput): AuditReport {
     rankingReason,
     ...checklist,
     scorecard,
+    securityAudit,
     ...(input.deepDiagnostics ? { deepDiagnostics: input.deepDiagnostics } : {}),
     ...(input.deviceScores ? { deviceScores: input.deviceScores } : {}),
     renderTimeMs,

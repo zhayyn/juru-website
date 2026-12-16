@@ -214,6 +214,13 @@ export interface TechnicalSignals {
     xFrameOptions?: string;
     referrerPolicy?: string;
     permissionsPolicy?: string;
+    server?: string;
+    xPoweredBy?: string;
+    xGenerator?: string;
+    accessControlAllowOrigin?: string;
+    accessControlAllowCredentials?: string;
+    crossOriginOpenerPolicy?: string;
+    crossOriginResourcePolicy?: string;
   };
   metaDescription?: string | null;
   wafProtection?: WafProtectionSignal;
@@ -280,6 +287,67 @@ export interface LlmsTxtDiagnostic {
   bytes: number | null;
 }
 
+export interface SecurityTxtDiagnostic {
+  status: number | null;
+  present: boolean;
+  hasContact: boolean;
+}
+
+export type SecuritySeverity = 'Kritis' | 'Tinggi' | 'Sedang' | 'Rendah' | 'Info';
+
+export type SecurityFindingCategory =
+  | 'malware'
+  | 'headers'
+  | 'cors_cookies'
+  | 'transport_content'
+  | 'info_leak'
+  | 'supply_chain';
+
+export type SecurityPriorityBucket = 'immediate' | 'short_term' | 'hardening';
+
+export type SecurityRiskLevel = 'safe' | 'attention' | 'high' | 'critical';
+
+export interface SecurityAuditFinding {
+  id: string;
+  category: SecurityFindingCategory;
+  severity: SecuritySeverity;
+  priorityBucket: SecurityPriorityBucket;
+  title: string;
+  titleEn: string;
+  evidence: string;
+  evidenceEn: string;
+  impact: string;
+  impactEn: string;
+  remediation: string;
+  remediationEn: string;
+  verification: string;
+  verificationEn: string;
+  configSnippet?: string;
+  standardRef: string;
+}
+
+export interface PassiveSecurityAudit {
+  version: 'passive-sec-v1';
+  mode: 'passive';
+  inspectedHtml: boolean;
+  wafRestricted: boolean;
+  riskLevel: SecurityRiskLevel;
+  malwareStatus: 'clean_passive' | 'suspicious' | 'not_inspected';
+  counts: {
+    critical: number;
+    high: number;
+    medium: number;
+    low: number;
+    info: number;
+  };
+  detectedStack: string[];
+  findings: SecurityAuditFinding[];
+  nextStepsSummary: string;
+  nextStepsSummaryEn: string;
+  disclaimer: string;
+  disclaimerEn: string;
+}
+
 export interface DomDiagnostics {
   htmlBytes: number;
   canonicalUrl: string | null;
@@ -310,6 +378,7 @@ export interface DeepDiagnostics {
   transport?: TransportDiagnostic;
   cookieHygiene?: CookieHygieneDiagnostic | null;
   llmsTxt?: LlmsTxtDiagnostic;
+  securityTxt?: SecurityTxtDiagnostic;
 }
 
 export interface PublicAppConfig {
@@ -357,6 +426,7 @@ export interface AuditReport {
   deepDiagnostics?: DeepDiagnostics;
   deviceScores?: DualDeviceScores;
   renderTimeMs?: number | null;
+  securityAudit?: PassiveSecurityAudit;
   storage?: { status: 'saved' | 'failed' | 'disabled'; backend?: 'sqlite'; message?: string };
 
 }

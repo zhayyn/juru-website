@@ -130,6 +130,7 @@ export function validateAuditReport(r: any): void {
     'deviceScores',
     'renderTimeMs',
     'improvementPlan',
+    'securityAudit',
   ]);
   if (Object.keys(r).some((k) => !allowed.has(k))) fail();
   const text = (v: unknown) => typeof v === 'string';
@@ -242,5 +243,56 @@ export function validateAuditReport(r: any): void {
   }
   for (const s of r.groundingSources) {
     if (!s || !text(s.title) || !safeUrl(s.uri)) fail();
+  }
+  if (r.securityAudit !== undefined) {
+    const sa = r.securityAudit;
+    const isNonNegInt = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v >= 0;
+    if (
+      !sa ||
+      typeof sa !== 'object' ||
+      Array.isArray(sa) ||
+      sa.version !== 'passive-sec-v1' ||
+      sa.mode !== 'passive' ||
+      typeof sa.inspectedHtml !== 'boolean' ||
+      typeof sa.wafRestricted !== 'boolean' ||
+      !['safe', 'attention', 'high', 'critical'].includes(sa.riskLevel) ||
+      !['clean_passive', 'suspicious', 'not_inspected'].includes(sa.malwareStatus) ||
+      !sa.counts ||
+      ['critical', 'high', 'medium', 'low', 'info'].some((k) => !isNonNegInt(sa.counts[k])) ||
+      !Array.isArray(sa.detectedStack) ||
+      sa.detectedStack.some((item: unknown) => !text(item)) ||
+      !Array.isArray(sa.findings) ||
+      !text(sa.nextStepsSummary) ||
+      !text(sa.nextStepsSummaryEn) ||
+      !text(sa.disclaimer) ||
+      !text(sa.disclaimerEn)
+    ) {
+      fail();
+    }
+    for (const f of sa.findings) {
+      if (
+        !f ||
+        typeof f !== 'object' ||
+        Array.isArray(f) ||
+        !text(f.id) ||
+        !['malware', 'headers', 'cors_cookies', 'transport_content', 'info_leak', 'supply_chain'].includes(f.category) ||
+        !['Kritis', 'Tinggi', 'Sedang', 'Rendah', 'Info'].includes(f.severity) ||
+        !['immediate', 'short_term', 'hardening'].includes(f.priorityBucket) ||
+        !text(f.title) ||
+        !text(f.titleEn) ||
+        !text(f.evidence) ||
+        !text(f.evidenceEn) ||
+        !text(f.impact) ||
+        !text(f.impactEn) ||
+        !text(f.remediation) ||
+        !text(f.remediationEn) ||
+        !text(f.verification) ||
+        !text(f.verificationEn) ||
+        (f.configSnippet !== undefined && !text(f.configSnippet)) ||
+        !text(f.standardRef)
+      ) {
+        fail();
+      }
+    }
   }
 }

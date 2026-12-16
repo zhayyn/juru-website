@@ -7,6 +7,7 @@ import type {
   DeepDiagnostics,
   LlmsTxtDiagnostic,
   RobotsDiagnostic,
+  SecurityTxtDiagnostic,
   SitemapDiagnostic,
   TlsDiagnostic,
   TransportDiagnostic,
@@ -16,12 +17,13 @@ import {
   inspectCookieHygiene,
   inspectDomDiagnostics,
   parseRobotsTxt,
+  parseSecurityTxt,
   sanitizeCleanUrl,
   sanitizeText,
 } from './diagnosticsCore.ts';
 import { assertPublicTarget, type TargetAddress } from './publicTarget.ts';
 
-export { extractSitemapUrls, inspectCookieHygiene, inspectDomDiagnostics, parseRobotsTxt };
+export { extractSitemapUrls, inspectCookieHygiene, inspectDomDiagnostics, parseRobotsTxt, parseSecurityTxt };
 
 function pinnedLookup(hostname: string, address: TargetAddress): LookupFunction {
   return (requestedHost, options, callback) => {
@@ -272,6 +274,7 @@ export async function collectDeepDiagnostics(
   const httpUrl = new URL(`http://${parsed.hostname}/`);
   const robotsUrl = new URL('/robots.txt', parsed.origin);
   const llmsUrl = new URL('/llms.txt', parsed.origin);
+  const securityTxtUrl = new URL('/.well-known/security.txt', parsed.origin);
 
   const canCheckHttpRedirect = (() => {
     try {
@@ -282,11 +285,12 @@ export async function collectDeepDiagnostics(
     }
   })();
 
-  const [tlsResult, httpRedirectResult, robotsResult, llmsResult, transportResult] = await Promise.allSettled([
+  const [tlsResult, httpRedirectResult, robotsResult, llmsResult, securityTxtResult, transportResult] = await Promise.allSettled([
     parsed.protocol === 'https:' ? inspectTlsWithAlpn(parsed.hostname, primaryAddress) : Promise.resolve(null),
     canCheckHttpRedirect ? fetchPinnedText(httpUrl, primaryAddress, { timeoutMs: 3000, maxBytes: 4096 }) : Promise.resolve(null),
     fetchPinnedText(robotsUrl, primaryAddress, { timeoutMs: 3000, maxBytes: 64 * 1024 }),
     fetchPinnedText(llmsUrl, primaryAddress, { timeoutMs: 2500, maxBytes: 16 * 1024 }),
+    fetchPinnedText(securityTxtUrl, primaryAddress, { timeoutMs: 2500, maxBytes: 8 * 1024 }),
     inspectTransportAndCookies(parsed, primaryAddress, 3000),
   ]);
 
@@ -319,6 +323,12 @@ export async function collectDeepDiagnostics(
       present,
       bytes: present ? Buffer.byteLength(res.body, 'utf8') : null,
     };
+  }
+
+  let securityTxt: SecurityTxtDiagnostic = { status: null, present: false, hasContact: false };
+  if (securityTxtResult.status === 'fulfilled' && securityTxtResult.value) {
+    const res = securityTxtResult.value;
+    securityTxt = parseSecurityTxt(res.body, res.status || null);
   }
 
   let httpRedirectsToHttps: boolean | null = null;
@@ -385,5 +395,6 @@ export async function collectDeepDiagnostics(
     transport,
     cookieHygiene,
     llmsTxt,
+    securityTxt,
   };
 }

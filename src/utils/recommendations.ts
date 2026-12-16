@@ -3,6 +3,7 @@ import type {
   DeepDiagnostics,
   ImprovementAction,
   PageSpeedMetrics,
+  PassiveSecurityAudit,
   PillarScore,
   Scorecard,
   TechnicalSignals,
@@ -17,7 +18,19 @@ export interface ImprovementInput {
   findings: AuditFinding[];
   scorecard?: Scorecard;
   deepDiagnostics?: DeepDiagnostics;
+  securityAudit?: PassiveSecurityAudit;
 }
+
+const ACTIONABLE_SECURITY_AUDIT_IDS = new Set([
+  'sec-exposed-client-secret',
+  'sec-debug-error-leak',
+  'sec-mixed-content',
+  'sec-insecure-form',
+  'sec-csp-weak',
+  'sec-cors-permissive',
+  'sec-server-version-leak',
+  'sec-no-https',
+]);
 
 const INDICATOR_GUIDANCE: Record<string, [string, string]> = {
   visi_misi: ['Sediakan halaman khusus Visi & Misi (misalnya /visi-misi) yang tertaut jelas dari menu Profil atau beranda situs.', 'Buka tautan Visi & Misi dari beranda dan pastikan halaman aktif (HTTP 200) memuat teks visi serta misi terbaru.'],
@@ -508,6 +521,29 @@ export function buildImprovementPlan(
         : 'Pantau metrik INP pada PageSpeed / Search Console Core Web Vitals secara berkala.',
       inp > 500 ? 'Tinggi' : 'Sedang',
     );
+  }
+
+  if (input.securityAudit?.findings.length) {
+    for (const f of input.securityAudit.findings) {
+      if (f.severity === 'Info') continue;
+      if (!f.id.startsWith('malware-') && !ACTIONABLE_SECURITY_AUDIT_IDS.has(f.id)) {
+        continue;
+      }
+      const mappedSeverity: ImprovementAction['severity'] =
+        f.severity === 'Kritis' || f.severity === 'Tinggi'
+          ? 'Tinggi'
+          : f.severity === 'Sedang'
+            ? 'Sedang'
+            : 'Rendah';
+      add(
+        `sec-audit-${f.id}`,
+        enMode ? f.titleEn : f.title,
+        enMode ? `${f.evidenceEn} ${f.impactEn}` : `${f.evidence} ${f.impact}`,
+        enMode ? f.remediationEn : f.remediation,
+        enMode ? f.verificationEn : f.verification,
+        mappedSeverity,
+      );
+    }
   }
 
   if (!input.scorecard) {

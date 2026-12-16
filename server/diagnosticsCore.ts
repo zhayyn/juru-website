@@ -1,6 +1,76 @@
-import type { CookieHygieneDiagnostic, DomDiagnostics } from '../src/types/audit.ts';
+import type {
+  CookieHygieneDiagnostic,
+  DomDiagnostics,
+  SecurityTxtDiagnostic,
+  TechnicalSignals,
+} from '../src/types/audit.ts';
 
 const utf8Encoder = new TextEncoder();
+
+export function sanitizeHeaderValue(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  const cleaned = raw
+    .replace(/[<>]/g, ' ')
+    .replace(/(https?:\/\/[^\s"'<>?#]+)[?#][^\s"'<>]*/gi, '$1')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 300);
+  return cleaned || undefined;
+}
+
+export function extractTechnicalHeaderValues(
+  headers: Record<string, string>,
+): NonNullable<TechnicalSignals['headerValues']> {
+  const lower: Record<string, string> = {};
+  for (const [k, v] of Object.entries(headers)) {
+    if (typeof v === 'string') lower[k.toLowerCase()] = v;
+  }
+
+  const out: NonNullable<TechnicalSignals['headerValues']> = {};
+  const setIf = (
+    prop: keyof NonNullable<TechnicalSignals['headerValues']>,
+    raw: string | undefined,
+  ) => {
+    const val = sanitizeHeaderValue(raw);
+    if (val !== undefined) out[prop] = val;
+  };
+
+  setIf('hsts', lower['strict-transport-security']);
+  setIf('csp', lower['content-security-policy']);
+  setIf('cspReportOnly', lower['content-security-policy-report-only']);
+  setIf('xContentTypeOptions', lower['x-content-type-options']);
+  setIf('xFrameOptions', lower['x-frame-options']);
+  setIf('referrerPolicy', lower['referrer-policy']);
+  setIf('permissionsPolicy', lower['permissions-policy']);
+  setIf('server', lower['server']);
+
+  const poweredParts = [
+    sanitizeHeaderValue(lower['x-powered-by']),
+    sanitizeHeaderValue(lower['x-aspnet-version']),
+  ].filter((v): v is string => Boolean(v));
+  if (poweredParts.length > 0) {
+    out.xPoweredBy = Array.from(new Set(poweredParts)).join(' · ').slice(0, 300);
+  }
+
+  setIf('xGenerator', lower['x-generator']);
+  setIf('accessControlAllowOrigin', lower['access-control-allow-origin']);
+  setIf('accessControlAllowCredentials', lower['access-control-allow-credentials']);
+  setIf('crossOriginOpenerPolicy', lower['cross-origin-opener-policy']);
+  setIf('crossOriginResourcePolicy', lower['cross-origin-resource-policy']);
+
+  return out;
+}
+
+export function parseSecurityTxt(body: string, status: number | null): SecurityTxtDiagnostic {
+  const isHtml = /<!doctype\s+html|<html\b/i.test(body);
+  const ok = status !== null && status >= 200 && status < 300 && !isHtml;
+  const hasContact = ok && /^\s*Contact\s*:\s*\S+/im.test(body);
+  return {
+    status: status || null,
+    present: ok && hasContact,
+    hasContact,
+  };
+}
 
 export function sanitizeCleanUrl(raw: string | undefined, baseUrl: string): string | null {
   if (!raw) return null;

@@ -146,6 +146,11 @@ test('collectDeepDiagnosticsWorker parses DOM, HTTP redirect, robots, llms.txt, 
       if (target === 'https://contoh.go.id/llms.txt') {
         return new Response('Website informasi publik resmi contoh instansi.', { status: 200 });
       }
+      if (target === 'https://contoh.go.id/.well-known/security.txt') {
+        return new Response('Contact: mailto:security@contoh.go.id\nExpires: 2027-01-01T00:00:00Z', {
+          status: 200,
+        });
+      }
       return new Response('', {
         status: 200,
         headers: {
@@ -164,6 +169,8 @@ test('collectDeepDiagnosticsWorker parses DOM, HTTP redirect, robots, llms.txt, 
   assert.equal(diag.sitemap.present, true);
   assert.equal(diag.sitemap.urlCount, 1);
   assert.equal(diag.llmsTxt?.present, true);
+  assert.equal(diag.securityTxt?.present, true);
+  assert.equal(diag.securityTxt?.hasContact, true);
   assert.equal(diag.dom?.modernImageCount, 1);
   assert.equal(diag.transport?.httpVersion, 'HTTP/3');
   assert.equal(diag.cookieHygiene?.allHardened, true);
@@ -346,6 +353,9 @@ test('router handles audits, NDJSON stream, D1 persistence, rankings, badges, qu
     const savedJson = (await savedRes.json()) as AuditReport;
     assert.equal(savedJson.id, savedId);
     assert.equal(savedJson.domain, 'pa-semarang.go.id');
+    assert.equal(savedJson.securityAudit?.version, 'passive-sec-v1');
+    assert.equal(savedJson.securityAudit?.mode, 'passive');
+    assert.equal(savedJson.securityAudit?.malwareStatus, 'clean_passive');
 
     const rankingRes = await handler(
       new Request('https://website.juru.ai.id/api/rankings?category=peradilan', {

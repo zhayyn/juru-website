@@ -11,6 +11,7 @@ import { createDailyQuotaStore, type DailyQuotaStore } from './server/dailyQuota
 import { createAuditApi } from './server/api.ts';
 import { assertPublicTarget, fetchPublicHtml } from './server/publicTarget.ts';
 import { collectDeepDiagnostics } from './server/deepDiagnostics.ts';
+import { extractTechnicalHeaderValues } from './server/diagnosticsCore.ts';
 import { verifyCourtPublicServices } from './server/contentVerifier.ts';
 import { buildAdsTxt, injectAdSenseIntoHtml, resolveAdSenseConfig } from './server/adsenseConfig.ts';
 import { fetchPageSpeed } from './server/pageSpeed.ts';
@@ -26,17 +27,6 @@ const directory = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '127.0.0.1';
 const allowedHosts = (process.env.ALLOWED_HOSTS || `127.0.0.1:${port},localhost:${port}`).split(',').map(s => s.trim()).filter(Boolean);
-
-function sanitizeHeaderValue(raw: string | undefined): string | undefined {
-  if (!raw) return undefined;
-  const cleaned = raw
-    .replace(/[<>]/g, ' ')
-    .replace(/(https?:\/\/[^\s"'<>?#]+)[?#][^\s"'<>]*/gi, '$1')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 300);
-  return cleaned || undefined;
-}
 
 function extractMetaDescription(html: string): string | null {
   for (const match of html.matchAll(/<meta\b[^>]*>/gi)) {
@@ -172,15 +162,7 @@ async function startServer() {
             xContentTypeOptions: Boolean(result.headers['x-content-type-options']),
             csp: Boolean(result.headers['content-security-policy']),
           },
-          headerValues: {
-            hsts: sanitizeHeaderValue(result.headers['strict-transport-security']),
-            csp: sanitizeHeaderValue(result.headers['content-security-policy']),
-            cspReportOnly: sanitizeHeaderValue(result.headers['content-security-policy-report-only']),
-            xContentTypeOptions: sanitizeHeaderValue(result.headers['x-content-type-options']),
-            xFrameOptions: sanitizeHeaderValue(result.headers['x-frame-options']),
-            referrerPolicy: sanitizeHeaderValue(result.headers['referrer-policy']),
-            permissionsPolicy: sanitizeHeaderValue(result.headers['permissions-policy']),
-          },
+          headerValues: extractTechnicalHeaderValues(result.headers),
           ...(usableHtml
             ? {
                 metaDescription: extractMetaDescription(result.html),

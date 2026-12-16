@@ -156,6 +156,15 @@ export function MethodologyDialog({ open, onClose }: MethodologyDialogProps) {
           <p className="text-xs leading-relaxed text-[var(--text-2)]">{t('method.quotaBody')}</p>
         </div>
 
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 px-4 py-3 space-y-1">
+          <div className="text-xs font-semibold text-[var(--text)]">
+            {t('method.passiveSecHeading')}
+          </div>
+          <p className="text-xs leading-relaxed text-[var(--text-2)]">
+            {t('method.passiveSecBody')}
+          </p>
+        </div>
+
         {!isCourtCategory(tab) ? (
           <div className="space-y-5">
             <div>

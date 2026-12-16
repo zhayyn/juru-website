@@ -217,3 +217,88 @@ test('deepDiagnostics emits plain-text recommendations for all 5 Web Modern indi
   }
   assert.equal(result.find((item) => item.id === 'crux-inp')?.severity, 'Tinggi');
 });
+
+test('passive securityAudit findings merge into improvementPlan without duplicating header or SRI actions', () => {
+  const result = recommendations.buildImprovementPlan({
+    pageSpeed: metrics,
+    technicalSignals: {
+      ...signals,
+      hasViewportMeta: true,
+      securityHeaders: { hsts: false, xFrameOptions: false, xContentTypeOptions: false, csp: false },
+    },
+    pillarScores: [],
+    findings: [],
+    securityAudit: {
+      version: 'passive-sec-v1',
+      mode: 'passive',
+      inspectedHtml: true,
+      wafRestricted: false,
+      riskLevel: 'critical',
+      malwareStatus: 'suspicious',
+      counts: { critical: 1, high: 1, medium: 1, low: 0, info: 1 },
+      detectedStack: ['PHP/7.4.33'],
+      findings: [
+        {
+          id: 'malware-gambling-seo-spam',
+          category: 'malware',
+          severity: 'Kritis',
+          priorityBucket: 'immediate',
+          title: 'Indikasi sisipan konten spam',
+          titleEn: 'Suspected gambling spam injection',
+          evidence: 'Frasa slot gacor ditemukan.',
+          evidenceEn: 'Detected slot gacor phrases.',
+          impact: 'Reputasi domain tercemar.',
+          impactEn: 'Domain reputation harmed.',
+          remediation: 'Bersihkan berkas tema.',
+          remediationEn: 'Clean theme files.',
+          verification: 'Cek ulang HTML.',
+          verificationEn: 'Re-check HTML.',
+          standardRef: 'OWASP A03',
+        },
+        {
+          id: 'sec-csp-missing',
+          category: 'headers',
+          severity: 'Sedang',
+          priorityBucket: 'short_term',
+          title: 'CSP belum diterapkan',
+          titleEn: 'CSP missing',
+          evidence: 'CSP kosong.',
+          evidenceEn: 'CSP absent.',
+          impact: 'Rentan XSS.',
+          impactEn: 'XSS exposure.',
+          remediation: 'Pasang CSP.',
+          remediationEn: 'Enable CSP.',
+          verification: 'Cek header.',
+          verificationEn: 'Check headers.',
+          standardRef: 'OWASP CSP',
+        },
+        {
+          id: 'sec-security-txt-missing',
+          category: 'headers',
+          severity: 'Info',
+          priorityBucket: 'hardening',
+          title: 'security.txt tidak ditemukan',
+          titleEn: 'security.txt missing',
+          evidence: '404.',
+          evidenceEn: '404.',
+          impact: 'Tidak ada kontak.',
+          impactEn: 'No contact.',
+          remediation: 'Tambah security.txt.',
+          remediationEn: 'Add security.txt.',
+          verification: 'Buka URL.',
+          verificationEn: 'Open URL.',
+          standardRef: 'RFC 9116',
+        },
+      ],
+      nextStepsSummary: 'Tangani kritis.',
+      nextStepsSummaryEn: 'Handle critical.',
+      disclaimer: 'Pasif.',
+      disclaimerEn: 'Passive.',
+    },
+  });
+
+  assert.ok(result.some((item) => item.id === 'sec-audit-malware-gambling-seo-spam' && item.severity === 'Tinggi'));
+  assert.equal(result.some((item) => item.id === 'sec-audit-sec-csp-missing'), false);
+  assert.equal(result.some((item) => item.id === 'sec-audit-sec-security-txt-missing'), false);
+  assert.equal(result.filter((item) => item.id === 'header-csp').length, 1);
+});

@@ -3,6 +3,7 @@ import type {
   DeepDiagnostics,
   LlmsTxtDiagnostic,
   RobotsDiagnostic,
+  SecurityTxtDiagnostic,
   SitemapDiagnostic,
   TransportDiagnostic,
 } from '../src/types/audit.ts';
@@ -12,6 +13,7 @@ import {
   inspectCookieHygiene,
   inspectDomDiagnostics,
   parseRobotsTxt,
+  parseSecurityTxt,
 } from '../server/diagnosticsCore.ts';
 
 export interface TargetAddress {
@@ -438,6 +440,7 @@ export async function collectDeepDiagnosticsWorker(
   const httpUrl = new URL(`http://${parsed.hostname}/`);
   const robotsUrl = new URL('/robots.txt', parsed.origin);
   const llmsUrl = new URL('/llms.txt', parsed.origin);
+  const securityTxtUrl = new URL('/.well-known/security.txt', parsed.origin);
 
   const canCheckHttpRedirect = (() => {
     try {
@@ -448,38 +451,46 @@ export async function collectDeepDiagnosticsWorker(
     }
   })();
 
-  const [httpRedirectResult, robotsResult, llmsResult, transportResult] = await Promise.allSettled([
-    canCheckHttpRedirect
-      ? fetchValidatedText(httpUrl, {
-          timeoutMs: 3000,
-          maxBytes: 4096,
-          fetchImpl,
-          validateTarget: deps.validateTarget,
-          assertTarget,
-        })
-      : Promise.resolve(null),
-    fetchValidatedText(robotsUrl, {
-      timeoutMs: 3000,
-      maxBytes: 64 * 1024,
-      fetchImpl,
-      validateTarget: deps.validateTarget,
-      assertTarget,
-    }),
-    fetchValidatedText(llmsUrl, {
-      timeoutMs: 2500,
-      maxBytes: 16 * 1024,
-      fetchImpl,
-      validateTarget: deps.validateTarget,
-      assertTarget,
-    }),
-    fetchValidatedText(parsed, {
-      timeoutMs: 3000,
-      maxBytes: 4096,
-      fetchImpl,
-      validateTarget: deps.validateTarget,
-      assertTarget,
-    }),
-  ]);
+  const [httpRedirectResult, robotsResult, llmsResult, securityTxtResult, transportResult] =
+    await Promise.allSettled([
+      canCheckHttpRedirect
+        ? fetchValidatedText(httpUrl, {
+            timeoutMs: 3000,
+            maxBytes: 4096,
+            fetchImpl,
+            validateTarget: deps.validateTarget,
+            assertTarget,
+          })
+        : Promise.resolve(null),
+      fetchValidatedText(robotsUrl, {
+        timeoutMs: 3000,
+        maxBytes: 64 * 1024,
+        fetchImpl,
+        validateTarget: deps.validateTarget,
+        assertTarget,
+      }),
+      fetchValidatedText(llmsUrl, {
+        timeoutMs: 2500,
+        maxBytes: 16 * 1024,
+        fetchImpl,
+        validateTarget: deps.validateTarget,
+        assertTarget,
+      }),
+      fetchValidatedText(securityTxtUrl, {
+        timeoutMs: 2500,
+        maxBytes: 8 * 1024,
+        fetchImpl,
+        validateTarget: deps.validateTarget,
+        assertTarget,
+      }),
+      fetchValidatedText(parsed, {
+        timeoutMs: 3000,
+        maxBytes: 4096,
+        fetchImpl,
+        validateTarget: deps.validateTarget,
+        assertTarget,
+      }),
+    ]);
 
   let httpRedirectsToHttps: boolean | null = null;
   if (httpRedirectResult.status === 'fulfilled' && httpRedirectResult.value) {
@@ -521,6 +532,12 @@ export async function collectDeepDiagnosticsWorker(
       present,
       bytes: present ? utf8Encoder.encode(res.body).byteLength : null,
     };
+  }
+
+  let securityTxt: SecurityTxtDiagnostic = { status: null, present: false, hasContact: false };
+  if (securityTxtResult.status === 'fulfilled' && securityTxtResult.value) {
+    const res = securityTxtResult.value;
+    securityTxt = parseSecurityTxt(res.body, res.status || null);
   }
 
   let robots: RobotsDiagnostic = emptyRobots;
@@ -580,6 +597,7 @@ export async function collectDeepDiagnosticsWorker(
     ...(transport ? { transport } : {}),
     ...(cookieHygiene ? { cookieHygiene } : {}),
     llmsTxt,
+    securityTxt,
   };
 }
 
